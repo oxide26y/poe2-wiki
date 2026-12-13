@@ -1,52 +1,92 @@
 import Link from "next/link";
-import { BookOpen, GitFork, Search } from "lucide-react";
+import { BookOpen, CheckCircle2, GitFork, Search } from "lucide-react";
+import { WIKI_CATEGORY_LABELS } from "@/domain/wiki";
+import { getOfficialPassiveTreeGraph, getPublishedWikiArticles } from "@/services/wiki-repository";
 
-const ENTRY_CARDS = [
-  {
-    href: "/search",
-    title: "全局搜索",
-    description: "占位入口：MiniSearch 与中文分词策略将在 v0.3.0 验证并接入。",
-    icon: Search,
-    badge: "P0 · 待实现",
-  },
-  {
-    href: "/mechanics",
-    title: "游戏机制百科",
-    description: "占位入口：已核实机制 Markdown 文章系统将在 v0.2.0 接入。",
-    icon: BookOpen,
-    badge: "P0 · 待实现",
-  },
-  {
-    href: "/passive-tree",
-    title: "天赋树规划器",
-    description: "已接入 D03 纯 TypeScript + Zod 图数据规范与合成示例校验。",
-    icon: GitFork,
-    badge: "S0 · 示例验证",
-  },
-];
+export default async function HomePage() {
+  const [publishedArticles, officialGraph] = await Promise.all([
+    getPublishedWikiArticles(),
+    getOfficialPassiveTreeGraph(),
+  ]);
 
-export default function HomePage() {
+  const entryCards = [
+    {
+      href: "/search",
+      title: "全局搜索",
+      description: `MiniSearch 构建期索引：同步检索 ${publishedArticles.length} 篇已审核百科与 ${officialGraph.nodes.length} 个官方天赋节点，支持中文分词与 ES 等双语同义词。`,
+      icon: Search,
+      badge: "v0.3.0 · 已上线",
+    },
+    {
+      href: "/mechanics",
+      title: "游戏机制百科",
+      description: `已发布 ${publishedArticles.length} 篇 PoE2 ${officialGraph.metadata.gameVersion} 核实词条（防御体系、异常状态、核心机制与天赋树），支持手机抽屉分类筛选。`,
+      icon: BookOpen,
+      badge: "v0.2.0 · 已上线",
+    },
+    {
+      href: "/passive-tree",
+      title: "天赋树规划器",
+      description: `接入 PoE2 ${officialGraph.metadata.gameVersion} 官方主天赋树（${officialGraph.nodes.length} 节点 / ${officialGraph.edges.length} 边），支持多目标连通、预算收益与方案对比。`,
+      icon: GitFork,
+      badge: "S2 · 官方数据",
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100">
-        <p className="font-semibold text-amber-300">v0.1.0 Web 基础工程（占位骨架）</p>
+      <section className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-100">
+        <div className="flex flex-wrap items-center gap-2 font-semibold text-emerald-300">
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />
+          <span>PoE2 {officialGraph.metadata.gameVersion} 官方天赋树与核心机制百科已上线</span>
+        </div>
         <p className="mt-1 text-zinc-200 leading-relaxed">
-          当前仅完成工程初始化、移动优先深色主题布局与 D03 图数据规范校验；尚未接入真实《流放之路
-          2》游戏数据或已审核 Wiki 文章。
+          所有百科词条与天赋节点数据均严格核对自 Grinding Gear Games
+          官方导出数据（非商业社区参考），并通过 <code className="text-amber-300">Zod</code>{" "}
+          校验与发布门禁。
         </p>
       </section>
 
-      <section className="space-y-2">
+      <section className="space-y-3">
         <h1 className="text-2xl font-bold tracking-tight text-zinc-50 sm:text-3xl">
           POE2 Wiki 知识库与规划器
         </h1>
         <p className="text-sm text-zinc-300 sm:text-base">
-          Web First + Mobile First 基线（Next.js App Router + React + TypeScript + Tailwind CSS）。
+          面向手机与桌面浏览器的《流放之路 2》（PoE2 {officialGraph.metadata.gameVersion}
+          ）中文机制百科、双语全局搜索与交互式天赋树规划工具。
         </p>
+
+        {/* Home quick global search bar */}
+        <form
+          action="/search"
+          method="get"
+          className="flex flex-col gap-2 sm:flex-row sm:items-center pt-1"
+        >
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400"
+              aria-hidden
+            />
+            <input
+              type="search"
+              name="q"
+              data-testid="home-search-input"
+              placeholder="快速检索：能量护盾、ES、冻结、狂热誓言、Zealot's Oath..."
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-900 py-2.5 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+          <button
+            type="submit"
+            data-testid="home-search-submit"
+            className="inline-flex items-center justify-center rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            搜索百科与天赋
+          </button>
+        </form>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {ENTRY_CARDS.map((card) => {
+        {entryCards.map((card) => {
           const Icon = card.icon;
           return (
             <Link
@@ -59,7 +99,7 @@ export default function HomePage() {
                   <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-800 text-amber-400">
                     <Icon className="h-4 w-4" aria-hidden />
                   </span>
-                  <span className="rounded-full border border-zinc-700 bg-zinc-950 px-2.5 py-0.5 text-xs text-zinc-300">
+                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs text-emerald-300">
                     {card.badge}
                   </span>
                 </div>
@@ -68,10 +108,41 @@ export default function HomePage() {
                 </h2>
                 <p className="mt-2 text-sm text-zinc-400 leading-relaxed">{card.description}</p>
               </div>
-              <span className="mt-4 text-xs font-medium text-amber-400">查看路由 →</span>
+              <span className="mt-4 text-xs font-medium text-amber-400">进入页面 →</span>
             </Link>
           );
         })}
+      </section>
+
+      {/* Featured published wiki articles */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-zinc-100">已发布核心机制词条</h2>
+          <Link
+            href="/mechanics"
+            className="text-xs text-amber-400 hover:underline underline-offset-4"
+          >
+            查看全部 {publishedArticles.length} 篇 →
+          </Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {publishedArticles.map((article) => (
+            <Link
+              key={article.frontmatter.id}
+              href={`/wiki/${article.frontmatter.id}`}
+              className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 hover:border-amber-500/50 transition-colors space-y-1.5"
+            >
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-amber-300">
+                  {WIKI_CATEGORY_LABELS[article.frontmatter.category]}
+                </span>
+                <span className="text-zinc-400">v{article.frontmatter.gameVersion}</span>
+              </div>
+              <p className="text-sm font-semibold text-zinc-100">{article.frontmatter.title}</p>
+              <p className="text-xs text-zinc-400 line-clamp-2">{article.frontmatter.summary}</p>
+            </Link>
+          ))}
+        </div>
       </section>
     </div>
   );

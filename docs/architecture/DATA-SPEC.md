@@ -125,3 +125,20 @@ Manifest 示例：
   - `planResult`：连通状态、选中节点/边、已分配点数、边权、收益分、超预算信息与累计属性收益。
   - `aiAnalysisSummary`：面向 AI 与人工复核的结构化摘要（`summaryText`、`constraints`、`keyStats`、`caveats`），显式声明近似算法非全局最优与示例数据边界。
 - **往返导入一致（Round-Trip）**：`parseAndImportPassiveTreeJson` 支持识别含 `exportVersion` 的导出包并校验全部字段；导入后自动还原 `graph` 与 `planConfig`（起点、目标、预算、属性权重），保证重新计算结果与原方案一致。
+
+## 机制百科 Frontmatter 规范（v0.2.0）
+
+- **领域模型**：`src/domain/wiki/schema.ts`（`WikiFrontmatterSchema`、`validateWikiFrontmatter`、`validateWikiArticleCollection`）。
+- **分类枚举**：`WIKI_CATEGORIES = ["defences", "ailments", "mechanics", "passive-tree"]`。
+- **核心字段**：
+  - `id`：小写 kebab-case slug（`/^[a-z0-9]+(?:-[a-z0-9]+)*$/`），全局唯一并作为 `/wiki/<id>` 路由。
+  - `title`、`englishTitle?`、`aliases[]`、`summary`、`category`、`tags[]`。
+  - `relatedIds[]`（须指向其他已发布文章 `id`）、`relatedNodeIds[]`（对应官方天赋树节点 `id`）。
+  - `gameVersion`、`status`（`"draft" | "review" | "published"`）、`updatedAt`、`lastVerifiedAt?`、`sources[]`。
+- **发布门禁**：当 `status === "published"` 时强制要求非空 `gameVersion`、`lastVerifiedAt` 与至少一项 `sources`，并由 `pnpm validate:content` 核对跨文章引用与官方天赋节点 ID 存在性。非 `published` 文档严格排除在 `/mechanics`、`/wiki/[slug]`、`sitemap.xml` 与全局搜索索引之外。
+
+## 统一搜索索引规范（v0.3.0）
+
+- **领域引擎**：`src/domain/search/`（`tokenizeBilingual`、`expandBilingualQuery`、`buildSearchDocuments`、`runUnifiedSearch`）。
+- **索引负载（`SearchIndexPayload`）**：`schemaVersion: "1.0.0"`、`generatedAt`、`gameVersion`、`wikiCount`、`nodeCount`、`totalCount`、`indexJson`（序列化的 MiniSearch 索引，构建期产出至 `src/generated/search-index.json` 并经 `/api/search/index` 静态提供）。
+- **中文与双语召回**：`tokenizeBilingual` 提取小写英文/数字词元，并对汉字连续串生成单字（1-gram）、重叠双字（2-gram）及短整词（≤6 字）；`expandBilingualQuery` 结合 `POE2_SYNONYM_GROUPS` 对 `ES`、中英术语与代表基石名称进行双向同义扩展。

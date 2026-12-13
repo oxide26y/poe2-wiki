@@ -4,7 +4,7 @@ const ROUTES = [
   { path: "/", heading: "POE2 Wiki 知识库与规划器" },
   { path: "/search", heading: "全局搜索" },
   { path: "/mechanics", heading: "游戏机制百科" },
-  { path: "/wiki/demo", heading: "词条标识：demo" },
+  { path: "/wiki/energy-shield", heading: "能量护盾" },
   { path: "/passive-tree", heading: "天赋树规划器（PoE2 1.0.0）" },
 ];
 

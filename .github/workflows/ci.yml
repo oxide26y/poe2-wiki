@@ -40,6 +40,12 @@ jobs:
       - name: Validate data schemas
         run: pnpm validate:data
 
+      - name: Validate wiki content
+        run: pnpm validate:content
+
+      - name: Build search index
+        run: pnpm build:search-index
+
       - name: Run unit tests
         run: pnpm test
 

@@ -37,6 +37,7 @@ import { PassiveTreeCanvas, type FocusRequest } from "./passive-tree-canvas";
 export interface PassiveTreePlannerProps {
   initialSampleGraph: PassiveTreeGraph;
   initialMode?: "official" | "sample";
+  initialFocusNodeId?: string;
 }
 
 function canonicalEdgeKey(a: string, b: string): string {
@@ -47,11 +48,17 @@ function canonicalEdgeKey(a: string, b: string): string {
 export function PassiveTreePlanner({
   initialSampleGraph,
   initialMode = "official",
+  initialFocusNodeId,
 }: PassiveTreePlannerProps) {
   const initialDataset = useMemo(
     () => createBuiltinSampleDataset(initialSampleGraph),
     [initialSampleGraph]
   );
+
+  const initialSampleFocusNode = useMemo(() => {
+    if (initialMode !== "sample" || !initialFocusNodeId) return null;
+    return initialDataset.graph.nodes.find((n) => n.id === initialFocusNodeId)?.id ?? null;
+  }, [initialDataset.graph.nodes, initialFocusNodeId, initialMode]);
 
   const officialDatasetRef = useRef<PassiveTreeDataset | null>(null);
   const [dataset, setDataset] = useState<PassiveTreeDataset>(initialDataset);
@@ -62,9 +69,11 @@ export function PassiveTreePlanner({
   );
   const [targetNodeIds, setTargetNodeIds] = useState<string[]>([]);
   const [inspectedNodeId, setInspectedNodeId] = useState<string | null>(
-    initialDataset.graph.classStarts[0]?.startNodeId ?? null
+    initialSampleFocusNode ?? initialDataset.graph.classStarts[0]?.startNodeId ?? null
   );
-  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
+  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(() =>
+    initialSampleFocusNode ? { nodeId: initialSampleFocusNode, seq: 1 } : null
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [pointBudget, setPointBudget] = useState<number>(initialMode === "official" ? 40 : 8);
   const [benefitWeights, setBenefitWeights] = useState<Record<string, number>>({});
@@ -137,23 +146,30 @@ export function PassiveTreePlanner({
     ? (graphIndex.nodesById.get(inspectedNodeId) ?? null)
     : null;
 
-  const activateDataset = useCallback((nextDataset: PassiveTreeDataset, notice?: string) => {
-    const firstStart =
-      nextDataset.graph.classStarts[0]?.startNodeId ?? nextDataset.graph.nodes[0]?.id ?? "";
-    setDataset(nextDataset);
-    setStartNodeId(firstStart);
-    setTargetNodeIds([]);
-    setInspectedNodeId(firstStart || null);
-    setFocusRequest(null);
-    setSearchQuery("");
-    setPointBudget(nextDataset.origin === "verified-official" ? 40 : 8);
-    setBenefitWeights({});
-    setSavedBaselinePlan(null);
-    setPreviewScheme("B");
-    setExportStatus(null);
-    setImportErrors([]);
-    setImportSuccess(notice ?? null);
-  }, []);
+  const activateDataset = useCallback(
+    (nextDataset: PassiveTreeDataset, notice?: string, focusNodeId?: string) => {
+      const firstStart =
+        nextDataset.graph.classStarts[0]?.startNodeId ?? nextDataset.graph.nodes[0]?.id ?? "";
+      const resolvedFocus =
+        focusNodeId && nextDataset.graph.nodes.some((n) => n.id === focusNodeId)
+          ? focusNodeId
+          : null;
+      setDataset(nextDataset);
+      setStartNodeId(firstStart);
+      setTargetNodeIds([]);
+      setInspectedNodeId(resolvedFocus ?? (firstStart || null));
+      setFocusRequest(resolvedFocus ? { nodeId: resolvedFocus, seq: 1 } : null);
+      setSearchQuery("");
+      setPointBudget(nextDataset.origin === "verified-official" ? 40 : 8);
+      setBenefitWeights({});
+      setSavedBaselinePlan(null);
+      setPreviewScheme("B");
+      setExportStatus(null);
+      setImportErrors([]);
+      setImportSuccess(notice ?? null);
+    },
+    []
+  );
 
   const fetchOfficialDataset = useCallback(async (): Promise<PassiveTreeDataset> => {
     if (officialDatasetRef.current) {
@@ -177,7 +193,7 @@ export function PassiveTreePlanner({
     fetchOfficialDataset()
       .then((officialDataset) => {
         if (!cancelled) {
-          activateDataset(officialDataset);
+          activateDataset(officialDataset, undefined, initialFocusNodeId);
           setOfficialLoadError(null);
           setOfficialLoading(false);
         }
@@ -191,7 +207,7 @@ export function PassiveTreePlanner({
     return () => {
       cancelled = true;
     };
-  }, [activateDataset, fetchOfficialDataset, initialMode]);
+  }, [activateDataset, fetchOfficialDataset, initialFocusNodeId, initialMode]);
 
   const handleSelectOfficialDataset = async () => {
     if (officialDatasetRef.current) {

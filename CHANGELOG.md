@@ -1,7 +1,17 @@
 # 变更记录
 
-> 基线：项目规划 V2.0（2026-12-13）；规划状态，尚未实施。
+## [0.3.0] - 2026-12-14
+### Added
+- **统一双语全局搜索（v0.3.0）**：新增 `src/domain/search/`（`tokenizeBilingual` 中英文混合分词、`expandBilingualQuery` 简称与双语同义词扩展、MiniSearch 联合排序），构建期生成 `src/generated/search-index.json`（同步索引已审核百科词条与 4,481 个官方天赋节点），并上线 `/search` 页面、`GET /api/search/index` 静态路由与首页快速搜索框。
+- **游戏机制百科（v0.2.0）**：新增 `src/domain/wiki/schema.ts`、`src/services/wiki-repository.ts`、`pnpm validate:content` 发布门禁及 `content/mechanics/` 下 6 篇基于 PoE2 `1.0.0` 官方数据的已核实词条（`energy-shield`、`freeze`、`shock`、`stun`、`armour-and-evasion`、`passive-skill-tree`），上线 `/mechanics`（含手机抽屉筛选）、`/wiki/[slug]`（GFM 渲染 + 关联天赋节点直达 `/passive-tree?node=<id>`）与 `/sitemap.xml`。
 
-## Unreleased
-- 建立 V2.0 项目基础文档规划。
-- 尚无正式应用发布。
+### Security & Governance
+- 未发布草稿（如 `content/mechanics/_draft-endgame-atlas.md`）经测试确认在 `/wiki/<draft-id>` 返回 404，且不进入 `/mechanics`、`sitemap.xml` 与全局搜索索引。
+
+## [0.2.0-data] - 2026-12-14
+### Added
+- **官方 PoE2 1.0.0 真实天赋树接入**：基于 `grindinggear/poe2-skilltree-export`（tag `1.0.0`，commit `73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18`）实现转换器 `poe2-export-converter.ts` 与 `pnpm import:poe2-tree`，生成通过 Zod 校验的 `data/passive-tree/poe2-1.0.0.json`（4,481 节点、5,181 边、12 职业起点），并通过 `/api/passive-tree/official` 静态提供；保留 `?dataset=sample` 用于确定性回归测试。
+
+## [0.1.0] - 2026-12-13
+### Added
+- 完成项目基础设施（S0）、Canvas 2D 天赋树原型与多目标预算/对比规划器（S1–S2）、多视口 Playwright E2E 与 Vercel 私有/生产公开部署配置。

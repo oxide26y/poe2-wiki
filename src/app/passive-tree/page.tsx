@@ -9,12 +9,13 @@ export const metadata = {
 };
 
 interface PassiveTreePageProps {
-  searchParams?: Promise<{ dataset?: string }>;
+  searchParams?: Promise<{ dataset?: string; node?: string }>;
 }
 
 export default async function PassiveTreePage({ searchParams }: PassiveTreePageProps) {
   const resolved = searchParams ? await searchParams : {};
   const initialMode = resolved.dataset === "sample" ? "sample" : "official";
+  const initialFocusNodeId = typeof resolved.node === "string" ? resolved.node : undefined;
 
   const samplePath = path.join(process.cwd(), "data", "passive-tree", "sample-graph.json");
   const rawJson = await fs.readFile(samplePath, "utf8");
@@ -55,7 +56,11 @@ export default async function PassiveTreePage({ searchParams }: PassiveTreePageP
         </Link>
       </div>
 
-      <PassiveTreePlanner initialSampleGraph={result.data} initialMode={initialMode} />
+      <PassiveTreePlanner
+        initialSampleGraph={result.data}
+        initialMode={initialMode}
+        initialFocusNodeId={initialFocusNodeId}
+      />
     </div>
   );
 }

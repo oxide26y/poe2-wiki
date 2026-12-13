@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildSearchDocuments,
+  createMiniSearchIndex,
+  loadMiniSearchIndex,
+  runUnifiedSearch,
+  tokenizeBilingual,
+} from "@/domain/search";
+import {
+  getOfficialPassiveTreeGraph,
+  loadAndValidateWikiArticles,
+} from "@/services/wiki-repository";
+
+describe("Unified bilingual search engine (v0.3.0 / ADR-003)", () => {
+  it("tokenizes mixed CJK unigrams/bigrams and lowercase ASCII words", () => {
+    const indexTokens = tokenizeBilingual("能量护盾 ES Energy Shield 1.0.0", "title");
+    expect(indexTokens).toContain("能量护盾");
+    expect(indexTokens).toContain("能");
+    expect(indexTokens).toContain("能量");
+    expect(indexTokens).toContain("护盾");
+    expect(indexTokens).toContain("es");
+    expect(indexTokens).toContain("energy");
+    expect(indexTokens).toContain("shield");
+
+    const queryTokens = tokenizeBilingual("能量护盾 ES");
+    expect(queryTokens).toContain("能量护盾");
+    expect(queryTokens).toContain("能量");
+    expect(queryTokens).toContain("护盾");
+    expect(queryTokens).toContain("es");
+    expect(queryTokens).not.toContain("能");
+    expect(tokenizeBilingual("盾")).toEqual(["盾"]);
+  });
+
+  it("recalls published Wiki articles & official nodes via CJK, abbreviation, and English queries while excluding drafts", async () => {
+    const [collection, officialGraph] = await Promise.all([
+      loadAndValidateWikiArticles(),
+      getOfficialPassiveTreeGraph(),
+    ]);
+    expect(collection.ok).toBe(true);
+    if (!collection.ok) return;
+
+    const docs = buildSearchDocuments(collection.articles, officialGraph);
+    expect(docs.some((d) => d.id === "wiki:draft-endgame-atlas")).toBe(false);
+    expect(docs.filter((d) => d.kind === "wiki")).toHaveLength(6);
+    expect(docs.filter((d) => d.kind === "passive_node")).toHaveLength(4481);
+
+    const serialized = JSON.stringify(createMiniSearchIndex(docs));
+    const index = loadMiniSearchIndex(serialized);
+
+    // Abbreviation recall: "ES" -> energy-shield wiki + Energy Shield passive nodes
+    const esRes = runUnifiedSearch(index, "ES");
+    expect(esRes.matchedSynonyms.length).toBeGreaterThan(0);
+    expect(esRes.items[0]?.id).toBe("wiki:energy-shield");
+
+    // Chinese term -> official English keystone node "Zealot's Oath" (id 52)
+    const zealotRes = runUnifiedSearch(index, "狂热誓言", { kind: "passive_node" });
+    expect(
+      zealotRes.items.some((item) => item.id === "node:52" && item.title === "Zealot's Oath")
+    ).toBe(true);
+
+    // Chinese partial/bigram recall
+    const freezeRes = runUnifiedSearch(index, "冻结");
+    expect(freezeRes.items.some((item) => item.id === "wiki:freeze")).toBe(true);
+
+    const shockRes = runUnifiedSearch(index, "感电");
+    expect(shockRes.items.some((item) => item.id === "wiki:shock")).toBe(true);
+
+    // Empty / unmatched checks
+    expect(runUnifiedSearch(index, "").totalHits).toBe(0);
+    expect(runUnifiedSearch(index, "完全不存在的词条xyz").totalHits).toBe(0);
+  });
+});

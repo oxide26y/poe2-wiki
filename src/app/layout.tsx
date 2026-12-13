@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: "%s | POE2 Wiki",
   },
   description:
-    "移动优先的《流放之路 2》响应式 Wiki 知识库与可交互天赋树规划器（v0.1.0 基础工程）。",
+    "移动优先的《流放之路 2》（PoE2 1.0.0）中文游戏机制百科、双语全局搜索与交互式天赋树规划器。",
 };
 
 export default function RootLayout({
