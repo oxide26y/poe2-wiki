@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import Link from "next/link";
 import { GitFork } from "lucide-react";
 import { validatePassiveTreeGraph } from "@/domain/passive-tree";
 
@@ -31,7 +32,13 @@ export default async function PassiveTreePage() {
           本页面在服务端通过 <code className="text-amber-300">src/domain/passive-tree</code> 纯
           TypeScript + Zod 校验器读取并验证{" "}
           <code className="text-amber-300">data/passive-tree/sample-graph.json</code>
-          ；正式图渲染（T01/T02）与路径规划（A01/A02）将在后续任务实现。
+          ；正式图渲染（T01/T02）与路径规划（A01/A02）将在后续任务实现。{" "}
+          <Link
+            href="/passive-tree/benchmark"
+            className="text-amber-400 underline underline-offset-4"
+          >
+            查看 T01 渲染选型基准页
+          </Link>
         </p>
       </div>
 
