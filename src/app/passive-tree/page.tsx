@@ -5,10 +5,17 @@ import { validatePassiveTreeGraph } from "@/domain/passive-tree";
 import { PassiveTreePlanner } from "@/features/passive-tree/passive-tree-planner";
 
 export const metadata = {
-  title: "天赋树规划器（S1 示例原型）",
+  title: "天赋树规划器（PoE2 1.0.0）",
 };
 
-export default async function PassiveTreePage() {
+interface PassiveTreePageProps {
+  searchParams?: Promise<{ dataset?: string }>;
+}
+
+export default async function PassiveTreePage({ searchParams }: PassiveTreePageProps) {
+  const resolved = searchParams ? await searchParams : {};
+  const initialMode = resolved.dataset === "sample" ? "sample" : "official";
+
   const samplePath = path.join(process.cwd(), "data", "passive-tree", "sample-graph.json");
   const rawJson = await fs.readFile(samplePath, "utf8");
   const parsed: unknown = JSON.parse(rawJson);
@@ -17,7 +24,7 @@ export default async function PassiveTreePage() {
   if (!result.ok) {
     return (
       <section className="rounded-xl border border-red-500/40 bg-red-500/10 p-5 text-sm text-red-200 space-y-2">
-        <h1 className="text-xl font-bold">天赋树规划器（S1 示例原型）</h1>
+        <h1 className="text-xl font-bold">天赋树规划器（PoE2 1.0.0）</h1>
         <p className="font-semibold">内置示例图数据校验失败</p>
         <ul className="list-disc pl-5 space-y-1">
           {result.errors.map((err, idx) => (
@@ -34,9 +41,10 @@ export default async function PassiveTreePage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-zinc-50">天赋树规划器（S1 示例原型）</h1>
+          <h1 className="text-2xl font-bold text-zinc-50">天赋树规划器（PoE2 1.0.0）</h1>
           <p className="text-sm text-zinc-300">
-            Canvas 2D 交互渲染 · 节点搜索 · 多目标连通与收益预算规划 · JSON 导入校验（仅示例数据）。
+            Canvas 2D 交互渲染 · 官方 PoE2 1.0.0 天赋树 · 多目标连通与收益预算规划 · JSON
+            导入导出校验。
           </p>
         </div>
         <Link
@@ -47,7 +55,7 @@ export default async function PassiveTreePage() {
         </Link>
       </div>
 
-      <PassiveTreePlanner initialSampleGraph={result.data} />
+      <PassiveTreePlanner initialSampleGraph={result.data} initialMode={initialMode} />
     </div>
   );
 }

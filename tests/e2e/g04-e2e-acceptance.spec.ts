@@ -5,7 +5,7 @@ test.describe("G04 integrated S2 E2E acceptance (search, compare, export/import 
   test("completes full planner lifecycle with D06->D05 round-trip across viewports", async ({
     page,
   }) => {
-    await page.goto("/passive-tree");
+    await page.goto("/passive-tree?dataset=sample");
     await expect(page.getByText("示例数据（非真实游戏数据）", { exact: true })).toBeVisible();
 
     // 1. Search & locate (T03)

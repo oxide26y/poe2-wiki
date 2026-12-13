@@ -78,3 +78,13 @@ export {
 } from "./compare";
 
 export { diffPassiveTreeGraphs, type ModifiedNodeDiff, type PassiveTreeDiffResult } from "./diff";
+
+export {
+  formatPoe2Markup,
+  extractPoe2Attributes,
+  convertOfficialPoe2SkillTree,
+  type Poe2SkillTreeNodeRaw,
+  type Poe2SkillTreeClassRaw,
+  type Poe2SkillTreeExportRaw,
+  type ConvertOfficialPoe2Options,
+} from "./poe2-export-converter";

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -26,6 +26,7 @@ import {
 } from "@/domain/passive-tree";
 import {
   createBuiltinSampleDataset,
+  createOfficialPassiveTreeDataset,
   createSyntheticDataset,
   parseAndImportPassiveTreeJson,
   type PassiveTreeDataset,
@@ -35,20 +36,27 @@ import { PassiveTreeCanvas, type FocusRequest } from "./passive-tree-canvas";
 
 export interface PassiveTreePlannerProps {
   initialSampleGraph: PassiveTreeGraph;
+  initialMode?: "official" | "sample";
 }
 
 function canonicalEdgeKey(a: string, b: string): string {
   return a < b ? `${a}<->${b}` : `${b}<->${a}`;
 }
 
-/** Interactive S1 Passive Tree Planner prototype (D04/D05/M01/T02/T03/T04/A02/A03). */
-export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerProps) {
+/** Interactive S1/S2 Passive Tree Planner (PoE2 1.0.0 official & sample/benchmark modes). */
+export function PassiveTreePlanner({
+  initialSampleGraph,
+  initialMode = "official",
+}: PassiveTreePlannerProps) {
   const initialDataset = useMemo(
     () => createBuiltinSampleDataset(initialSampleGraph),
     [initialSampleGraph]
   );
 
+  const officialDatasetRef = useRef<PassiveTreeDataset | null>(null);
   const [dataset, setDataset] = useState<PassiveTreeDataset>(initialDataset);
+  const [officialLoading, setOfficialLoading] = useState<boolean>(initialMode === "official");
+  const [officialLoadError, setOfficialLoadError] = useState<string | null>(null);
   const [startNodeId, setStartNodeId] = useState<string>(
     initialDataset.graph.classStarts[0]?.startNodeId ?? initialDataset.graph.nodes[0]?.id ?? ""
   );
@@ -58,7 +66,7 @@ export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerPro
   );
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [pointBudget, setPointBudget] = useState<number>(8);
+  const [pointBudget, setPointBudget] = useState<number>(initialMode === "official" ? 40 : 8);
   const [benefitWeights, setBenefitWeights] = useState<Record<string, number>>({});
   const [importErrors, setImportErrors] = useState<PassiveTreeImportError[]>([]);
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
@@ -129,7 +137,7 @@ export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerPro
     ? (graphIndex.nodesById.get(inspectedNodeId) ?? null)
     : null;
 
-  const activateDataset = (nextDataset: PassiveTreeDataset, notice?: string) => {
+  const activateDataset = useCallback((nextDataset: PassiveTreeDataset, notice?: string) => {
     const firstStart =
       nextDataset.graph.classStarts[0]?.startNodeId ?? nextDataset.graph.nodes[0]?.id ?? "";
     setDataset(nextDataset);
@@ -138,12 +146,69 @@ export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerPro
     setInspectedNodeId(firstStart || null);
     setFocusRequest(null);
     setSearchQuery("");
+    setPointBudget(nextDataset.origin === "verified-official" ? 40 : 8);
     setBenefitWeights({});
     setSavedBaselinePlan(null);
     setPreviewScheme("B");
     setExportStatus(null);
     setImportErrors([]);
     setImportSuccess(notice ?? null);
+  }, []);
+
+  const fetchOfficialDataset = useCallback(async (): Promise<PassiveTreeDataset> => {
+    if (officialDatasetRef.current) {
+      return officialDatasetRef.current;
+    }
+    const response = await fetch("/api/passive-tree/official");
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} loading official PoE2 passive tree`);
+    }
+    const payload = (await response.json()) as PassiveTreeGraph;
+    const officialDataset = createOfficialPassiveTreeDataset(payload);
+    officialDatasetRef.current = officialDataset;
+    return officialDataset;
+  }, []);
+
+  useEffect(() => {
+    if (initialMode !== "official") {
+      return;
+    }
+    let cancelled = false;
+    fetchOfficialDataset()
+      .then((officialDataset) => {
+        if (!cancelled) {
+          activateDataset(officialDataset);
+          setOfficialLoadError(null);
+          setOfficialLoading(false);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setOfficialLoadError(err instanceof Error ? err.message : String(err));
+          setOfficialLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activateDataset, fetchOfficialDataset, initialMode]);
+
+  const handleSelectOfficialDataset = async () => {
+    if (officialDatasetRef.current) {
+      activateDataset(officialDatasetRef.current);
+      setOfficialLoadError(null);
+      return;
+    }
+    setOfficialLoading(true);
+    setOfficialLoadError(null);
+    try {
+      const officialDataset = await fetchOfficialDataset();
+      activateDataset(officialDataset);
+    } catch (err: unknown) {
+      setOfficialLoadError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setOfficialLoading(false);
+    }
   };
 
   const focusAndInspectNode = (nodeId: string) => {
@@ -259,10 +324,21 @@ export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerPro
                 示例数据（非真实游戏数据）
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300">
-                已核实数据（{dataset.graph.metadata.gameVersion}）
+              <span
+                data-testid="official-data-badge"
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300"
+              >
+                已核实官方数据（PoE2 {dataset.graph.metadata.gameVersion}）
               </span>
             )}
+            {officialLoading ? (
+              <span
+                data-testid="official-loading"
+                className="rounded-full border border-sky-500/40 bg-sky-500/15 px-3 py-1 text-xs text-sky-200"
+              >
+                正在加载 PoE2 1.0.0 官方天赋树...
+              </span>
+            ) : null}
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-300">
               Zod 图数据校验通过
             </span>
@@ -308,6 +384,16 @@ export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerPro
           <Button
             type="button"
             size="sm"
+            variant={dataset.origin === "verified-official" ? "default" : "outline"}
+            data-testid="dataset-official-poe2"
+            disabled={officialLoading}
+            onClick={handleSelectOfficialDataset}
+          >
+            PoE2 1.0.0 官方树
+          </Button>
+          <Button
+            type="button"
+            size="sm"
             variant={dataset.datasetId === "builtin-sample-10" ? "default" : "outline"}
             data-testid="dataset-sample-10"
             onClick={() => activateDataset(initialDataset)}
@@ -333,6 +419,18 @@ export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerPro
             1600 节点合成
           </Button>
         </div>
+
+        {dataset.graph.metadata.disclaimer ? (
+          <p data-testid="official-disclaimer" className="text-xs text-zinc-400">
+            {dataset.graph.metadata.disclaimer}
+          </p>
+        ) : null}
+
+        {officialLoadError ? (
+          <p data-testid="official-load-error" className="text-xs text-red-300">
+            官方天赋树加载失败（已保留内置示例树）：{officialLoadError}
+          </p>
+        ) : null}
       </section>
 
       {importErrors.length > 0 ? (

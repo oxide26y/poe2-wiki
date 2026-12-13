@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --check .",
     "validate:data": "tsx scripts/validate-data.ts",
+    "import:poe2-tree": "tsx scripts/import/import-poe2-skilltree.ts",
     "diff:data": "tsx scripts/diff-passive-tree.ts",
     "bench:a01": "tsx scripts/benchmark-a01.ts",
     "bench:a05": "tsx scripts/benchmark-a05.ts",

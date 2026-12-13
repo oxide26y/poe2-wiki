@@ -7,7 +7,7 @@ export const PASSIVE_TREE_EXPORT_VERSION = "1.0.0" as const;
 export const ExportDatasetMetaSchema = z.object({
   datasetId: z.string().trim().min(1),
   label: z.string().trim().min(1),
-  origin: z.enum(["builtin-sample", "synthetic-benchmark", "user-import"]),
+  origin: z.enum(["builtin-sample", "verified-official", "synthetic-benchmark", "user-import"]),
   isSample: z.boolean(),
   licenseVerified: z.boolean(),
 });

@@ -4,7 +4,7 @@ test.describe("S1 interactive passive tree planner prototype", () => {
   test("supports search, class start/targets, budget/weights, and JSON import validation", async ({
     page,
   }) => {
-    await page.goto("/passive-tree");
+    await page.goto("/passive-tree?dataset=sample");
 
     // 1. Sample badge & zero horizontal overflow
     await expect(page.getByText("示例数据（非真实游戏数据）", { exact: true })).toBeVisible();

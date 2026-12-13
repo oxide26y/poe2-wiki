@@ -1,14 +1,16 @@
 {
-  "gameVersion": "SAMPLE-UNVERIFIED",
+  "gameVersion": "1.0.0",
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-13",
-  "dataRevision": 1,
-  "status": "sample",
-  "isSample": true,
+  "updatedAt": "2026-12-14",
+  "dataRevision": 2,
+  "status": "verified",
+  "isSample": false,
   "sources": [
     {
-      "name": "Synthetic D03 Verification Fixture",
-      "note": "仅用于工程初始化与图数据规范验证的合成示例数据，非真实《流放之路 2》游戏数据。"
+      "name": "Grinding Gear Games Official PoE2 Skill Tree Export",
+      "url": "https://github.com/grindinggear/poe2-skilltree-export",
+      "license": "Grinding Gear Games Official Export (Non-Commercial Reference)",
+      "note": "官方 1.0.0 标签数据（commit 73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18），仅限非商业社区工具参考并附 GGG 署名；sample-graph.json 保留用于回归测试。"
     }
   ]
 }

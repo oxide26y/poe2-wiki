@@ -4,7 +4,7 @@ test.describe("M02 canvas touch & pointer gesture hardening", () => {
   test("prevents accidental node selection during pan or two-finger pinch zoom", async ({
     page,
   }) => {
-    await page.goto("/passive-tree");
+    await page.goto("/passive-tree?dataset=sample");
 
     const viewportEl = page.getByTestId("passive-tree-canvas-viewport");
     await viewportEl.scrollIntoViewIfNeeded();

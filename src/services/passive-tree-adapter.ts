@@ -10,7 +10,7 @@ import {
 export interface PassiveTreeDataset {
   datasetId: string;
   label: string;
-  origin: "builtin-sample" | "synthetic-benchmark" | "user-import";
+  origin: "builtin-sample" | "verified-official" | "synthetic-benchmark" | "user-import";
   isSample: boolean;
   licenseVerified: boolean;
   graph: PassiveTreeGraph;
@@ -45,6 +45,28 @@ const ERROR_CODE_LABELS: Record<PassiveTreeErrorCode, string> = {
 
 function isLicenseVerified(graph: PassiveTreeGraph): boolean {
   return graph.metadata.status === "verified" && !graph.metadata.isSample;
+}
+
+/** Wrap an official PoE2 verified passive tree graph into a unified PassiveTreeDataset. */
+export function createOfficialPassiveTreeDataset(
+  officialGraph: PassiveTreeGraph
+): PassiveTreeDataset {
+  const validated = validatePassiveTreeGraph(officialGraph);
+  if (!validated.ok) {
+    const first = validated.errors[0];
+    throw new Error(
+      `Invalid official passive tree graph: [${first?.code ?? "SCHEMA_VALIDATION_ERROR"}] ${first?.path ?? "(root)"}: ${first?.message ?? "unknown"}`
+    );
+  }
+
+  return {
+    datasetId: `official-poe2-${validated.data.metadata.gameVersion}`,
+    label: `PoE2 ${validated.data.metadata.gameVersion} 官方天赋树（${validated.data.nodes.length} 节点）`,
+    origin: "verified-official",
+    isSample: validated.data.metadata.isSample,
+    licenseVerified: isLicenseVerified(validated.data),
+    graph: validated.data,
+  };
 }
 
 /** Wrap a server-loaded built-in sample graph into a unified PassiveTreeDataset (D04). */

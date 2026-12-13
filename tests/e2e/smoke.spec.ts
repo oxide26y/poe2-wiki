@@ -5,7 +5,7 @@ const ROUTES = [
   { path: "/search", heading: "全局搜索" },
   { path: "/mechanics", heading: "游戏机制百科" },
   { path: "/wiki/demo", heading: "词条标识：demo" },
-  { path: "/passive-tree", heading: "天赋树规划器（S1 示例原型）" },
+  { path: "/passive-tree", heading: "天赋树规划器（PoE2 1.0.0）" },
 ];
 
 async function assertNoHorizontalOverflow(page: Page): Promise<void> {
@@ -44,7 +44,7 @@ test.describe("POE2 Wiki v0.1.0 multi-viewport smoke suite", () => {
     });
   }
 
-  test("navigates across visible nav links and verifies D03 sample passive tree", async ({
+  test("navigates across visible nav links and verifies official PoE2 passive tree", async ({
     page,
   }) => {
     await page.goto("/");
@@ -65,7 +65,12 @@ test.describe("POE2 Wiki v0.1.0 multi-viewport smoke suite", () => {
 
     await activeNav.getByRole("link", { name: "天赋树" }).click();
     await expect(page).toHaveURL(/\/passive-tree$/);
-    await expect(page.getByText("示例数据（非真实游戏数据）", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("official-data-badge")).toContainText(
+      "已核实官方数据（PoE2 1.0.0）",
+      {
+        timeout: 15000,
+      }
+    );
     await expect(page.getByText("Zod 图数据校验通过")).toBeVisible();
     await assertNoHorizontalOverflow(page);
   });

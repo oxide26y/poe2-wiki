@@ -74,8 +74,10 @@ describe("D03 data manifest & passive tree graph schemas", () => {
     const result = validateDataManifest(JSON.parse(raw));
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.data.isSample).toBe(true);
-      expect(result.data.status).toBe("sample");
+      expect(result.data.isSample).toBe(false);
+      expect(result.data.status).toBe("verified");
+      expect(result.data.gameVersion).toBe("1.0.0");
+      expect(result.data.sources.length).toBeGreaterThanOrEqual(1);
     }
   });
 

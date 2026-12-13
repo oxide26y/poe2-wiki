@@ -75,7 +75,7 @@ function computeFitTransform(
   const padding = 48;
   const availW = Math.max(80, width - padding * 2);
   const availH = Math.max(80, height - padding * 2);
-  const zoom = Math.min(1.6, Math.max(0.12, Math.min(availW / spanX, availH / spanY)));
+  const zoom = Math.min(1.6, Math.max(0.06, Math.min(availW / spanX, availH / spanY)));
 
   const midX = (minX + maxX) / 2;
   const midY = (minY + maxY) / 2;
@@ -151,7 +151,7 @@ export function PassiveTreeCanvas({
     setPrevFocusSeq(focusRequest.seq);
     const targetNode = nodesById.get(focusRequest.nodeId);
     if (targetNode) {
-      const nextZoom = Math.max(transform.zoom, 0.75);
+      const nextZoom = Math.max(transform.zoom, 0.85);
       setTransform({
         x: -targetNode.position.x * nextZoom,
         y: -targetNode.position.y * nextZoom,
@@ -338,7 +338,7 @@ export function PassiveTreeCanvas({
         const midX = (pts[0].x + pts[1].x) / 2 - (rect.left + rect.width / 2);
         const midY = (pts[0].y + pts[1].y) / 2 - (rect.top + rect.height / 2);
         setTransform((t) => {
-          const nextZoom = Math.min(3, Math.max(0.1, t.zoom * ratio));
+          const nextZoom = Math.min(3, Math.max(0.06, t.zoom * ratio));
           const scaleFactor = nextZoom / t.zoom;
           return {
             x: midX - (midX - t.x) * scaleFactor,
@@ -421,7 +421,7 @@ export function PassiveTreeCanvas({
     const factor = e.deltaY < 0 ? 1.12 : 0.9;
     setTransform((t) => ({
       ...t,
-      zoom: Math.min(3, Math.max(0.1, t.zoom * factor)),
+      zoom: Math.min(3, Math.max(0.06, t.zoom * factor)),
     }));
   };
 
@@ -453,7 +453,7 @@ export function PassiveTreeCanvas({
               hasUserInteractedRef.current = true;
               setTransform((t) => ({
                 ...t,
-                zoom: Math.max(0.1, Number((t.zoom * 0.85).toFixed(3))),
+                zoom: Math.max(0.06, Number((t.zoom * 0.85).toFixed(3))),
               }));
             }}
           >

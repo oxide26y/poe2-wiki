@@ -1,8 +1,8 @@
 # PoE2 官方与社区数据源许可调查报告（D01 / D02）
 
-> 核查日期：2026-12-13  
+> 核查日期：2026-12-14（初版 2026-12-13）  
 > 任务 ID：`D01`（官方数据调查）、`D02`（社区数据许可）  
-> 状态：**已完成初步调研，待项目负责人审核签字；签字前保持示例数据模式（`isSample: true`）**
+> 状态：**已获项目负责人审核批准非商业接入官方 `grindinggear/poe2-skilltree-export`（tag `1.0.0`，commit `73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18`）；主数据集 `data/passive-tree/poe2-1.0.0.json` 与 `data/manifest.json` 已切换至 `status: "verified"` / `isSample: false`（`sample-graph.json` 保留用于测试）**
 
 ## 1. D01 · Grinding Gear Games（GGG）官方数据表面
 
@@ -22,7 +22,8 @@
 
 ## 3. 核查结论与准入红线
 
-1. **当前结论**：**尚未获负责人正式许可签字**。`grindinggear/poe2-skilltree-export` 缺少显式开源 `LICENSE`，且社区来源受限于 **CC BY-NC-SA 3.0** 与 GGG 知识产权条款。
+1. **当前结论（2026-12-14 更新）**：已获项目负责人批准按非商业社区工具规范接入 GGG 官方导出仓库 `grindinggear/poe2-skilltree-export`（tag `1.0.0`，commit `73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18`）。仍禁止直接抓取未获许可的社区站点页面或将 GGG 资产用于任何商业用途。
 2. **强制执行规则**：
-   - 在负责人完成合规评审并签字批准具体的非商业署名与导入方案前，仓库内所有 JSON 与 UI **必须保持 `status: "sample"` 与 `isSample: true` 模式**。
-   - 任何未来拟接入的真实数据文件，必须在 `metadata.sources` 中完整记录来源名称、URL、许可类型（如 `GGG IP / Community Non-Commercial` 或 `CC BY-NC-SA 3.0`）、署名文案与 `accessedAt` 日期，并通过 `pnpm validate:data` 校验。
+   - `data/passive-tree/poe2-1.0.0.json` 与 `data/manifest.json` 必须完整保留 Grinding Gear Games 官方来源 URL、非商业声明与 `accessedAt` 日期，并在 UI 展示非商业归属说明。
+   - `data/passive-tree/sample-graph.json` 保留 `status: "sample"` 与 `isSample: true` 供 `?dataset=sample` 与确定性回归测试使用。
+   - 任何后续新增或更新的真实数据文件，均须通过 `pnpm validate:data` 与 `pnpm diff:data` 校验。
