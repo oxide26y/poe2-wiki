@@ -60,6 +60,7 @@ export function MechanicsDirectory({ articles }: MechanicsDirectoryProps) {
         variant={selectedCategory === "all" ? "default" : "outline"}
         data-testid="category-filter-all"
         onClick={() => setSelectedCategory("all")}
+        className="h-auto min-h-[36px] sm:min-h-[32px] py-1.5"
       >
         全部 ({articles.length})
       </Button>
@@ -73,6 +74,7 @@ export function MechanicsDirectory({ articles }: MechanicsDirectoryProps) {
             variant={selectedCategory === category ? "default" : "outline"}
             data-testid={`category-filter-${category}`}
             onClick={() => setSelectedCategory(category)}
+            className="h-auto min-h-[36px] sm:min-h-[32px] py-1.5"
           >
             {WIKI_CATEGORY_LABELS[category]} ({count})
           </Button>
@@ -92,6 +94,7 @@ export function MechanicsDirectory({ articles }: MechanicsDirectoryProps) {
           data-testid="mobile-filter-toggle"
           aria-expanded={mobileFiltersOpen}
           onClick={() => setMobileFiltersOpen((prev) => !prev)}
+          className="h-auto min-h-[40px] py-2"
         >
           {mobileFiltersOpen ? (
             <X className="h-4 w-4" aria-hidden />
@@ -102,7 +105,13 @@ export function MechanicsDirectory({ articles }: MechanicsDirectoryProps) {
         </Button>
 
         {hasActiveFilter ? (
-          <Button type="button" size="sm" variant="ghost" onClick={resetFilters}>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={resetFilters}
+            className="h-auto min-h-[40px] py-2"
+          >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden />
             <span>重置</span>
           </Button>
@@ -112,7 +121,7 @@ export function MechanicsDirectory({ articles }: MechanicsDirectoryProps) {
       {/* Responsive filter panel (always visible >= md, drawer on mobile) */}
       <section
         data-testid="filter-panel"
-        className={`rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-3 ${
+        className={`rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-3 ${
           mobileFiltersOpen ? "block" : "hidden md:block"
         }`}
       >
@@ -125,7 +134,7 @@ export function MechanicsDirectory({ articles }: MechanicsDirectoryProps) {
               variant="ghost"
               data-testid="reset-wiki-filters"
               onClick={resetFilters}
-              className="h-7 px-2 text-xs"
+              className="h-auto min-h-[36px] sm:min-h-[32px] px-2.5 py-1 text-xs"
             >
               <RotateCcw className="h-3 w-3" aria-hidden />
               <span>清除筛选</span>
@@ -141,7 +150,7 @@ export function MechanicsDirectory({ articles }: MechanicsDirectoryProps) {
               <Tag className="h-3 w-3 text-amber-400" aria-hidden />
               <span>常用标签</span>
             </span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {allTags.slice(0, 14).map((tag) => {
                 const active = selectedTag === tag;
                 return (
@@ -149,7 +158,7 @@ export function MechanicsDirectory({ articles }: MechanicsDirectoryProps) {
                     key={tag}
                     type="button"
                     onClick={() => setSelectedTag(active ? null : tag)}
-                    className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
+                    className={`inline-flex min-h-[36px] sm:min-h-[32px] items-center rounded-full border px-3 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                       active
                         ? "border-amber-400 bg-amber-500/20 text-amber-200"
                         : "border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-zinc-500"
@@ -187,32 +196,34 @@ export function MechanicsDirectory({ articles }: MechanicsDirectoryProps) {
                 key={fm.id}
                 href={`/wiki/${fm.id}`}
                 data-testid={`wiki-card-${fm.id}`}
-                className="group flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/70 p-5 transition-colors hover:border-amber-500/50 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                className="group flex min-w-0 flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 transition-colors hover:border-amber-500/50 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 break-words"
               >
-                <div className="space-y-3">
+                <div className="min-w-0 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 font-medium text-amber-300">
                       {WIKI_CATEGORY_LABELS[fm.category]}
                     </span>
-                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-emerald-300">
+                    <span className="shrink-0 whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-emerald-300">
                       PoE2 {fm.gameVersion} · 已核实
                     </span>
                   </div>
 
-                  <div>
-                    <h2 className="text-lg font-semibold text-zinc-100 group-hover:text-amber-300">
+                  <div className="min-w-0 space-y-0.5">
+                    <h2 className="text-lg font-semibold leading-snug text-zinc-100 group-hover:text-amber-300 break-words">
                       {fm.title}
                     </h2>
                     {fm.englishTitle ? (
-                      <p className="text-xs text-zinc-400">{fm.englishTitle}</p>
+                      <p className="text-xs leading-relaxed text-zinc-400 break-words">
+                        {fm.englishTitle}
+                      </p>
                     ) : null}
                   </div>
 
-                  <p className="text-sm text-zinc-300 leading-relaxed">{fm.summary}</p>
+                  <p className="text-sm text-zinc-300 leading-relaxed break-words">{fm.summary}</p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80 pt-3 text-xs text-zinc-400">
-                  <div className="flex flex-wrap gap-1.5">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-zinc-800/80 pt-3 text-xs text-zinc-400">
+                  <div className="flex min-w-0 flex-wrap gap-1.5">
                     {fm.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
@@ -222,7 +233,7 @@ export function MechanicsDirectory({ articles }: MechanicsDirectoryProps) {
                       </span>
                     ))}
                   </div>
-                  <span className="font-medium text-amber-400">阅读详情 →</span>
+                  <span className="shrink-0 font-medium text-amber-400">阅读详情 →</span>
                 </div>
               </Link>
             );

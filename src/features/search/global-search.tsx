@@ -130,14 +130,14 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
   return (
     <div className="space-y-5">
       {/* Search bar + filter controls */}
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-3.5 sm:space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs leading-relaxed text-zinc-400">
           {loading ? (
-            <span data-testid="search-index-loading" className="text-sky-300">
+            <span data-testid="search-index-loading" className="text-sky-300 break-words">
               正在加载 PoE2 1.0.0 全量搜索索引...
             </span>
           ) : indexMeta ? (
-            <span data-testid="search-index-ready" className="text-emerald-300">
+            <span data-testid="search-index-ready" className="text-emerald-300 break-words">
               索引已就绪：已审核百科 {indexMeta.wikiCount} 篇 + 主树节点 {indexMeta.nodeCount} 个 +
               升华节点 {indexMeta.ascendancyNodeCount} 个（PoE2 {indexMeta.gameVersion}）
             </span>
@@ -156,14 +156,14 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
             placeholder="输入中文术语、简称（如 ES / CI）、英文名或天赋节点（如 狂热誓言 / Zealot's Oath）..."
             aria-label="全局搜索关键词"
             data-testid="global-search-input"
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2.5 pl-9 pr-10 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2.5 pl-9 pr-11 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
           />
           {query ? (
             <button
               type="button"
               aria-label="清空搜索词"
               onClick={() => handleQueryChange("")}
-              className="absolute right-2.5 rounded p-1 text-zinc-400 hover:text-zinc-100"
+              className="absolute right-1.5 inline-flex h-9 w-9 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
               <X className="h-4 w-4" aria-hidden />
             </button>
@@ -171,9 +171,9 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
         </div>
 
         {/* Type filter */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
           <div
-            className="flex flex-wrap items-center gap-2"
+            className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
             role="group"
             aria-label="按内容类型筛选"
           >
@@ -183,6 +183,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
               variant={kindFilter === "all" ? "default" : "outline"}
               data-testid="search-kind-all"
               onClick={() => handleKindChange("all")}
+              className="shrink-0 min-h-[40px] sm:min-h-[36px]"
             >
               全部范围
             </Button>
@@ -192,6 +193,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
               variant={kindFilter === "wiki" ? "default" : "outline"}
               data-testid="search-kind-wiki"
               onClick={() => handleKindChange("wiki")}
+              className="shrink-0 min-h-[40px] sm:min-h-[36px]"
             >
               机制百科
             </Button>
@@ -201,6 +203,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
               variant={kindFilter === "passive_node" ? "default" : "outline"}
               data-testid="search-kind-passive"
               onClick={() => handleKindChange("passive_node")}
+              className="shrink-0 min-h-[40px] sm:min-h-[36px]"
             >
               主树节点
             </Button>
@@ -210,20 +213,21 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
               variant={kindFilter === "ascendancy_node" ? "default" : "outline"}
               data-testid="search-kind-ascendancy"
               onClick={() => handleKindChange("ascendancy_node")}
+              className="shrink-0 min-h-[40px] sm:min-h-[36px]"
             >
               升华节点
             </Button>
           </div>
 
           {/* Example quick queries */}
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-zinc-400">快捷示例：</span>
+          <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs sm:flex-wrap sm:overflow-visible sm:pb-0">
+            <span className="shrink-0 text-zinc-400">快捷示例：</span>
             {EXAMPLE_QUERIES.map((sample) => (
               <button
                 key={sample}
                 type="button"
                 onClick={() => handleQueryChange(sample)}
-                className="rounded-full border border-zinc-700 bg-zinc-950 px-2.5 py-0.5 text-zinc-300 hover:border-amber-400 hover:text-amber-300"
+                className="inline-flex min-h-[36px] sm:min-h-[28px] shrink-0 items-center rounded-full border border-zinc-700 bg-zinc-950 px-3 py-1 text-zinc-300 hover:border-amber-400 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               >
                 {sample}
               </button>
@@ -303,11 +307,11 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
                   <Link
                     href={item.href}
                     data-testid={`search-result-${item.id}`}
-                    className="block rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 transition-colors hover:border-amber-500/50 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 space-y-1.5"
+                    className="block min-w-0 break-words rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 transition-colors hover:border-amber-500/50 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 space-y-2"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium ${
+                        className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium break-words ${
                           isWiki
                             ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
                             : isAscendancy
@@ -316,9 +320,9 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
                         }`}
                       >
                         {isWiki ? (
-                          <BookOpen className="h-3 w-3" aria-hidden />
+                          <BookOpen className="h-3 w-3 shrink-0" aria-hidden />
                         ) : (
-                          <GitFork className="h-3 w-3" aria-hidden />
+                          <GitFork className="h-3 w-3 shrink-0" aria-hidden />
                         )}
                         {isWiki
                           ? `机制百科 · ${item.category}`
@@ -326,21 +330,21 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
                             ? `升华节点 · ${item.category}`
                             : `主树节点 · ${item.category}`}
                       </span>
-                      <span className="text-zinc-400">PoE2 {item.gameVersion}</span>
+                      <span className="shrink-0 text-zinc-400">PoE2 {item.gameVersion}</span>
                     </div>
 
-                    <div className="flex flex-wrap items-baseline gap-2">
-                      <h2 className="text-base font-semibold text-zinc-100">
+                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <h2 className="min-w-0 break-words text-base font-semibold leading-snug text-zinc-100">
                         <HighlightedText text={item.title} terms={highlightTerms} />
                       </h2>
                       {item.subtitle ? (
-                        <span className="text-xs text-zinc-400">
+                        <span className="min-w-0 break-words text-xs text-zinc-400">
                           <HighlightedText text={item.subtitle} terms={highlightTerms} />
                         </span>
                       ) : null}
                     </div>
 
-                    <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed line-clamp-2">
+                    <p className="min-w-0 break-words text-xs sm:text-sm text-zinc-300 leading-relaxed line-clamp-2">
                       <HighlightedText text={item.summary} terms={highlightTerms} />
                     </p>
                   </Link>

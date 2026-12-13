@@ -48,12 +48,12 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-100">
+      <section className="min-w-0 break-words rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 sm:p-5 text-sm text-emerald-100">
         <div className="flex flex-wrap items-center gap-2 font-semibold text-emerald-300">
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />
           <span>PoE2 {officialGraph.metadata.gameVersion} 官方天赋树与核心机制百科已上线</span>
         </div>
-        <p className="mt-1 text-zinc-200 leading-relaxed">
+        <p className="mt-1.5 text-zinc-200 leading-relaxed">
           所有百科词条与天赋节点数据均严格核对自 Grinding Gear Games
           官方导出数据（非商业社区参考），并通过 <code className="text-amber-300">Zod</code>{" "}
           校验与发布门禁。
@@ -64,7 +64,7 @@ export default async function HomePage() {
         <h1 className="text-2xl font-bold tracking-tight text-zinc-50 sm:text-3xl">
           POE2 Wiki 知识库与规划器
         </h1>
-        <p className="text-sm text-zinc-300 sm:text-base">
+        <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">
           面向手机与桌面浏览器的《流放之路 2》（PoE2 {officialGraph.metadata.gameVersion}
           ）中文机制百科、双语全局搜索与交互式天赋树规划工具。
         </p>
@@ -73,9 +73,9 @@ export default async function HomePage() {
         <form
           action="/search"
           method="get"
-          className="flex flex-col gap-2 sm:flex-row sm:items-center pt-1"
+          className="flex flex-col gap-2.5 sm:flex-row sm:items-center pt-1"
         >
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400"
               aria-hidden
@@ -85,13 +85,13 @@ export default async function HomePage() {
               name="q"
               data-testid="home-search-input"
               placeholder="快速检索：能量护盾、ES、冻结、狂热誓言、Zealot's Oath..."
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-900 py-2.5 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-900 py-2.5 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
             />
           </div>
           <button
             type="submit"
             data-testid="home-search-submit"
-            className="inline-flex items-center justify-center rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             搜索百科与天赋
           </button>
@@ -105,18 +105,18 @@ export default async function HomePage() {
             <Link
               key={card.href}
               href={card.href}
-              className="group flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/70 p-5 transition-colors hover:border-amber-500/50 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="group flex min-w-0 flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 transition-colors hover:border-amber-500/50 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 break-words"
             >
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-800 text-amber-400">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-800 text-amber-400">
                     <Icon className="h-4 w-4" aria-hidden />
                   </span>
-                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs text-emerald-300">
+                  <span className="shrink-0 whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] sm:text-xs text-emerald-300">
                     {card.badge}
                   </span>
                 </div>
-                <h2 className="mt-4 text-base font-semibold text-zinc-100 group-hover:text-amber-300">
+                <h2 className="mt-3.5 text-base font-semibold text-zinc-100 group-hover:text-amber-300">
                   {card.title}
                 </h2>
                 <p className="mt-2 text-sm text-zinc-400 leading-relaxed">{card.description}</p>
@@ -133,7 +133,7 @@ export default async function HomePage() {
           <h2 className="text-base font-semibold text-zinc-100">已发布核心机制词条</h2>
           <Link
             href="/mechanics"
-            className="text-xs text-amber-400 hover:underline underline-offset-4"
+            className="inline-flex min-h-[36px] shrink-0 items-center text-xs text-amber-400 hover:underline underline-offset-4"
           >
             查看全部 {publishedArticles.length} 篇 →
           </Link>
@@ -143,16 +143,20 @@ export default async function HomePage() {
             <Link
               key={article.frontmatter.id}
               href={`/wiki/${article.frontmatter.id}`}
-              className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 hover:border-amber-500/50 transition-colors space-y-1.5"
+              className="min-w-0 break-words rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5 hover:border-amber-500/50 transition-colors space-y-2"
             >
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-amber-300">
+                <span className="text-amber-300 font-medium">
                   {WIKI_CATEGORY_LABELS[article.frontmatter.category]}
                 </span>
-                <span className="text-zinc-400">v{article.frontmatter.gameVersion}</span>
+                <span className="shrink-0 text-zinc-400">v{article.frontmatter.gameVersion}</span>
               </div>
-              <p className="text-sm font-semibold text-zinc-100">{article.frontmatter.title}</p>
-              <p className="text-xs text-zinc-400 line-clamp-2">{article.frontmatter.summary}</p>
+              <p className="text-sm font-semibold leading-snug text-zinc-100">
+                {article.frontmatter.title}
+              </p>
+              <p className="text-xs leading-relaxed text-zinc-400 line-clamp-2">
+                {article.frontmatter.summary}
+              </p>
             </Link>
           ))}
         </div>
