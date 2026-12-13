@@ -1,0 +1,81 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { validateDataManifest } from "../src/domain/manifest/schema";
+import { validatePassiveTreeGraph } from "../src/domain/passive-tree";
+
+async function main(): Promise<void> {
+  const rootDir = process.cwd();
+  let hasErrors = false;
+
+  // 1. Validate data/manifest.json
+  const manifestPath = path.join(rootDir, "data", "manifest.json");
+  try {
+    const manifestRaw = await fs.readFile(manifestPath, "utf8");
+    const manifestJson: unknown = JSON.parse(manifestRaw);
+    const manifestResult = validateDataManifest(manifestJson);
+
+    if (manifestResult.ok) {
+      console.log(
+        `[PASS] data/manifest.json (schema=${manifestResult.data.schemaVersion}, status=${manifestResult.data.status}, isSample=${manifestResult.data.isSample})`
+      );
+    } else {
+      hasErrors = true;
+      console.error("[FAIL] data/manifest.json");
+      for (const err of manifestResult.errors) {
+        console.error(`  - ${err.path}: ${err.message}`);
+      }
+    }
+  } catch (error) {
+    hasErrors = true;
+    console.error("[FAIL] data/manifest.json:", error instanceof Error ? error.message : error);
+  }
+
+  // 2. Validate all JSON files in data/passive-tree/
+  const passiveTreeDir = path.join(rootDir, "data", "passive-tree");
+  try {
+    const entries = await fs.readdir(passiveTreeDir, { withFileTypes: true });
+    const jsonFiles = entries
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+      .map((entry) => entry.name)
+      .sort();
+
+    if (jsonFiles.length === 0) {
+      hasErrors = true;
+      console.error("[FAIL] No JSON files found in data/passive-tree/");
+    }
+
+    for (const fileName of jsonFiles) {
+      const fullPath = path.join(passiveTreeDir, fileName);
+      const relPath = `data/passive-tree/${fileName}`;
+      try {
+        const raw = await fs.readFile(fullPath, "utf8");
+        const json: unknown = JSON.parse(raw);
+        const result = validatePassiveTreeGraph(json);
+
+        if (result.ok) {
+          console.log(
+            `[PASS] ${relPath} (nodes=${result.data.nodes.length}, edges=${result.data.edges.length}, classStarts=${result.data.classStarts.length}, status=${result.data.metadata.status})`
+          );
+        } else {
+          hasErrors = true;
+          console.error(`[FAIL] ${relPath}`);
+          for (const err of result.errors) {
+            console.error(`  - [${err.code}] ${err.path}: ${err.message}`);
+          }
+        }
+      } catch (error) {
+        hasErrors = true;
+        console.error(`[FAIL] ${relPath}:`, error instanceof Error ? error.message : error);
+      }
+    }
+  } catch (error) {
+    hasErrors = true;
+    console.error("[FAIL] data/passive-tree:", error instanceof Error ? error.message : error);
+  }
+
+  if (hasErrors) {
+    process.exitCode = 1;
+  }
+}
+
+void main();

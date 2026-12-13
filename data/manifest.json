@@ -1,0 +1,14 @@
+{
+  "gameVersion": "SAMPLE-UNVERIFIED",
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-13",
+  "dataRevision": 1,
+  "status": "sample",
+  "isSample": true,
+  "sources": [
+    {
+      "name": "Synthetic D03 Verification Fixture",
+      "note": "仅用于工程初始化与图数据规范验证的合成示例数据，非真实《流放之路 2》游戏数据。"
+    }
+  ]
+}

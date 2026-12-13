@@ -93,3 +93,23 @@ Manifest 示例：
 
 ## 校验要求
 稳定唯一 ID；发布内容必须具备真实来源、版本及核实日期；草稿不得进入公开产物。JSON 各领域的具体 Schema 尚待实现时确认。示例版本不是当前游戏版本。
+
+## 天赋树图数据规范（D03）
+
+- **Schema 版本**：`1.0.0`（支持主版本 `1.x.x`，对应纯 TypeScript 领域模块 `src/domain/passive-tree/schema.ts`）。
+- **核心结构**：
+  - `metadata`：`schemaVersion`（Semver）、`gameVersion`、`dataRevision`（非负整数）、`updatedAt`（`YYYY-MM-DD`）、`lastVerifiedAt`（可选，`YYYY-MM-DD`）、`status`（`"sample" | "draft" | "verified"`）、`isSample`（布尔值）、`sources`（来源对象数组：`name`、`url`、`license`、`attribution`、`accessedAt`、`note`）、`disclaimer`（可选）。
+  - `classStarts`：非空数组，每项含 `classId`、`name`、`startNodeId`。
+  - `nodes`：非空数组，每项含 `id`、`name`、`kind`（`class_start | small | notable | keystone | mastery | jewel_socket`）、`position`（有限数字 `{ x, y }`）、`cost`（非负整数，默认 `1`）、`attributes`（`{ key, label, value, unit? }` 数组）、`tags`（字符串数组）、可选 `classId` 与 `description`。
+  - `edges`：边数组，每项含 `from`、`to`、`bidirectional`（默认 `true`）、`weight`（非负有限数，默认 `1`）。
+- **结构不变量与错误码**：
+  - `INCOMPATIBLE_SCHEMA_VERSION`：`schemaVersion` 主版本不为 `1`。
+  - `DUPLICATE_NODE_ID`：`nodes[].id` 重复。
+  - `DUPLICATE_CLASS_ID`：`classStarts[].classId` 重复。
+  - `INVALID_CLASS_START`：`classStarts[].startNodeId` 未在 `nodes` 中定义。
+  - `DANGLING_EDGE`：`edges[].from` 或 `edges[].to` 未在 `nodes` 中定义。
+  - `SELF_LOOP_EDGE`：`from === to` 自环边。
+  - `DUPLICATE_EDGE`：重复无向边（或与已有边冲突的有向边）。
+  - `SAMPLE_FLAG_MISMATCH`：`status="sample"` 时 `isSample` 不为 `true`。
+  - `UNVERIFIED_METADATA_INCOMPLETE`：`status="verified"` 时若 `isSample=true`、`gameVersion` 为空、缺少 `lastVerifiedAt` 或 `sources` 为空则拒绝。
+- **发布边界**：许可未完成（`D01` / `D02`）前，仓库仅保留显式标注 `status: "sample"` 且 `isSample: true` 的合成示例数据（如 `data/passive-tree/sample-graph.json`），不得将未核实数据标记为 `verified`。

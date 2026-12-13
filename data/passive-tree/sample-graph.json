@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "schemaVersion": "1.0.0",
+    "gameVersion": "SAMPLE-UNVERIFIED",
+    "dataRevision": 1,
+    "updatedAt": "2026-12-13",
+    "status": "sample",
+    "isSample": true,
+    "sources": [
+      {
+        "name": "Synthetic D03 Sample Passive Graph",
+        "note": "仅供 D03 图规范校验、T01 渲染选型及 A01 算法验证使用的合成示例图，不代表真实 POE2 天赋树。"
+      }
+    ],
+    "disclaimer": "示例数据（非真实游戏数据）：节点名称、数值与坐标均为测试合成。"
+  },
+  "classStarts": [
+    {
+      "classId": "sample_vanguard",
+      "name": "示例起点甲",
+      "startNodeId": "n_start_a"
+    },
+    {
+      "classId": "sample_arcanist",
+      "name": "示例起点乙",
+      "startNodeId": "n_start_b"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n_start_a",
+      "name": "起点节点 A",
+      "kind": "class_start",
+      "position": { "x": -240, "y": 0 },
+      "cost": 0,
+      "attributes": [],
+      "tags": ["sample", "start"],
+      "classId": "sample_vanguard",
+      "description": "示例起点 A（合成测试节点）"
+    },
+    {
+      "id": "n_start_b",
+      "name": "起点节点 B",
+      "kind": "class_start",
+      "position": { "x": 240, "y": 0 },
+      "cost": 0,
+      "attributes": [],
+      "tags": ["sample", "start"],
+      "classId": "sample_arcanist",
+      "description": "示例起点 B（合成测试节点）"
+    },
+    {
+      "id": "n_small_1",
+      "name": "示例基础节点 1",
+      "kind": "small",
+      "position": { "x": -160, "y": -60 },
+      "cost": 1,
+      "attributes": [{ "key": "sample_attr_a", "label": "示例属性 A", "value": 10, "unit": "%" }],
+      "tags": ["sample", "small"]
+    },
+    {
+      "id": "n_small_2",
+      "name": "示例基础节点 2",
+      "kind": "small",
+      "position": { "x": -160, "y": 60 },
+      "cost": 1,
+      "attributes": [{ "key": "sample_attr_b", "label": "示例属性 B", "value": 12 }],
+      "tags": ["sample", "small"]
+    },
+    {
+      "id": "n_small_3",
+      "name": "示例基础节点 3",
+      "kind": "small",
+      "position": { "x": 160, "y": -60 },
+      "cost": 1,
+      "attributes": [{ "key": "sample_attr_c", "label": "示例属性 C", "value": 8, "unit": "%" }],
+      "tags": ["sample", "small"]
+    },
+    {
+      "id": "n_small_4",
+      "name": "示例基础节点 4",
+      "kind": "small",
+      "position": { "x": 160, "y": 60 },
+      "cost": 1,
+      "attributes": [{ "key": "sample_attr_d", "label": "示例属性 D", "value": 15 }],
+      "tags": ["sample", "small"]
+    },
+    {
+      "id": "n_notable_1",
+      "name": "示例核心节点 1",
+      "kind": "notable",
+      "position": { "x": -60, "y": -110 },
+      "cost": 1,
+      "attributes": [
+        { "key": "sample_attr_a", "label": "示例属性 A", "value": 25, "unit": "%" },
+        { "key": "sample_attr_b", "label": "示例属性 B", "value": 20 }
+      ],
+      "tags": ["sample", "notable"],
+      "description": "用于路径权重与多目标连接验证的示例核心节点。"
+    },
+    {
+      "id": "n_notable_2",
+      "name": "示例核心节点 2",
+      "kind": "notable",
+      "position": { "x": 60, "y": -110 },
+      "cost": 1,
+      "attributes": [{ "key": "sample_attr_c", "label": "示例属性 C", "value": 24, "unit": "%" }],
+      "tags": ["sample", "notable"]
+    },
+    {
+      "id": "n_notable_3",
+      "name": "示例核心节点 3",
+      "kind": "notable",
+      "position": { "x": 0, "y": 110 },
+      "cost": 1,
+      "attributes": [{ "key": "sample_attr_d", "label": "示例属性 D", "value": 30 }],
+      "tags": ["sample", "notable"]
+    },
+    {
+      "id": "n_keystone_center",
+      "name": "示例基石节点",
+      "kind": "keystone",
+      "position": { "x": 0, "y": 0 },
+      "cost": 1,
+      "attributes": [{ "key": "sample_keystone_mod", "label": "示例基石效果", "value": 1 }],
+      "tags": ["sample", "keystone"],
+      "description": "连接左右两侧路径的中心示例基石节点。"
+    }
+  ],
+  "edges": [
+    { "from": "n_start_a", "to": "n_small_1", "bidirectional": true, "weight": 1 },
+    { "from": "n_start_a", "to": "n_small_2", "bidirectional": true, "weight": 1 },
+    { "from": "n_small_1", "to": "n_notable_1", "bidirectional": true, "weight": 1 },
+    { "from": "n_small_1", "to": "n_keystone_center", "bidirectional": true, "weight": 1 },
+    { "from": "n_small_2", "to": "n_notable_3", "bidirectional": true, "weight": 1 },
+    { "from": "n_notable_1", "to": "n_notable_2", "bidirectional": true, "weight": 1 },
+    { "from": "n_notable_2", "to": "n_small_3", "bidirectional": true, "weight": 1 },
+    { "from": "n_keystone_center", "to": "n_small_3", "bidirectional": true, "weight": 1 },
+    { "from": "n_notable_3", "to": "n_small_4", "bidirectional": true, "weight": 1 },
+    { "from": "n_small_3", "to": "n_start_b", "bidirectional": true, "weight": 1 },
+    { "from": "n_small_4", "to": "n_start_b", "bidirectional": true, "weight": 1 }
+  ]
+}
