@@ -7,6 +7,7 @@ import {
   type PassiveNode,
   type PassiveTreeGraph,
 } from "@/domain/passive-tree";
+import { computeCursorAnchoredWheelTransform } from "./canvas-wheel-zoom";
 
 type RendererMode = "canvas2d" | "svg";
 type ScalePreset = 10 | 500 | 1600;
@@ -296,14 +297,24 @@ export function RenderBenchmark() {
     }
   };
 
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.12 : 0.9;
-    setTransform((t) => ({
-      ...t,
-      zoom: Math.min(2.5, Math.max(0.08, t.zoom * factor)),
-    }));
-  };
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = el.getBoundingClientRect();
+      setTransform((t) =>
+        computeCursorAnchoredWheelTransform(t, e, rect, { minZoom: 0.08, maxZoom: 2.5 })
+      );
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+    };
+  }, []);
 
   const runStressBenchmark = () => {
     if (rafCancelRef.current !== null) {
@@ -484,8 +495,7 @@ export function RenderBenchmark() {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        onWheel={handleWheel}
-        className="relative h-[380px] sm:h-[460px] w-full max-w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 touch-none select-none cursor-grab active:cursor-grabbing"
+        className="relative h-[380px] sm:h-[460px] w-full max-w-full overflow-hidden overscroll-contain rounded-xl border border-zinc-800 bg-zinc-950 touch-none select-none cursor-grab active:cursor-grabbing"
       >
         {renderer === "canvas2d" ? (
           <canvas ref={canvasRef} className="block h-full w-full" />

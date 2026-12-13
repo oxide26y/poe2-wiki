@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import { Expand, Maximize2, Shrink, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PassiveEdgeArc, PassiveNode, PassiveTreeGraph } from "@/domain/passive-tree";
+import { computeCursorAnchoredWheelTransform } from "./canvas-wheel-zoom";
 import { drawPassiveEdgePath } from "./canvas-edge-draw";
 
 export interface FocusRequest {
@@ -123,6 +124,7 @@ export function PassiveTreeCanvas({
   const [hovered, setHovered] = useState<{ node: PassiveNode; left: number; top: number } | null>(
     null
   );
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   if (graph !== prevGraph) {
     setPrevGraph(graph);
@@ -484,20 +486,54 @@ export function PassiveTreeCanvas({
     }
   };
 
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    hasUserInteractedRef.current = true;
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.12 : 0.9;
-    setTransform((t) => ({
-      ...t,
-      zoom: Math.min(3, Math.max(0.06, t.zoom * factor)),
-    }));
-  };
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hasUserInteractedRef.current = true;
+      setHovered(null);
+      const rect = el.getBoundingClientRect();
+      setTransform((t) =>
+        computeCursorAnchoredWheelTransform(t, e, rect, { minZoom: 0.06, maxZoom: 3 })
+      );
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isFullscreen]);
 
   return (
-    <div className="space-y-2">
+    <div
+      data-testid={isFullscreen ? "passive-tree-fullscreen-shell" : undefined}
+      className={
+        isFullscreen ? "fixed inset-0 z-50 flex flex-col gap-2 bg-zinc-950 p-3 sm:p-4" : "space-y-2"
+      }
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-2 sm:p-3">
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Button
             type="button"
             size="sm"
@@ -543,6 +579,22 @@ export function PassiveTreeCanvas({
             <Maximize2 className="h-3.5 w-3.5" aria-hidden />
             <span>重置视角</span>
           </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={isFullscreen ? "default" : "outline"}
+            data-testid="toggle-canvas-fullscreen"
+            aria-pressed={isFullscreen}
+            className="min-h-[40px] px-2.5 sm:min-h-[36px] sm:px-3"
+            onClick={() => setIsFullscreen((prev) => !prev)}
+          >
+            {isFullscreen ? (
+              <Shrink className="h-3.5 w-3.5" aria-hidden />
+            ) : (
+              <Expand className="h-3.5 w-3.5" aria-hidden />
+            )}
+            <span>{isFullscreen ? "退出全屏" : "全屏"}</span>
+          </Button>
         </div>
 
         <span
@@ -569,8 +621,11 @@ export function PassiveTreeCanvas({
             onToggleTarget(hit.node.id);
           }
         }}
-        onWheel={handleWheel}
-        className="relative h-[340px] sm:h-[440px] lg:h-[520px] w-full max-w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 touch-none select-none cursor-grab active:cursor-grabbing"
+        className={
+          isFullscreen
+            ? "relative flex-1 min-h-0 w-full max-w-full overflow-hidden overscroll-contain rounded-xl border border-zinc-800 bg-zinc-950 touch-none select-none cursor-grab active:cursor-grabbing"
+            : "relative h-[340px] sm:h-[440px] lg:h-[520px] w-full max-w-full overflow-hidden overscroll-contain rounded-xl border border-zinc-800 bg-zinc-950 touch-none select-none cursor-grab active:cursor-grabbing"
+        }
       >
         <canvas ref={canvasRef} className="block h-full w-full" />
         {hovered ? (
