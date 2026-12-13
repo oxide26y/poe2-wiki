@@ -144,7 +144,7 @@ export default async function WikiDetailPage({ params }: WikiDetailPageProps) {
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <Link
           href="/mechanics"
-          className="inline-flex min-h-[40px] items-center gap-1.5 text-amber-400 hover:underline underline-offset-4"
+          className="inline-flex min-h-[40px] items-center gap-1.5 text-[#d3bc8e] hover:text-[#e6d2aa] hover:underline underline-offset-4"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
           <span>返回游戏机制百科</span>
@@ -152,9 +152,9 @@ export default async function WikiDetailPage({ params }: WikiDetailPageProps) {
         <span className="text-zinc-400">预计阅读 {article.readingTimeMinutes} 分钟</span>
       </div>
 
-      <header className="space-y-3 border-b border-zinc-800 pb-5">
+      <header className="space-y-3 border-b border-white/10 pb-5">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-0.5 font-medium text-amber-300">
+          <span className="rounded-full border border-[#684d2f]/70 bg-[#2b2417]/75 px-3 py-0.5 font-medium text-[#e6d2aa]">
             {WIKI_CATEGORY_LABELS[fm.category]}
           </span>
           <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-0.5 text-emerald-300">
@@ -179,7 +179,7 @@ export default async function WikiDetailPage({ params }: WikiDetailPageProps) {
           ) : null}
         </div>
 
-        <p className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-sm text-zinc-200 leading-relaxed break-words">
+        <p className="rounded-xl border border-white/10 bg-[#17171c] p-4 text-sm text-zinc-200 leading-relaxed break-words">
           {fm.summary}
         </p>
 
@@ -201,7 +201,7 @@ export default async function WikiDetailPage({ params }: WikiDetailPageProps) {
       <ArticleToc items={headings} />
 
       {/* Markdown body */}
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 sm:p-6 space-y-4">
+      <section className="rounded-xl border border-white/10 bg-[#17171c] p-4 sm:p-6 space-y-4">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
@@ -211,7 +211,7 @@ export default async function WikiDetailPage({ params }: WikiDetailPageProps) {
               return (
                 <h2
                   id={headingId}
-                  className="scroll-mt-20 pt-2 text-lg font-bold text-amber-300 border-b border-zinc-800/80 pb-1.5 break-words"
+                  className="scroll-mt-20 pt-2 text-lg font-bold text-[#e6d2aa] border-b border-white/10 pb-1.5 break-words"
                 >
                   {children}
                 </h2>
@@ -235,17 +235,17 @@ export default async function WikiDetailPage({ params }: WikiDetailPageProps) {
             ),
             li: ({ children }) => <li className="leading-7 break-words">{children}</li>,
             code: ({ children }) => (
-              <code className="rounded bg-zinc-950 px-1.5 py-0.5 text-xs text-amber-300 border border-zinc-800 break-words">
+              <code className="rounded bg-[#111112] px-1.5 py-0.5 text-xs text-[#e6d2aa] border border-white/10 break-words">
                 {children}
               </code>
             ),
             pre: ({ children }) => (
-              <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-xs leading-relaxed">
+              <pre className="overflow-x-auto rounded-lg border border-white/10 bg-[#111112] p-3 text-xs leading-relaxed">
                 {children}
               </pre>
             ),
             blockquote: ({ children }) => (
-              <blockquote className="border-l-2 border-amber-500/60 pl-4 text-sm text-zinc-300 leading-7 italic break-words">
+              <blockquote className="border-l-2 border-[#d3bc8e]/60 pl-4 text-sm text-zinc-300 leading-7 italic break-words">
                 {children}
               </blockquote>
             ),

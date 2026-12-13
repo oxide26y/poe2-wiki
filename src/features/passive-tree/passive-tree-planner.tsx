@@ -675,7 +675,7 @@ export function PassiveTreePlanner({
   return (
     <div className="space-y-5">
       {/* Top status badges & dataset / import toolbar */}
-      <section className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
+      <section className="space-y-3 rounded-xl border border-white/10 bg-[#17171c] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             {dataset.isSample ? (

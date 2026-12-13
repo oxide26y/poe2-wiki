@@ -1,13 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  --background: #09090b;
+  --surface-canvas: #111112;
+  --surface-p1: #17171c;
+  --surface-p2: #1e1e24;
+  --surface-p3: #242630;
+  --gold-accent: #d3bc8e;
+  --gold-bright: #e6d2aa;
+  --gold-bronze: #684d2f;
+  --gold-surface: rgba(211, 188, 142, 0.1);
+  --line-subtle: rgba(255, 255, 255, 0.08);
+  --line-gold: rgba(211, 188, 142, 0.28);
+
+  --background: var(--surface-canvas);
   --foreground: #f4f4f5;
-  --card: #18181b;
+  --card: var(--surface-p2);
   --card-foreground: #f4f4f5;
-  --border: #27272a;
-  --accent: #f59e0b;
-  --accent-foreground: #09090b;
+  --border: #2b2c35;
+  --accent: var(--gold-accent);
+  --accent-foreground: #111112;
 }
 
 html {
@@ -19,6 +30,24 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   overflow-x: hidden;
+}
+
+.codex-surface {
+  background-color: var(--surface-p1);
+  border-color: var(--line-subtle);
+}
+
+.codex-card {
+  background-color: var(--surface-p2);
+  border-color: var(--line-subtle);
+}
+
+.codex-ornate-box {
+  background-color: var(--surface-p1);
+  border: 1px solid rgba(104, 77, 47, 0.85);
+  box-shadow:
+    inset 0 0 0 2px rgba(23, 23, 28, 0.9),
+    inset 0 0 0 3px rgba(211, 188, 142, 0.24);
 }
 
 .no-scrollbar::-webkit-scrollbar {

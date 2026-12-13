@@ -28,7 +28,7 @@ export function ClassesDirectory({ classes }: ClassesDirectoryProps) {
 
   return (
     <div className="space-y-5">
-      <section className="flex flex-col gap-2.5 rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <section className="flex flex-col gap-2.5 rounded-xl border border-white/10 bg-[#17171c] p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div
           className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
           role="group"
@@ -58,7 +58,7 @@ export function ClassesDirectory({ classes }: ClassesDirectoryProps) {
           <div
             key={cls.classId}
             data-testid={`class-card-${cls.classId}`}
-            className="flex min-w-0 flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-4 break-words"
+            className="flex min-w-0 flex-col justify-between rounded-xl border border-white/10 bg-[#1e1e24] p-4 sm:p-5 space-y-4 break-words transition-colors hover:border-[#684d2f]"
           >
             <div className="min-w-0 space-y-3">
               <div className="flex items-start justify-between gap-2">

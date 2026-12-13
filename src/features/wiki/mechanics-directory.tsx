@@ -121,7 +121,7 @@ export function MechanicsDirectory({ articles }: MechanicsDirectoryProps) {
       {/* Responsive filter panel (always visible >= md, drawer on mobile) */}
       <section
         data-testid="filter-panel"
-        className={`rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-3 ${
+        className={`rounded-xl border border-white/10 bg-[#17171c] p-4 sm:p-5 space-y-3 ${
           mobileFiltersOpen ? "block" : "hidden md:block"
         }`}
       >
@@ -196,7 +196,7 @@ export function MechanicsDirectory({ articles }: MechanicsDirectoryProps) {
                 key={fm.id}
                 href={`/wiki/${fm.id}`}
                 data-testid={`wiki-card-${fm.id}`}
-                className="group flex min-w-0 flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 transition-colors hover:border-amber-500/50 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 break-words"
+                className="group flex min-w-0 flex-col justify-between rounded-xl border border-white/10 bg-[#1e1e24] p-4 sm:p-5 transition-colors hover:border-[#d3bc8e]/55 hover:bg-[#242630] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d3bc8e] break-words"
               >
                 <div className="min-w-0 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">

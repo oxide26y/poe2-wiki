@@ -130,7 +130,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
   return (
     <div className="space-y-5">
       {/* Search bar + filter controls */}
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-3.5 sm:space-y-4">
+      <section className="rounded-xl border border-white/10 bg-[#17171c] p-4 sm:p-5 space-y-3.5 sm:space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs leading-relaxed text-zinc-400">
           {loading ? (
             <span data-testid="search-index-loading" className="text-sky-300 break-words">

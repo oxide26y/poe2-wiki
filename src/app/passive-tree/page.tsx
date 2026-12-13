@@ -40,7 +40,7 @@ export default async function PassiveTreePage({ searchParams }: PassiveTreePageP
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#17171c] p-4 sm:p-5">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-zinc-50">天赋树规划器（PoE2 1.0.0）</h1>
           <p className="text-sm text-zinc-300">
@@ -49,7 +49,7 @@ export default async function PassiveTreePage({ searchParams }: PassiveTreePageP
         </div>
         <Link
           href="/passive-tree/benchmark"
-          className="text-xs text-amber-400 underline underline-offset-4 shrink-0"
+          className="text-xs text-[#d3bc8e] hover:text-[#e6d2aa] underline underline-offset-4 shrink-0"
         >
           查看 T01 渲染选型基准页
         </Link>

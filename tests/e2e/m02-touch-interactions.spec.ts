@@ -121,8 +121,9 @@ test.describe("M02 canvas touch & pointer gesture hardening", () => {
     page.on("pageerror", (err) => pageErrors.push(err.message));
 
     await page.goto("/passive-tree?asc=Sorceress2&node=58747");
+    await expect(page.getByTestId("official-data-badge")).toBeVisible({ timeout: 15000 });
     const labelToggle = page.getByTestId("toggle-canvas-labels");
-    await expect(labelToggle).toBeVisible({ timeout: 15000 });
+    await expect(labelToggle).toBeVisible();
     await expect(labelToggle).toHaveAttribute("aria-pressed", "false");
     await expect(labelToggle).toContainText("显示节点标签");
 

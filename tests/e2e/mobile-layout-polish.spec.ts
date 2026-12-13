@@ -80,4 +80,29 @@ test.describe("Mobile UX & Dense Table Layout Polish", () => {
       expect(overflow, `Expected zero overflow on ${route}`).toBeLessThanOrEqual(1);
     }
   });
+
+  test("renders Vaal Codex dual-column Home portal modules cleanly across 360px and 1280px", async ({
+    page,
+  }) => {
+    for (const vp of [
+      { width: 360, height: 800 },
+      { width: 1280, height: 800 },
+    ]) {
+      await page.setViewportSize(vp);
+      await page.goto("/");
+
+      await expect(page.getByTestId("home-quick-nav")).toBeVisible();
+      await expect(page.getByTestId("home-topic-grid")).toBeVisible();
+      await expect(page.getByTestId("home-notice-board")).toBeVisible();
+      await expect(page.getByTestId("home-hot-links")).toBeVisible();
+
+      await page.getByTestId("home-category-tab-defences").click();
+      await expect(page.getByTestId("home-article-card-energy-shield")).toBeVisible();
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      );
+      expect(overflow).toBeLessThanOrEqual(1);
+    }
+  });
 });
