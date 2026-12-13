@@ -1,0 +1,112 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { BookOpen, GitFork, Home, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { href: "/", label: "首页", icon: Home },
+  { href: "/search", label: "搜索", icon: Search },
+  { href: "/mechanics", label: "机制", icon: BookOpen },
+  { href: "/passive-tree", label: "天赋树", icon: GitFork },
+];
+
+function isNavActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export interface AppShellProps {
+  children: React.ReactNode;
+}
+
+/** Mobile-first dark-theme responsive shell: sticky header, desktop sidebar, mobile bottom nav. */
+export function AppShell({ children }: AppShellProps) {
+  const pathname = usePathname();
+
+  return (
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 overflow-x-hidden">
+      <header className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
+          <Link
+            href="/"
+            className="flex items-center gap-2 font-semibold tracking-tight text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm"
+          >
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-bold">
+              P2
+            </span>
+            <span>POE2 Wiki</span>
+          </Link>
+          <span className="rounded-full border border-zinc-700 bg-zinc-900 px-2.5 py-0.5 text-xs text-zinc-300">
+            v0.1.0 基础工程
+          </span>
+        </div>
+      </header>
+
+      <div className="mx-auto flex max-w-7xl">
+        <aside
+          aria-label="桌面侧边导航"
+          className="hidden md:flex md:w-56 md:shrink-0 md:flex-col md:border-r md:border-zinc-800 md:min-h-[calc(100vh-3.5rem)] md:p-4"
+        >
+          <nav className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = isNavActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400",
+                    active
+                      ? "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                      : "text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100"
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </aside>
+
+        <main className="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-10">{children}</main>
+      </div>
+
+      <nav
+        aria-label="移动端底部导航"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur md:hidden"
+      >
+        <ul className="grid grid-cols-4">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = isNavActive(pathname, item.href);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={cn(
+                    "flex min-h-[3.5rem] flex-col items-center justify-center gap-1 px-2 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400",
+                    active ? "text-amber-400" : "text-zinc-400 hover:text-zinc-100"
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                  <span>{item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
+  );
+}

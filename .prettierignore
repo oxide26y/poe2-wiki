@@ -1,0 +1,13 @@
+.next
+out
+node_modules
+coverage
+playwright-report
+test-results
+pnpm-lock.yaml
+next-env.d.ts
+src/generated
+docs
+AGENTS.md
+CHANGELOG.md
+README.md
