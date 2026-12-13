@@ -52,3 +52,29 @@ export {
   type AttributeSummaryItem,
   type RoutePlanResult,
 } from "./planner";
+
+export {
+  PASSIVE_TREE_EXPORT_VERSION,
+  ExportDatasetMetaSchema,
+  ExportPlanConfigSchema,
+  ExportAttributeSummaryItemSchema,
+  ExportPlanResultSchema,
+  AiAnalysisSummarySchema,
+  PassiveTreeExportBundleSchema,
+  createPassiveTreeExportBundle,
+  validatePassiveTreeExportBundle,
+  type ExportDatasetMeta,
+  type ExportPlanConfig,
+  type PassiveTreeExportBundle,
+  type ExportValidationError,
+  type ExportValidationResult,
+} from "./export";
+
+export {
+  comparePassiveRoutes,
+  type RouteFeasibility,
+  type RouteAttributeDelta,
+  type RouteComparisonResult,
+} from "./compare";
+
+export { diffPassiveTreeGraphs, type ModifiedNodeDiff, type PassiveTreeDiffResult } from "./diff";

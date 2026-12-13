@@ -113,3 +113,15 @@ Manifest 示例：
   - `SAMPLE_FLAG_MISMATCH`：`status="sample"` 时 `isSample` 不为 `true`。
   - `UNVERIFIED_METADATA_INCOMPLETE`：`status="verified"` 时若 `isSample=true`、`gameVersion` 为空、缺少 `lastVerifiedAt` 或 `sources` 为空则拒绝。
 - **发布边界**：许可未完成（`D01` / `D02`）前，仓库仅保留显式标注 `status: "sample"` 且 `isSample: true` 的合成示例数据（如 `data/passive-tree/sample-graph.json`），不得将未核实数据标记为 `verified`。
+
+## 天赋树规划导出包规范（D06）
+
+- **导出格式版本**：`exportVersion: "1.0.0"`（对应纯 TypeScript 模块 `src/domain/passive-tree/export.ts`）。
+- **核心字段**：
+  - `exportVersion` / `exportedAt`：导出格式版本与 ISO 时间戳。
+  - `datasetMeta`：`datasetId`、`label`、`origin`、`isSample`、`licenseVerified`。
+  - `graph`：完整符合 `D03` 规范的 `PassiveTreeGraph`（含 `metadata.sources`、`gameVersion`、`schemaVersion`）。
+  - `planConfig`：`startNodeId`、`targetNodeIds`、`pointBudget`、`benefitWeights`、`benefitStrength`。
+  - `planResult`：连通状态、选中节点/边、已分配点数、边权、收益分、超预算信息与累计属性收益。
+  - `aiAnalysisSummary`：面向 AI 与人工复核的结构化摘要（`summaryText`、`constraints`、`keyStats`、`caveats`），显式声明近似算法非全局最优与示例数据边界。
+- **往返导入一致（Round-Trip）**：`parseAndImportPassiveTreeJson` 支持识别含 `exportVersion` 的导出包并校验全部字段；导入后自动还原 `graph` 与 `planConfig`（起点、目标、预算、属性权重），保证重新计算结果与原方案一致。

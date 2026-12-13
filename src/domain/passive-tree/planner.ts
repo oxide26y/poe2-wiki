@@ -11,7 +11,7 @@ export interface AttributeCatalogItem {
 export interface PlanRouteOptions {
   startNodeId: string;
   targetNodeIds: string[];
-  pointBudget?: number;
+  pointBudget?: number | null;
   benefitWeights?: Record<string, number>;
   benefitStrength?: number;
 }
@@ -188,7 +188,7 @@ export function planPassiveRoute(
   index: PassiveGraphIndex,
   options: PlanRouteOptions
 ): RoutePlanResult {
-  const normalizedBudget = options.pointBudget === undefined ? null : options.pointBudget;
+  const normalizedBudget = options.pointBudget ?? null;
 
   if (
     normalizedBudget !== null &&

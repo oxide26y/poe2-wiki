@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --check .",
     "validate:data": "tsx scripts/validate-data.ts",
+    "diff:data": "tsx scripts/diff-passive-tree.ts",
     "bench:a01": "tsx scripts/benchmark-a01.ts",
+    "bench:a05": "tsx scripts/benchmark-a05.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test"

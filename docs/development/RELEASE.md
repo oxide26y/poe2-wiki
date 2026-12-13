@@ -32,3 +32,5 @@
 
 ## 发布门禁
 构建、类型、Lint、测试、内容来源及版本检查通过；目标地区真实手机网络验证通过后确定部署平台。更新 CHANGELOG 并创建对应 GitHub Release。失败时停止发布，修复后重新验收。
+
+数据校验、版本差异对比与数据回滚细则见 [DATA-MAINTENANCE-AND-RELEASE.md](DATA-MAINTENANCE-AND-RELEASE.md)；私有部署访问验证见 [PRIVATE-DEPLOY-VERIFY.md](PRIVATE-DEPLOY-VERIFY.md)。

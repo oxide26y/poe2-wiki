@@ -1,6 +1,8 @@
 import {
   generateSyntheticBenchmarkGraph,
+  validatePassiveTreeExportBundle,
   validatePassiveTreeGraph,
+  type ExportPlanConfig,
   type PassiveTreeErrorCode,
   type PassiveTreeGraph,
 } from "@/domain/passive-tree";
@@ -21,7 +23,12 @@ export interface PassiveTreeImportError {
 }
 
 export type PassiveTreeImportResult =
-  { ok: true; dataset: PassiveTreeDataset } | { ok: false; errors: PassiveTreeImportError[] };
+  | {
+      ok: true;
+      dataset: PassiveTreeDataset;
+      restoredPlanConfig?: ExportPlanConfig;
+    }
+  | { ok: false; errors: PassiveTreeImportError[] };
 
 const ERROR_CODE_LABELS: Record<PassiveTreeErrorCode, string> = {
   SCHEMA_VALIDATION_ERROR: "字段格式校验失败",
@@ -77,7 +84,10 @@ export function createSyntheticDataset(preset: 500 | 1600): PassiveTreeDataset {
   };
 }
 
-/** Parse and validate user-uploaded JSON against D03 PassiveTreeGraphSchema (D05). */
+/**
+ * Parse and validate user-uploaded JSON (either raw D03 PassiveTreeGraph or D06 ExportBundle).
+ * Returns restoredPlanConfig when importing an exported D06 bundle for round-trip parity (D05 + D06).
+ */
 export function parseAndImportPassiveTreeJson(
   rawText: string,
   fileName = "imported-graph.json"
@@ -97,6 +107,38 @@ export function parseAndImportPassiveTreeJson(
           }）`,
         },
       ],
+    };
+  }
+
+  if (
+    typeof parsed === "object" &&
+    parsed !== null &&
+    Object.prototype.hasOwnProperty.call(parsed, "exportVersion")
+  ) {
+    const bundleValidation = validatePassiveTreeExportBundle(parsed);
+    if (!bundleValidation.ok) {
+      return {
+        ok: false,
+        errors: bundleValidation.errors.map((err) => ({
+          code: "INVALID_EXPORT_BUNDLE",
+          path: err.path,
+          message: `[INVALID_EXPORT_BUNDLE] ${err.path}: 规划导出包校验失败 — ${err.message}`,
+        })),
+      };
+    }
+
+    const bundle = bundleValidation.data;
+    return {
+      ok: true,
+      dataset: {
+        datasetId: `import-${fileName}`,
+        label: `导入方案：${fileName}（${bundle.graph.nodes.length} 节点）`,
+        origin: "user-import",
+        isSample: bundle.graph.metadata.isSample,
+        licenseVerified: isLicenseVerified(bundle.graph),
+        graph: bundle.graph,
+      },
+      restoredPlanConfig: bundle.planConfig,
     };
   }
 

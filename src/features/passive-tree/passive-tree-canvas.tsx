@@ -103,6 +103,7 @@ export function PassiveTreeCanvas({
   const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const pinchDistRef = useRef<number | null>(null);
   const dragStartRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const gestureModeRef = useRef<"idle" | "tap-candidate" | "panning" | "pinching">("idle");
   const hasUserInteractedRef = useRef(false);
 
   const [viewportSize, setViewportSize] = useState<{ width: number; height: number }>({
@@ -304,13 +305,19 @@ export function PassiveTreeCanvas({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     hasUserInteractedRef.current = true;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic PointerEvents may not support setPointerCapture
+    }
     activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (activePointersRef.current.size === 1) {
+      gestureModeRef.current = "tap-candidate";
       dragStartRef.current = { x: e.clientX, y: e.clientY, moved: false };
       pinchDistRef.current = null;
-    } else if (activePointersRef.current.size === 2) {
+    } else if (activePointersRef.current.size >= 2) {
+      gestureModeRef.current = "pinching";
       const pts = Array.from(activePointersRef.current.values());
       pinchDistRef.current = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
     }
@@ -321,18 +328,30 @@ export function PassiveTreeCanvas({
     if (!prev) return;
     activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    if (activePointersRef.current.size === 2) {
+    if (gestureModeRef.current === "pinching" && activePointersRef.current.size >= 2) {
       const pts = Array.from(activePointersRef.current.values());
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       const prevDist = pinchDistRef.current;
-      if (prevDist && prevDist > 0) {
+      if (prevDist && prevDist > 0 && containerRef.current) {
         const ratio = dist / prevDist;
-        setTransform((t) => ({
-          ...t,
-          zoom: Math.min(3, Math.max(0.1, t.zoom * ratio)),
-        }));
+        const rect = containerRef.current.getBoundingClientRect();
+        const midX = (pts[0].x + pts[1].x) / 2 - (rect.left + rect.width / 2);
+        const midY = (pts[0].y + pts[1].y) / 2 - (rect.top + rect.height / 2);
+        setTransform((t) => {
+          const nextZoom = Math.min(3, Math.max(0.1, t.zoom * ratio));
+          const scaleFactor = nextZoom / t.zoom;
+          return {
+            x: midX - (midX - t.x) * scaleFactor,
+            y: midY - (midY - t.y) * scaleFactor,
+            zoom: nextZoom,
+          };
+        });
       }
       pinchDistRef.current = dist;
+      return;
+    }
+
+    if (gestureModeRef.current !== "tap-candidate" && gestureModeRef.current !== "panning") {
       return;
     }
 
@@ -343,7 +362,8 @@ export function PassiveTreeCanvas({
         e.clientX - dragStartRef.current.x,
         e.clientY - dragStartRef.current.y
       );
-      if (distMoved > 5) {
+      if (distMoved > 6) {
+        gestureModeRef.current = "panning";
         dragStartRef.current.moved = true;
       }
     }
@@ -356,7 +376,13 @@ export function PassiveTreeCanvas({
       pinchDistRef.current = null;
     }
 
-    if (dragStartRef.current && !dragStartRef.current.moved && containerRef.current) {
+    if (
+      gestureModeRef.current === "tap-candidate" &&
+      activePointersRef.current.size === 0 &&
+      dragStartRef.current &&
+      !dragStartRef.current.moved &&
+      containerRef.current
+    ) {
       const rect = containerRef.current.getBoundingClientRect();
       const localX = e.clientX - rect.left;
       const localY = e.clientY - rect.top;
@@ -384,6 +410,7 @@ export function PassiveTreeCanvas({
     }
 
     if (activePointersRef.current.size === 0) {
+      gestureModeRef.current = "idle";
       dragStartRef.current = null;
     }
   };
@@ -407,9 +434,11 @@ export function PassiveTreeCanvas({
             size="sm"
             variant="outline"
             data-testid="zoom-in"
-            onClick={() =>
-              setTransform((t) => ({ ...t, zoom: Math.min(3, Number((t.zoom * 1.2).toFixed(3))) }))
-            }
+            className="min-h-[40px] sm:min-h-[36px]"
+            onClick={() => {
+              hasUserInteractedRef.current = true;
+              setTransform((t) => ({ ...t, zoom: Math.min(3, Number((t.zoom * 1.2).toFixed(3))) }));
+            }}
           >
             <ZoomIn className="h-3.5 w-3.5" aria-hidden />
             <span>放大</span>
@@ -419,12 +448,14 @@ export function PassiveTreeCanvas({
             size="sm"
             variant="outline"
             data-testid="zoom-out"
-            onClick={() =>
+            className="min-h-[40px] sm:min-h-[36px]"
+            onClick={() => {
+              hasUserInteractedRef.current = true;
               setTransform((t) => ({
                 ...t,
                 zoom: Math.max(0.1, Number((t.zoom * 0.85).toFixed(3))),
-              }))
-            }
+              }));
+            }}
           >
             <ZoomOut className="h-3.5 w-3.5" aria-hidden />
             <span>缩小</span>
@@ -434,9 +465,11 @@ export function PassiveTreeCanvas({
             size="sm"
             variant="outline"
             data-testid="zoom-reset"
-            onClick={() =>
-              setTransform(computeFitTransform(graph, viewportSize.width, viewportSize.height))
-            }
+            className="min-h-[40px] sm:min-h-[36px]"
+            onClick={() => {
+              hasUserInteractedRef.current = true;
+              setTransform(computeFitTransform(graph, viewportSize.width, viewportSize.height));
+            }}
           >
             <Maximize2 className="h-3.5 w-3.5" aria-hidden />
             <span>重置视角</span>
@@ -444,7 +477,8 @@ export function PassiveTreeCanvas({
         </div>
 
         <span className="text-xs text-zinc-400" data-testid="canvas-transform">
-          节点 {graph.nodes.length} · 边 {graph.edges.length} · zoom={transform.zoom.toFixed(2)}
+          节点 {graph.nodes.length} · 边 {graph.edges.length} · x={Math.round(transform.x)} · y=
+          {Math.round(transform.y)} · zoom={transform.zoom.toFixed(2)}
         </span>
       </div>
 

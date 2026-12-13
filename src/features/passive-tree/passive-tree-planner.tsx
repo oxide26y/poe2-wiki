@@ -1,15 +1,28 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, GitFork, RotateCcw, Search, Upload, X } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  GitFork,
+  RotateCcw,
+  Scale,
+  Search,
+  Upload,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   buildGraphIndex,
   collectAttributeCatalog,
+  comparePassiveRoutes,
+  createPassiveTreeExportBundle,
   planPassiveRoute,
   searchPassiveNodes,
   type PassiveNode,
   type PassiveTreeGraph,
+  type RoutePlanResult,
 } from "@/domain/passive-tree";
 import {
   createBuiltinSampleDataset,
@@ -49,6 +62,12 @@ export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerPro
   const [benefitWeights, setBenefitWeights] = useState<Record<string, number>>({});
   const [importErrors, setImportErrors] = useState<PassiveTreeImportError[]>([]);
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
+  const [exportStatus, setExportStatus] = useState<string | null>(null);
+  const [savedBaselinePlan, setSavedBaselinePlan] = useState<{
+    label: string;
+    plan: RoutePlanResult;
+  } | null>(null);
+  const [previewScheme, setPreviewScheme] = useState<"A" | "B">("B");
 
   const graphIndex = useMemo(() => buildGraphIndex(dataset.graph), [dataset.graph]);
   const attributeCatalog = useMemo(() => collectAttributeCatalog(dataset.graph), [dataset.graph]);
@@ -75,14 +94,36 @@ export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerPro
     [benefitWeights, graphIndex, pointBudget, startNodeId, targetNodeIds]
   );
 
-  const routeNodeSet = useMemo(() => new Set(route.selectedNodeIds), [route.selectedNodeIds]);
+  const defaultBaselinePlan = useMemo(
+    () =>
+      planPassiveRoute(graphIndex, {
+        startNodeId,
+        targetNodeIds,
+        pointBudget,
+        benefitWeights: {},
+      }),
+    [graphIndex, pointBudget, startNodeId, targetNodeIds]
+  );
+
+  const schemeALabel = savedBaselinePlan?.label ?? "最小点数基线";
+  const schemeAPlan = savedBaselinePlan?.plan ?? defaultBaselinePlan;
+  const comparison = useMemo(
+    () => comparePassiveRoutes(schemeALabel, schemeAPlan, "当前方案", route),
+    [route, schemeALabel, schemeAPlan]
+  );
+
+  const displayedRoute = previewScheme === "A" ? schemeAPlan : route;
+  const routeNodeSet = useMemo(
+    () => new Set(displayedRoute.selectedNodeIds),
+    [displayedRoute.selectedNodeIds]
+  );
   const routeEdgeKeys = useMemo(() => {
     const keys = new Set<string>();
-    for (const edge of route.selectedEdges) {
+    for (const edge of displayedRoute.selectedEdges) {
       keys.add(canonicalEdgeKey(edge.from, edge.to));
     }
     return keys;
-  }, [route.selectedEdges]);
+  }, [displayedRoute.selectedEdges]);
 
   const inspectedNode: PassiveNode | null = inspectedNodeId
     ? (graphIndex.nodesById.get(inspectedNodeId) ?? null)
@@ -98,6 +139,9 @@ export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerPro
     setFocusRequest(null);
     setSearchQuery("");
     setBenefitWeights({});
+    setSavedBaselinePlan(null);
+    setPreviewScheme("B");
+    setExportStatus(null);
     setImportErrors([]);
     setImportSuccess(notice ?? null);
   };
@@ -119,6 +163,8 @@ export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerPro
     if (!found) return;
     setStartNodeId(found.startNodeId);
     setTargetNodeIds((prev) => prev.filter((id) => id !== found.startNodeId));
+    setSavedBaselinePlan(null);
+    setPreviewScheme("B");
     focusAndInspectNode(found.startNodeId);
   };
 
@@ -135,10 +181,62 @@ export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerPro
       return;
     }
 
+    if (result.restoredPlanConfig) {
+      const cfg = result.restoredPlanConfig;
+      setDataset(result.dataset);
+      setStartNodeId(cfg.startNodeId);
+      setTargetNodeIds(cfg.targetNodeIds);
+      setInspectedNodeId(cfg.startNodeId);
+      setFocusRequest(null);
+      setSearchQuery("");
+      setPointBudget(cfg.pointBudget ?? 8);
+      setBenefitWeights(cfg.benefitWeights);
+      setSavedBaselinePlan(null);
+      setPreviewScheme("B");
+      setExportStatus(null);
+      setImportErrors([]);
+      setImportSuccess(
+        `已导入并还原规划方案 ${file.name}（目标 ${cfg.targetNodeIds.length} 个，预算 ${cfg.pointBudget ?? "未限"}）`
+      );
+      return;
+    }
+
     activateDataset(
       result.dataset,
       `已导入 ${file.name}（${result.dataset.graph.nodes.length} 节点，${result.dataset.graph.edges.length} 边）`
     );
+  };
+
+  const handleExportJson = () => {
+    const bundle = createPassiveTreeExportBundle({
+      datasetMeta: {
+        datasetId: dataset.datasetId,
+        label: dataset.label,
+        origin: dataset.origin,
+        isSample: dataset.isSample,
+        licenseVerified: dataset.licenseVerified,
+      },
+      graph: dataset.graph,
+      planConfig: {
+        startNodeId,
+        targetNodeIds,
+        pointBudget,
+        benefitWeights,
+        benefitStrength: 0.45,
+      },
+      planResult: route,
+    });
+
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "poe2-passive-plan.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setExportStatus(`已导出 poe2-passive-plan.json（${bundle.planResult.allocatedPoints} 点）`);
   };
 
   const activeClassId =
@@ -173,18 +271,37 @@ export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerPro
             </span>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 focus-within:ring-2 focus-within:ring-amber-400">
-            <Upload className="h-3.5 w-3.5 text-amber-400" aria-hidden />
-            <span>导入 JSON</span>
-            <input
-              type="file"
-              accept=".json,application/json"
-              data-testid="json-file-input"
-              onChange={handleJsonUpload}
-              className="sr-only"
-            />
-          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 focus-within:ring-2 focus-within:ring-amber-400">
+              <Upload className="h-3.5 w-3.5 text-amber-400" aria-hidden />
+              <span>导入 JSON</span>
+              <input
+                type="file"
+                accept=".json,application/json"
+                data-testid="json-file-input"
+                onChange={handleJsonUpload}
+                className="sr-only"
+              />
+            </label>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="export-json-btn"
+              onClick={handleExportJson}
+              className="h-8 text-xs"
+            >
+              <Download className="h-3.5 w-3.5 text-amber-400" aria-hidden />
+              <span>导出 JSON</span>
+            </Button>
+          </div>
         </div>
+
+        {exportStatus ? (
+          <p data-testid="export-status" className="text-xs text-emerald-300">
+            {exportStatus}
+          </p>
+        ) : null}
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-zinc-400">数据源切换：</span>
@@ -611,6 +728,117 @@ export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerPro
                 ) : null}
               </>
             )}
+          </section>
+
+          {/* A04 Route Comparison */}
+          <section
+            data-testid="route-compare-panel"
+            className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-zinc-100">
+                <Scale className="h-4 w-4 text-amber-400" aria-hidden />
+                <span>路线方案比较（A04）</span>
+              </h2>
+              <div className="flex items-center gap-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  data-testid="save-compare-baseline"
+                  onClick={() =>
+                    setSavedBaselinePlan({
+                      label: `快照基线（${route.allocatedPoints} 点）`,
+                      plan: route,
+                    })
+                  }
+                  className="h-7 px-2 text-xs"
+                >
+                  保存当前为基线
+                </Button>
+                {savedBaselinePlan ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    data-testid="reset-compare-baseline"
+                    onClick={() => {
+                      setSavedBaselinePlan(null);
+                      setPreviewScheme("B");
+                    }}
+                    className="h-7 px-2 text-xs"
+                  >
+                    恢复最小点数基线
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 text-xs">
+              <Button
+                type="button"
+                size="sm"
+                variant={previewScheme === "A" ? "default" : "outline"}
+                data-testid="preview-route-a"
+                onClick={() => setPreviewScheme("A")}
+                className="h-7 px-2.5 text-xs"
+              >
+                预览方案 A（{comparison.labelA}）
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={previewScheme === "B" ? "default" : "outline"}
+                data-testid="preview-route-b"
+                onClick={() => setPreviewScheme("B")}
+                className="h-7 px-2.5 text-xs"
+              >
+                预览方案 B（{comparison.labelB}）
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
+                <p className="text-zinc-400">点数对比（A → B）</p>
+                <p data-testid="compare-points-delta" className="mt-1 font-semibold text-zinc-100">
+                  {comparison.pointsA} → {comparison.pointsB}（
+                  {comparison.pointsDelta >= 0
+                    ? `+${comparison.pointsDelta}`
+                    : comparison.pointsDelta}
+                  ）
+                </p>
+                <p className="mt-0.5 text-[11px] text-zinc-400">
+                  可行性：{comparison.feasibilityA} / {comparison.feasibilityB}
+                </p>
+              </div>
+              <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
+                <p className="text-zinc-400">收益分对比（A → B）</p>
+                <p
+                  data-testid="compare-benefit-delta"
+                  className="mt-1 font-semibold text-amber-300"
+                >
+                  {comparison.benefitScoreA.toFixed(1)} → {comparison.benefitScoreB.toFixed(1)}（
+                  {comparison.benefitScoreDelta >= 0
+                    ? `+${comparison.benefitScoreDelta.toFixed(1)}`
+                    : comparison.benefitScoreDelta.toFixed(1)}
+                  ）
+                </p>
+                <p className="mt-0.5 text-[11px] text-zinc-400">
+                  共享节点：{comparison.sharedNodeIds.length}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-1 text-xs text-zinc-400">
+              <p data-testid="compare-only-a" className="truncate">
+                仅方案 A 节点（{comparison.onlyInA.length}）：
+                {comparison.onlyInA.length > 0 ? comparison.onlyInA.join(", ") : "无"}
+              </p>
+              <p data-testid="compare-only-b" className="truncate">
+                仅方案 B 节点（{comparison.onlyInB.length}）：
+                {comparison.onlyInB.length > 0 ? comparison.onlyInB.join(", ") : "无"}
+              </p>
+            </div>
           </section>
         </aside>
       </div>
