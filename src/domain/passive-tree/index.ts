@@ -42,3 +42,13 @@ export {
   type PathfindingResult,
   type ExactSteinerOptions,
 } from "./pathfinding";
+
+export {
+  collectAttributeCatalog,
+  searchPassiveNodes,
+  planPassiveRoute,
+  type AttributeCatalogItem,
+  type PlanRouteOptions,
+  type AttributeSummaryItem,
+  type RoutePlanResult,
+} from "./planner";
