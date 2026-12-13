@@ -19,6 +19,10 @@
 -   `DIRECTORY.md`：目录结构及职责。
 -   ADR：记录重要技术决策。
 
+### Design
+
+-   [DESIGN-SPEC.md](design/DESIGN-SPEC.md)：瓦尔典籍暗金视觉体系、色彩 Token、双栏门户、移动端适配与画布交互规范。
+
 ### Requirements
 
 按功能领域组织需求文档，例如：
@@ -47,6 +51,7 @@ docs/requirements/
   PRODUCT.md                    产品定位或核心目标改变
   ROADMAP.md                    版本规划调整
   OVERVIEW.md                   系统架构改变
+  DESIGN-SPEC.md                视觉风格、色彩 Token、交互与响应式规范变更
   DIRECTORY.md                  目录职责改变
   DATA-SPEC.md                  数据结构或规范改变
   ADR                           发生重要技术决策时新增
