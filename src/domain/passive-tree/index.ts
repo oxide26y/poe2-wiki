@@ -88,3 +88,20 @@ export {
   type Poe2SkillTreeExportRaw,
   type ConvertOfficialPoe2Options,
 } from "./poe2-export-converter";
+
+export {
+  encodeShareQueryParams,
+  decodeShareQueryParams,
+  type PassiveTreeShareParams,
+} from "./share-url";
+
+export {
+  ASCENDANCY_CATALOG_SCHEMA_VERSION,
+  AscendancyEntrySchema,
+  AscendancyCatalogSchema,
+  validateAscendancyCatalog,
+  convertOfficialPoe2Ascendancies,
+  type AscendancyEntry,
+  type AscendancyCatalog,
+  type AscendancyCatalogValidationResult,
+} from "./ascendancy";

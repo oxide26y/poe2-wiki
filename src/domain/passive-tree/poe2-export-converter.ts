@@ -7,6 +7,7 @@ import {
   type PassiveNodeAttribute,
   type PassiveNodeKind,
   type PassiveTreeGraph,
+  type PassiveTreeMetadata,
 } from "./schema";
 
 export interface Poe2SkillTreeNodeRaw {
@@ -19,6 +20,7 @@ export interface Poe2SkillTreeNodeRaw {
   classStartIndex?: number[];
   ascendancyId?: string;
   ascendancyName?: string;
+  isAscendancyStart?: boolean;
   isNotable?: boolean;
   isKeystone?: boolean;
   isMastery?: boolean;
@@ -32,8 +34,14 @@ export interface Poe2SkillTreeNodeRaw {
   in?: Array<string | number>;
 }
 
+export interface Poe2SkillTreeAscendancyRaw {
+  id?: string;
+  name?: string | null;
+}
+
 export interface Poe2SkillTreeClassRaw {
   name?: string;
+  ascendancies?: Poe2SkillTreeAscendancyRaw[];
 }
 
 export interface Poe2SkillTreeExportRaw {
@@ -50,8 +58,8 @@ export interface ConvertOfficialPoe2Options {
   coordinateScale?: number;
 }
 
-const DEFAULT_COORDINATE_SCALE = 0.1;
-const PREFERRED_CLASS_INDEX_ORDER = [6, 1, 7, 2, 8, 9, 10, 11, 0, 3, 4, 5];
+export const DEFAULT_POE2_COORDINATE_SCALE = 0.1;
+export const PREFERRED_CLASS_INDEX_ORDER = [6, 1, 7, 2, 8, 9, 10, 11, 0, 3, 4, 5];
 
 /** Strip official PoE2 bracket markup (`[Key|Display]` or `[Word]`) into plain text. */
 export function formatPoe2Markup(raw: string): string {
@@ -139,7 +147,10 @@ function buildDescription(rawNode: Poe2SkillTreeNodeRaw): string | undefined {
 }
 
 function resolveNodeKind(rawNode: Poe2SkillTreeNodeRaw): PassiveNodeKind {
-  if (rawNode.classStartIndex && rawNode.classStartIndex.length > 0) {
+  if (
+    rawNode.isAscendancyStart ||
+    (rawNode.classStartIndex && rawNode.classStartIndex.length > 0)
+  ) {
     return "class_start";
   }
   if (rawNode.isKeystone) {
@@ -158,7 +169,7 @@ function roundCoord(value: number, scale: number): number {
   return Math.round(value * scale * 100) / 100;
 }
 
-function toClassIdSlug(name: string): string {
+export function toClassIdSlug(name: string): string {
   return name
     .trim()
     .toLowerCase()
@@ -166,13 +177,122 @@ function toClassIdSlug(name: string): string {
     .replace(/^_+|_+$/g, "");
 }
 
-function compareNodeIds(a: string, b: string): number {
+export function compareNodeIds(a: string, b: string): number {
   const numA = Number(a);
   const numB = Number(b);
   if (Number.isInteger(numA) && Number.isInteger(numB)) {
     return numA - numB;
   }
   return a.localeCompare(b);
+}
+
+/** Build validated `PassiveNode[]` from filtered upstream node entries. */
+export function buildPoe2PassiveNodes(
+  includedEntries: ReadonlyArray<[string, Poe2SkillTreeNodeRaw]>,
+  scale: number,
+  primaryClassByStartNode?: ReadonlyMap<string, string>
+): PassiveNode[] {
+  return includedEntries.map(([nodeId, rawNode]) => {
+    const kind = resolveNodeKind(rawNode);
+    const cleanName = formatPoe2Markup(rawNode.name ?? "") || `Node ${nodeId}`;
+    const attributes = extractPoe2Attributes(rawNode.stats ?? []);
+    const description = buildDescription(rawNode);
+    const tags: string[] = [];
+    if (rawNode.id && rawNode.id.trim()) {
+      tags.push(rawNode.id.trim());
+    }
+    if (rawNode.isBlighted) {
+      tags.push("anoint-only");
+    }
+    if (rawNode.isAttribute) {
+      tags.push("attribute-choice");
+    }
+
+    const mappedClassId = primaryClassByStartNode?.get(nodeId);
+    return {
+      id: nodeId,
+      name: cleanName,
+      kind,
+      position: {
+        x: roundCoord(rawNode.x as number, scale),
+        y: roundCoord(rawNode.y as number, scale),
+      },
+      cost: kind === "class_start" ? 0 : 1,
+      attributes,
+      tags,
+      ...(mappedClassId ? { classId: mappedClassId } : {}),
+      ...(description ? { description } : {}),
+    };
+  });
+}
+
+/** Build deterministic deduplicated undirected edges restricted to `includedIds`. */
+export function buildPoe2UndirectedEdges(
+  includedEntries: ReadonlyArray<[string, Poe2SkillTreeNodeRaw]>,
+  includedIds: ReadonlySet<string>
+): PassiveEdge[] {
+  const edgeKeys = new Set<string>();
+  const edges: PassiveEdge[] = [];
+
+  for (const [nodeId, rawNode] of includedEntries) {
+    const neighbors = [...(rawNode.out ?? []), ...(rawNode.in ?? [])];
+    for (const rawNeighbor of neighbors) {
+      const neighborId = String(rawNeighbor);
+      if (neighborId === nodeId || !includedIds.has(neighborId)) {
+        continue;
+      }
+      const [from, to] =
+        compareNodeIds(nodeId, neighborId) <= 0 ? [nodeId, neighborId] : [neighborId, nodeId];
+      const pairKey = `${from}\0${to}`;
+      if (edgeKeys.has(pairKey)) {
+        continue;
+      }
+      edgeKeys.add(pairKey);
+      edges.push({
+        from,
+        to,
+        bidirectional: true,
+        weight: 1,
+      });
+    }
+  }
+
+  edges.sort((a, b) => compareNodeIds(a.from, b.from) || compareNodeIds(a.to, b.to));
+  return edges;
+}
+
+/** Build verified official GGG attribution metadata for PoE2 exports. */
+export function buildOfficialPoe2Metadata(
+  options: ConvertOfficialPoe2Options,
+  scopeDescription: string
+): PassiveTreeMetadata {
+  const scale = options.coordinateScale ?? DEFAULT_POE2_COORDINATE_SCALE;
+  const commitNote = options.upstreamCommit
+    ? `Tag ${options.gameVersion} (commit ${options.upstreamCommit}), ${scopeDescription}; scale=${scale}.`
+    : `Tag ${options.gameVersion} ${scopeDescription}; scale=${scale}.`;
+
+  return {
+    schemaVersion: PASSIVE_TREE_SCHEMA_VERSION,
+    gameVersion: options.gameVersion,
+    dataRevision: options.dataRevision ?? 1,
+    updatedAt: options.accessedAt,
+    lastVerifiedAt: options.accessedAt,
+    status: "verified",
+    isSample: false,
+    sources: [
+      {
+        name: "Grinding Gear Games Official PoE2 Skill Tree Export",
+        url: "https://github.com/grindinggear/poe2-skilltree-export",
+        license: "Grinding Gear Games Official Export (Non-Commercial Reference)",
+        attribution:
+          "Path of Exile 2 official passive skill tree export by Grinding Gear Games (used non-commercially with attribution).",
+        accessedAt: options.accessedAt,
+        note: commitNote,
+      },
+    ],
+    disclaimer:
+      "非商业粉丝工具参考数据；Path of Exile 2 天赋树原始数据归 Grinding Gear Games 所有。",
+  };
 }
 
 /**
@@ -183,7 +303,7 @@ export function convertOfficialPoe2SkillTree(
   raw: Poe2SkillTreeExportRaw,
   options: ConvertOfficialPoe2Options
 ): PassiveTreeGraph {
-  const scale = options.coordinateScale ?? DEFAULT_COORDINATE_SCALE;
+  const scale = options.coordinateScale ?? DEFAULT_POE2_COORDINATE_SCALE;
   if (!Number.isFinite(scale) || scale <= 0) {
     throw new Error(`Invalid coordinateScale: ${String(scale)}`);
   }
@@ -255,94 +375,15 @@ export function convertOfficialPoe2SkillTree(
     }
   }
 
-  const nodes: PassiveNode[] = includedEntries.map(([nodeId, rawNode]) => {
-    const kind = resolveNodeKind(rawNode);
-    const cleanName = formatPoe2Markup(rawNode.name ?? "") || `Node ${nodeId}`;
-    const attributes = extractPoe2Attributes(rawNode.stats ?? []);
-    const description = buildDescription(rawNode);
-    const tags: string[] = [];
-    if (rawNode.id && rawNode.id.trim()) {
-      tags.push(rawNode.id.trim());
-    }
-    if (rawNode.isBlighted) {
-      tags.push("anoint-only");
-    }
-    if (rawNode.isAttribute) {
-      tags.push("attribute-choice");
-    }
-
-    const mappedClassId = primaryClassByStartNode.get(nodeId);
-    return {
-      id: nodeId,
-      name: cleanName,
-      kind,
-      position: {
-        x: roundCoord(rawNode.x as number, scale),
-        y: roundCoord(rawNode.y as number, scale),
-      },
-      cost: kind === "class_start" ? 0 : 1,
-      attributes,
-      tags,
-      ...(mappedClassId ? { classId: mappedClassId } : {}),
-      ...(description ? { description } : {}),
-    };
-  });
-
-  const edgeKeys = new Set<string>();
-  const edges: PassiveEdge[] = [];
-
-  for (const [nodeId, rawNode] of includedEntries) {
-    const neighbors = [...(rawNode.out ?? []), ...(rawNode.in ?? [])];
-    for (const rawNeighbor of neighbors) {
-      const neighborId = String(rawNeighbor);
-      if (neighborId === nodeId || !includedIds.has(neighborId)) {
-        continue;
-      }
-      const [from, to] =
-        compareNodeIds(nodeId, neighborId) <= 0 ? [nodeId, neighborId] : [neighborId, nodeId];
-      const pairKey = `${from}\0${to}`;
-      if (edgeKeys.has(pairKey)) {
-        continue;
-      }
-      edgeKeys.add(pairKey);
-      edges.push({
-        from,
-        to,
-        bidirectional: true,
-        weight: 1,
-      });
-    }
-  }
-
-  edges.sort((a, b) => compareNodeIds(a.from, b.from) || compareNodeIds(a.to, b.to));
-
-  const commitNote = options.upstreamCommit
-    ? `Tag ${options.gameVersion} (commit ${options.upstreamCommit}), main passive tree excluding ascendancy and mastery nodes; scale=${scale}.`
-    : `Tag ${options.gameVersion} main passive tree excluding ascendancy and mastery nodes; scale=${scale}.`;
+  const nodes = buildPoe2PassiveNodes(includedEntries, scale, primaryClassByStartNode);
+  const edges = buildPoe2UndirectedEdges(includedEntries, includedIds);
+  const metadata = buildOfficialPoe2Metadata(
+    options,
+    "main passive tree excluding ascendancy and mastery nodes"
+  );
 
   const graph: PassiveTreeGraph = {
-    metadata: {
-      schemaVersion: PASSIVE_TREE_SCHEMA_VERSION,
-      gameVersion: options.gameVersion,
-      dataRevision: options.dataRevision ?? 1,
-      updatedAt: options.accessedAt,
-      lastVerifiedAt: options.accessedAt,
-      status: "verified",
-      isSample: false,
-      sources: [
-        {
-          name: "Grinding Gear Games Official PoE2 Skill Tree Export",
-          url: "https://github.com/grindinggear/poe2-skilltree-export",
-          license: "Grinding Gear Games Official Export (Non-Commercial Reference)",
-          attribution:
-            "Path of Exile 2 official passive skill tree export by Grinding Gear Games (used non-commercially with attribution).",
-          accessedAt: options.accessedAt,
-          note: commitNote,
-        },
-      ],
-      disclaimer:
-        "非商业粉丝工具参考数据；Path of Exile 2 天赋树原始数据归 Grinding Gear Games 所有。",
-    },
+    metadata,
     classStarts,
     nodes,
     edges,

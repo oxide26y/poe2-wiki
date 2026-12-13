@@ -2,6 +2,7 @@ import {
   generateSyntheticBenchmarkGraph,
   validatePassiveTreeExportBundle,
   validatePassiveTreeGraph,
+  type AscendancyEntry,
   type ExportPlanConfig,
   type PassiveTreeErrorCode,
   type PassiveTreeGraph,
@@ -45,6 +46,26 @@ const ERROR_CODE_LABELS: Record<PassiveTreeErrorCode, string> = {
 
 function isLicenseVerified(graph: PassiveTreeGraph): boolean {
   return graph.metadata.status === "verified" && !graph.metadata.isSample;
+}
+
+/** Wrap an official PoE2 verified ascendancy subtree into a unified PassiveTreeDataset. */
+export function createAscendancyDataset(entry: AscendancyEntry): PassiveTreeDataset {
+  const validated = validatePassiveTreeGraph(entry.graph);
+  if (!validated.ok) {
+    const first = validated.errors[0];
+    throw new Error(
+      `Invalid ascendancy graph (${entry.ascendancyId}): [${first?.code ?? "SCHEMA_VALIDATION_ERROR"}] ${first?.path ?? "(root)"}: ${first?.message ?? "unknown"}`
+    );
+  }
+
+  return {
+    datasetId: `ascendancy-${entry.ascendancyId}`,
+    label: `${entry.className} · ${entry.name} 升华盘（${validated.data.nodes.length} 节点）`,
+    origin: "verified-official",
+    isSample: validated.data.metadata.isSample,
+    licenseVerified: isLicenseVerified(validated.data),
+    graph: validated.data,
+  };
 }
 
 /** Wrap an official PoE2 verified passive tree graph into a unified PassiveTreeDataset. */

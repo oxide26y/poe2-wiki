@@ -19,6 +19,7 @@ export interface PassiveTreeCanvasProps {
   inspectedNodeId: string | null;
   focusRequest: FocusRequest | null;
   onSelectNode: (nodeId: string) => void;
+  onToggleTarget?: (nodeId: string) => void;
 }
 
 interface ViewTransform {
@@ -97,6 +98,7 @@ export function PassiveTreeCanvas({
   inspectedNodeId,
   focusRequest,
   onSelectNode,
+  onToggleTarget,
 }: PassiveTreeCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -113,7 +115,21 @@ export function PassiveTreeCanvas({
   const [transform, setTransform] = useState<ViewTransform>(() =>
     computeFitTransform(graph, 640, 420)
   );
+  const [prevGraph, setPrevGraph] = useState(graph);
   const [prevFocusSeq, setPrevFocusSeq] = useState<number | null>(null);
+  const [hovered, setHovered] = useState<{ node: PassiveNode; left: number; top: number } | null>(
+    null
+  );
+
+  if (graph !== prevGraph) {
+    setPrevGraph(graph);
+    setHovered(null);
+    setTransform(computeFitTransform(graph, viewportSize.width, viewportSize.height));
+  }
+
+  useEffect(() => {
+    hasUserInteractedRef.current = false;
+  }, [graph]);
 
   const nodesById = useMemo(() => {
     const map = new Map<string, PassiveNode>();
@@ -271,11 +287,11 @@ export function PassiveTreeCanvas({
       ctx.fillStyle = isRoute ? "#fbbf24" : NODE_COLORS[node.kind];
       ctx.fill();
 
-      if (isInspected) {
+      if (isInspected || hovered?.node.id === node.id) {
         ctx.beginPath();
         ctx.arc(x, y, radius + 6, 0, Math.PI * 2);
-        ctx.strokeStyle = "#fef08a";
-        ctx.lineWidth = Math.max(2, 2.2 / transform.zoom);
+        ctx.strokeStyle = isInspected ? "#fef08a" : "#e4e4e7";
+        ctx.lineWidth = Math.max(1.8, (isInspected ? 2.2 : 1.6) / transform.zoom);
         ctx.stroke();
       }
 
@@ -289,6 +305,7 @@ export function PassiveTreeCanvas({
   }, [
     graph.edges,
     graph.nodes,
+    hovered?.node.id,
     inspectedNodeId,
     nodesById,
     routeEdgeKeys,
@@ -299,12 +316,46 @@ export function PassiveTreeCanvas({
     viewportSize,
   ]);
 
+  const hitTestNodeAtClient = useCallback(
+    (
+      clientX: number,
+      clientY: number
+    ): { node: PassiveNode; localX: number; localY: number } | null => {
+      const container = containerRef.current;
+      if (!container) return null;
+      const rect = container.getBoundingClientRect();
+      const localX = clientX - rect.left;
+      const localY = clientY - rect.top;
+      const worldX = (localX - (rect.width / 2 + transform.x)) / transform.zoom;
+      const worldY = (localY - (rect.height / 2 + transform.y)) / transform.zoom;
+
+      let closest: PassiveNode | null = null;
+      let bestDistSq = Infinity;
+      const hitRadius = 18 / Math.max(transform.zoom, 0.2);
+      const hitRadiusSq = hitRadius * hitRadius;
+
+      for (const node of graph.nodes) {
+        const dx = node.position.x - worldX;
+        const dy = node.position.y - worldY;
+        const dSq = dx * dx + dy * dy;
+        if (dSq <= hitRadiusSq && dSq < bestDistSq) {
+          bestDistSq = dSq;
+          closest = node;
+        }
+      }
+
+      return closest ? { node: closest, localX, localY } : null;
+    },
+    [graph.nodes, transform]
+  );
+
   useEffect(() => {
     drawCanvas();
   }, [drawCanvas]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     hasUserInteractedRef.current = true;
+    setHovered(null);
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -325,7 +376,21 @@ export function PassiveTreeCanvas({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const prev = activePointersRef.current.get(e.pointerId);
-    if (!prev) return;
+    if (!prev) {
+      if (e.pointerType === "mouse" && gestureModeRef.current === "idle") {
+        const hit = hitTestNodeAtClient(e.clientX, e.clientY);
+        if (hit) {
+          setHovered({
+            node: hit.node,
+            left: Math.min(Math.max(12, hit.localX + 14), Math.max(12, viewportSize.width - 236)),
+            top: Math.min(Math.max(12, hit.localY + 14), Math.max(12, viewportSize.height - 108)),
+          });
+        } else if (hovered !== null) {
+          setHovered(null);
+        }
+      }
+      return;
+    }
     activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (gestureModeRef.current === "pinching" && activePointersRef.current.size >= 2) {
@@ -380,32 +445,11 @@ export function PassiveTreeCanvas({
       gestureModeRef.current === "tap-candidate" &&
       activePointersRef.current.size === 0 &&
       dragStartRef.current &&
-      !dragStartRef.current.moved &&
-      containerRef.current
+      !dragStartRef.current.moved
     ) {
-      const rect = containerRef.current.getBoundingClientRect();
-      const localX = e.clientX - rect.left;
-      const localY = e.clientY - rect.top;
-      const worldX = (localX - (rect.width / 2 + transform.x)) / transform.zoom;
-      const worldY = (localY - (rect.height / 2 + transform.y)) / transform.zoom;
-
-      let closest: PassiveNode | null = null;
-      let bestDistSq = Infinity;
-      const hitRadius = 18 / Math.max(transform.zoom, 0.2);
-      const hitRadiusSq = hitRadius * hitRadius;
-
-      for (const node of graph.nodes) {
-        const dx = node.position.x - worldX;
-        const dy = node.position.y - worldY;
-        const dSq = dx * dx + dy * dy;
-        if (dSq <= hitRadiusSq && dSq < bestDistSq) {
-          bestDistSq = dSq;
-          closest = node;
-        }
-      }
-
-      if (closest) {
-        onSelectNode(closest.id);
+      const hit = hitTestNodeAtClient(e.clientX, e.clientY);
+      if (hit) {
+        onSelectNode(hit.node.id);
       }
     }
 
@@ -489,10 +533,37 @@ export function PassiveTreeCanvas({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
+        onPointerLeave={() => setHovered(null)}
+        onDoubleClick={(e) => {
+          if (!onToggleTarget) return;
+          const hit = hitTestNodeAtClient(e.clientX, e.clientY);
+          if (hit && hit.node.id !== startNodeId) {
+            onToggleTarget(hit.node.id);
+          }
+        }}
         onWheel={handleWheel}
         className="relative h-[340px] sm:h-[440px] lg:h-[520px] w-full max-w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 touch-none select-none cursor-grab active:cursor-grabbing"
       >
         <canvas ref={canvasRef} className="block h-full w-full" />
+        {hovered ? (
+          <div
+            data-testid="canvas-hover-tooltip"
+            style={{ left: hovered.left, top: hovered.top }}
+            className="pointer-events-none absolute z-10 w-56 rounded-lg border border-zinc-700 bg-zinc-950/95 p-2.5 text-xs shadow-lg backdrop-blur-sm space-y-1"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-amber-300 truncate">{hovered.node.name}</span>
+              <span className="text-[11px] text-zinc-400 shrink-0">#{hovered.node.id}</span>
+            </div>
+            <p className="text-[11px] text-zinc-400">
+              {hovered.node.kind} · 代价 {hovered.node.cost} 点
+            </p>
+            {hovered.node.description ? (
+              <p className="text-[11px] text-zinc-200 line-clamp-2">{hovered.node.description}</p>
+            ) : null}
+            <p className="text-[10px] text-sky-300">单击查看 · 双击设/取消目标</p>
+          </div>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap gap-3 text-xs text-zinc-400">
@@ -508,7 +579,7 @@ export function PassiveTreeCanvas({
           <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
           规划路线
         </span>
-        <span>提示：支持拖拽平移、滚轮/双指缩放与点击选中节点</span>
+        <span>提示：拖拽平移 · 滚轮/双指缩放 · 单击查看 · 双击设/取消目标</span>
       </div>
     </div>
   );

@@ -142,3 +142,8 @@ Manifest 示例：
 - **领域引擎**：`src/domain/search/`（`tokenizeBilingual`、`expandBilingualQuery`、`buildSearchDocuments`、`runUnifiedSearch`）。
 - **索引负载（`SearchIndexPayload`）**：`schemaVersion: "1.0.0"`、`generatedAt`、`gameVersion`、`wikiCount`、`nodeCount`、`totalCount`、`indexJson`（序列化的 MiniSearch 索引，构建期产出至 `src/generated/search-index.json` 并经 `/api/search/index` 静态提供）。
 - **中文与双语召回**：`tokenizeBilingual` 提取小写英文/数字词元，并对汉字连续串生成单字（1-gram）、重叠双字（2-gram）及短整词（≤6 字）；`expandBilingualQuery` 结合 `POE2_SYNONYM_GROUPS` 对 `ES`、中英术语与代表基石名称进行双向同义扩展。
+
+## 官方升华分支与分享链接规范（Direction 2）
+
+- **升华分支目录（`AscendancyCatalogSchema`）**：`src/domain/passive-tree/ascendancy.ts` 定义，产物位于 `data/ascendancies/poe2-1.0.0.json`（含 PoE2 `1.0.0` 官方 26 门已命名升华、506 个升华节点），由 `pnpm validate:data` 与 `GET /api/passive-tree/ascendancies` 校验并提供。
+- **URL 分享编码（`src/domain/passive-tree/share-url.ts`）**：`encodeShareQueryParams` / `decodeShareQueryParams` 支持无状态分享 `dataset`、`asc`（升华 ID）、`start`（职业起点 ID）、`targets`（逗号分隔目标节点 ID，上限 50）、`budget`（`0..200` 整数）与 `node`（初始聚焦节点）。

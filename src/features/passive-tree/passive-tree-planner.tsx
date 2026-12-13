@@ -9,6 +9,8 @@ import {
   RotateCcw,
   Scale,
   Search,
+  Share2,
+  Sparkles,
   Upload,
   X,
 } from "lucide-react";
@@ -18,13 +20,18 @@ import {
   collectAttributeCatalog,
   comparePassiveRoutes,
   createPassiveTreeExportBundle,
+  encodeShareQueryParams,
   planPassiveRoute,
   searchPassiveNodes,
+  type AscendancyCatalog,
   type PassiveNode,
   type PassiveTreeGraph,
+  type PassiveTreeShareParams,
   type RoutePlanResult,
 } from "@/domain/passive-tree";
+import { expandBilingualQuery } from "@/domain/search/synonyms";
 import {
+  createAscendancyDataset,
   createBuiltinSampleDataset,
   createOfficialPassiveTreeDataset,
   createSyntheticDataset,
@@ -38,48 +45,99 @@ export interface PassiveTreePlannerProps {
   initialSampleGraph: PassiveTreeGraph;
   initialMode?: "official" | "sample";
   initialFocusNodeId?: string;
+  initialShareParams?: PassiveTreeShareParams;
+}
+
+function resolveRestoredPlanState(
+  graph: PassiveTreeGraph,
+  defaultBudget: number,
+  params?: PassiveTreeShareParams
+): {
+  startNodeId: string;
+  targetNodeIds: string[];
+  budget: number;
+  inspectedNodeId: string | null;
+  focusNodeId: string | null;
+} {
+  const validNodeIds = new Set(graph.nodes.map((n) => n.id));
+  const fallbackStart = graph.classStarts[0]?.startNodeId ?? graph.nodes[0]?.id ?? "";
+  const validStarts = new Set(graph.classStarts.map((cs) => cs.startNodeId));
+  const startNodeId = params?.start && validStarts.has(params.start) ? params.start : fallbackStart;
+  const targetNodeIds = (params?.targets ?? []).filter(
+    (id) => id !== startNodeId && validNodeIds.has(id)
+  );
+  const budget = params?.budget ?? defaultBudget;
+  const focusNodeId = params?.node && validNodeIds.has(params.node) ? params.node : null;
+  return {
+    startNodeId,
+    targetNodeIds,
+    budget,
+    inspectedNodeId: focusNodeId ?? (startNodeId || null),
+    focusNodeId,
+  };
 }
 
 function canonicalEdgeKey(a: string, b: string): string {
   return a < b ? `${a}<->${b}` : `${b}<->${a}`;
 }
 
-/** Interactive S1/S2 Passive Tree Planner (PoE2 1.0.0 official & sample/benchmark modes). */
+/** Interactive S1/S2 Passive Tree Planner (PoE2 1.0.0 main tree + 26 ascendancies + bilingual search + URL share). */
 export function PassiveTreePlanner({
   initialSampleGraph,
   initialMode = "official",
   initialFocusNodeId,
+  initialShareParams,
 }: PassiveTreePlannerProps) {
   const initialDataset = useMemo(
     () => createBuiltinSampleDataset(initialSampleGraph),
     [initialSampleGraph]
   );
 
-  const initialSampleFocusNode = useMemo(() => {
-    if (initialMode !== "sample" || !initialFocusNodeId) return null;
-    return initialDataset.graph.nodes.find((n) => n.id === initialFocusNodeId)?.id ?? null;
-  }, [initialDataset.graph.nodes, initialFocusNodeId, initialMode]);
+  const resolvedSampleInitial = useMemo(
+    () =>
+      initialMode === "sample"
+        ? resolveRestoredPlanState(initialDataset.graph, 8, {
+            ...initialShareParams,
+            node: initialShareParams?.node ?? initialFocusNodeId,
+          })
+        : null,
+    [initialDataset.graph, initialFocusNodeId, initialMode, initialShareParams]
+  );
 
   const officialDatasetRef = useRef<PassiveTreeDataset | null>(null);
   const [dataset, setDataset] = useState<PassiveTreeDataset>(initialDataset);
+  const [ascendancyCatalog, setAscendancyCatalog] = useState<AscendancyCatalog | null>(null);
+  const [activeAscendancyId, setActiveAscendancyId] = useState<string | null>(null);
   const [officialLoading, setOfficialLoading] = useState<boolean>(initialMode === "official");
   const [officialLoadError, setOfficialLoadError] = useState<string | null>(null);
   const [startNodeId, setStartNodeId] = useState<string>(
-    initialDataset.graph.classStarts[0]?.startNodeId ?? initialDataset.graph.nodes[0]?.id ?? ""
+    resolvedSampleInitial?.startNodeId ??
+      initialDataset.graph.classStarts[0]?.startNodeId ??
+      initialDataset.graph.nodes[0]?.id ??
+      ""
   );
-  const [targetNodeIds, setTargetNodeIds] = useState<string[]>([]);
+  const [targetNodeIds, setTargetNodeIds] = useState<string[]>(
+    resolvedSampleInitial?.targetNodeIds ?? []
+  );
   const [inspectedNodeId, setInspectedNodeId] = useState<string | null>(
-    initialSampleFocusNode ?? initialDataset.graph.classStarts[0]?.startNodeId ?? null
+    resolvedSampleInitial?.inspectedNodeId ??
+      initialDataset.graph.classStarts[0]?.startNodeId ??
+      null
   );
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(() =>
-    initialSampleFocusNode ? { nodeId: initialSampleFocusNode, seq: 1 } : null
+    resolvedSampleInitial?.focusNodeId
+      ? { nodeId: resolvedSampleInitial.focusNodeId, seq: 1 }
+      : null
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const [pointBudget, setPointBudget] = useState<number>(initialMode === "official" ? 40 : 8);
+  const [pointBudget, setPointBudget] = useState<number>(
+    resolvedSampleInitial?.budget ?? (initialMode === "official" ? 40 : 8)
+  );
   const [benefitWeights, setBenefitWeights] = useState<Record<string, number>>({});
   const [importErrors, setImportErrors] = useState<PassiveTreeImportError[]>([]);
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
   const [savedBaselinePlan, setSavedBaselinePlan] = useState<{
     label: string;
     plan: RoutePlanResult;
@@ -98,6 +156,10 @@ export function PassiveTreePlanner({
   const searchResults = useMemo(
     () => searchPassiveNodes(dataset.graph, searchQuery, 20),
     [dataset.graph, searchQuery]
+  );
+  const searchSynonymTerms = useMemo(
+    () => expandBilingualQuery(searchQuery).matchedSynonyms,
+    [searchQuery]
   );
 
   const route = useMemo(
@@ -147,26 +209,38 @@ export function PassiveTreePlanner({
     : null;
 
   const activateDataset = useCallback(
-    (nextDataset: PassiveTreeDataset, notice?: string, focusNodeId?: string) => {
-      const firstStart =
-        nextDataset.graph.classStarts[0]?.startNodeId ?? nextDataset.graph.nodes[0]?.id ?? "";
-      const resolvedFocus =
-        focusNodeId && nextDataset.graph.nodes.some((n) => n.id === focusNodeId)
-          ? focusNodeId
-          : null;
+    (
+      nextDataset: PassiveTreeDataset,
+      options?: {
+        notice?: string;
+        ascendancyId?: string | null;
+        defaultBudget?: number;
+        shareParams?: PassiveTreeShareParams;
+      }
+    ) => {
+      const defaultBudget =
+        options?.defaultBudget ??
+        (options?.ascendancyId ? 8 : nextDataset.origin === "verified-official" ? 40 : 8);
+      const restored = resolveRestoredPlanState(
+        nextDataset.graph,
+        defaultBudget,
+        options?.shareParams
+      );
       setDataset(nextDataset);
-      setStartNodeId(firstStart);
-      setTargetNodeIds([]);
-      setInspectedNodeId(resolvedFocus ?? (firstStart || null));
-      setFocusRequest(resolvedFocus ? { nodeId: resolvedFocus, seq: 1 } : null);
+      setActiveAscendancyId(options?.ascendancyId ?? null);
+      setStartNodeId(restored.startNodeId);
+      setTargetNodeIds(restored.targetNodeIds);
+      setInspectedNodeId(restored.inspectedNodeId);
+      setFocusRequest(restored.focusNodeId ? { nodeId: restored.focusNodeId, seq: 1 } : null);
       setSearchQuery("");
-      setPointBudget(nextDataset.origin === "verified-official" ? 40 : 8);
+      setPointBudget(restored.budget);
       setBenefitWeights({});
       setSavedBaselinePlan(null);
       setPreviewScheme("B");
       setExportStatus(null);
+      setShareStatus(null);
       setImportErrors([]);
-      setImportSuccess(notice ?? null);
+      setImportSuccess(options?.notice ?? null);
     },
     []
   );
@@ -190,24 +264,75 @@ export function PassiveTreePlanner({
       return;
     }
     let cancelled = false;
-    fetchOfficialDataset()
-      .then((officialDataset) => {
-        if (!cancelled) {
-          activateDataset(officialDataset, undefined, initialFocusNodeId);
-          setOfficialLoadError(null);
+    const wantAscendancyId = initialShareParams?.asc;
+    const mergedShareParams: PassiveTreeShareParams | undefined =
+      initialShareParams || initialFocusNodeId
+        ? { ...initialShareParams, node: initialShareParams?.node ?? initialFocusNodeId }
+        : undefined;
+
+    if (!wantAscendancyId) {
+      fetchOfficialDataset()
+        .then((officialDataset) => {
+          if (!cancelled) {
+            activateDataset(officialDataset, { shareParams: mergedShareParams });
+            setOfficialLoadError(null);
+            setOfficialLoading(false);
+          }
+        })
+        .catch((err: unknown) => {
+          if (!cancelled) {
+            setOfficialLoadError(err instanceof Error ? err.message : String(err));
+            setOfficialLoading(false);
+          }
+        });
+    } else {
+      // Pre-warm main tree cache in background without overriding requested ascendancy
+      fetchOfficialDataset()
+        .then(() => {
+          if (!cancelled) {
+            setOfficialLoadError(null);
+          }
+        })
+        .catch(() => {
+          // Handled if user switches back to main tree
+        });
+    }
+
+    fetch("/api/passive-tree/ascendancies")
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} loading ascendancies`);
+        }
+        return (await res.json()) as AscendancyCatalog;
+      })
+      .then((catalog) => {
+        if (cancelled) return;
+        setAscendancyCatalog(catalog);
+        if (wantAscendancyId) {
+          const entry = catalog.ascendancies.find((a) => a.ascendancyId === wantAscendancyId);
+          if (entry) {
+            activateDataset(createAscendancyDataset(entry), {
+              ascendancyId: entry.ascendancyId,
+              defaultBudget: 8,
+              shareParams: mergedShareParams,
+            });
+          } else if (officialDatasetRef.current) {
+            activateDataset(officialDatasetRef.current, { shareParams: mergedShareParams });
+          }
           setOfficialLoading(false);
         }
       })
       .catch((err: unknown) => {
-        if (!cancelled) {
+        if (!cancelled && wantAscendancyId) {
           setOfficialLoadError(err instanceof Error ? err.message : String(err));
           setOfficialLoading(false);
         }
       });
+
     return () => {
       cancelled = true;
     };
-  }, [activateDataset, fetchOfficialDataset, initialFocusNodeId, initialMode]);
+  }, [activateDataset, fetchOfficialDataset, initialFocusNodeId, initialMode, initialShareParams]);
 
   const handleSelectOfficialDataset = async () => {
     if (officialDatasetRef.current) {
@@ -225,6 +350,20 @@ export function PassiveTreePlanner({
     } finally {
       setOfficialLoading(false);
     }
+  };
+
+  const handleAscendancyChange = async (ascendancyId: string) => {
+    if (!ascendancyId) {
+      await handleSelectOfficialDataset();
+      return;
+    }
+    const found = ascendancyCatalog?.ascendancies.find((a) => a.ascendancyId === ascendancyId);
+    if (!found) return;
+    activateDataset(createAscendancyDataset(found), {
+      ascendancyId: found.ascendancyId,
+      defaultBudget: 8,
+      notice: `已切换至 ${found.className} · ${found.name} 升华天赋盘（${found.graph.nodes.length} 节点）`,
+    });
   };
 
   const focusAndInspectNode = (nodeId: string) => {
@@ -282,10 +421,9 @@ export function PassiveTreePlanner({
       return;
     }
 
-    activateDataset(
-      result.dataset,
-      `已导入 ${file.name}（${result.dataset.graph.nodes.length} 节点，${result.dataset.graph.edges.length} 边）`
-    );
+    activateDataset(result.dataset, {
+      notice: `已导入 ${file.name}（${result.dataset.graph.nodes.length} 节点，${result.dataset.graph.edges.length} 边）`,
+    });
   };
 
   const handleExportJson = () => {
@@ -320,10 +458,34 @@ export function PassiveTreePlanner({
     setExportStatus(`已导出 poe2-passive-plan.json（${bundle.planResult.allocatedPoints} 点）`);
   };
 
+  const handleCopyShareUrl = async () => {
+    const shareQuery = encodeShareQueryParams({
+      dataset: dataset.isSample ? "sample" : "official",
+      asc: activeAscendancyId ?? undefined,
+      start: startNodeId || undefined,
+      targets: targetNodeIds,
+      budget: pointBudget,
+    });
+    const pathWithQuery = `/passive-tree${shareQuery}`;
+    window.history.replaceState(null, "", pathWithQuery);
+    const fullUrl = `${window.location.origin}${pathWithQuery}`;
+    try {
+      await navigator.clipboard?.writeText(fullUrl);
+    } catch {
+      // Headless or restricted browsers may deny clipboard access while URL sync succeeds
+    }
+    setShareStatus(`已生成分享链接（已同步浏览器地址栏：${pathWithQuery}）`);
+  };
+
   const activeClassId =
     dataset.graph.classStarts.find((cs) => cs.startNodeId === startNodeId)?.classId ??
     dataset.graph.classStarts[0]?.classId ??
     "";
+
+  const currentClassAscendancies = useMemo(() => {
+    if (!ascendancyCatalog || !activeClassId || activeAscendancyId) return [];
+    return ascendancyCatalog.ascendancies.filter((a) => a.classId === activeClassId);
+  }, [activeAscendancyId, activeClassId, ascendancyCatalog]);
 
   const routeStatusText =
     targetNodeIds.length === 0 ? "请选择目标节点" : route.reachable ? "已连通" : "不可达";
@@ -386,8 +548,25 @@ export function PassiveTreePlanner({
               <Download className="h-3.5 w-3.5 text-amber-400" aria-hidden />
               <span>导出 JSON</span>
             </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="copy-share-url-btn"
+              onClick={handleCopyShareUrl}
+              className="h-8 text-xs"
+            >
+              <Share2 className="h-3.5 w-3.5 text-amber-400" aria-hidden />
+              <span>复制分享链接</span>
+            </Button>
           </div>
         </div>
+
+        {shareStatus ? (
+          <p data-testid="share-url-status" className="text-xs text-sky-300 break-all">
+            {shareStatus}
+          </p>
+        ) : null}
 
         {exportStatus ? (
           <p data-testid="export-status" className="text-xs text-emerald-300">
@@ -400,7 +579,9 @@ export function PassiveTreePlanner({
           <Button
             type="button"
             size="sm"
-            variant={dataset.origin === "verified-official" ? "default" : "outline"}
+            variant={
+              dataset.origin === "verified-official" && !activeAscendancyId ? "default" : "outline"
+            }
             data-testid="dataset-official-poe2"
             disabled={officialLoading}
             onClick={handleSelectOfficialDataset}
@@ -491,6 +672,7 @@ export function PassiveTreePlanner({
             inspectedNodeId={inspectedNodeId}
             focusRequest={focusRequest}
             onSelectNode={(nodeId) => setInspectedNodeId(nodeId)}
+            onToggleTarget={toggleTargetNode}
           />
 
           <section
@@ -559,10 +741,28 @@ export function PassiveTreePlanner({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="输入节点名称、属性或 ID..."
+              placeholder="输入中英文名称、简称（ES/狂热誓言）或 ID..."
               data-testid="node-search-input"
               className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
             />
+
+            {searchSynonymTerms.length > 0 ? (
+              <div
+                data-testid="planner-search-synonyms"
+                className="flex flex-wrap items-center gap-1 text-[11px] text-amber-200"
+              >
+                <Sparkles className="h-3 w-3 text-amber-400 shrink-0" aria-hidden />
+                <span>双语扩展：</span>
+                {searchSynonymTerms.slice(0, 4).map((term) => (
+                  <span
+                    key={term}
+                    className="rounded border border-amber-500/40 bg-zinc-950 px-1.5 py-0.5 text-amber-300"
+                  >
+                    {term}
+                  </span>
+                ))}
+              </div>
+            ) : null}
 
             {searchQuery.trim().length > 0 ? (
               searchResults.length > 0 ? (
@@ -645,6 +845,59 @@ export function PassiveTreePlanner({
                 ))}
               </select>
             </div>
+
+            {ascendancyCatalog && dataset.origin === "verified-official" ? (
+              <div
+                data-testid="ascendancy-panel"
+                className="space-y-2 rounded-lg border border-zinc-800 bg-zinc-950/70 p-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="ascendancy-select" className="text-xs font-medium text-zinc-300">
+                    升华天赋盘（PoE2 1.0.0 · {ascendancyCatalog.ascendancies.length} 分支）
+                  </label>
+                  {activeAscendancyId ? (
+                    <button
+                      type="button"
+                      data-testid="return-main-tree-btn"
+                      onClick={() => handleAscendancyChange("")}
+                      className="text-xs text-amber-400 hover:underline"
+                    >
+                      返回主天赋树
+                    </button>
+                  ) : null}
+                </div>
+                <select
+                  id="ascendancy-select"
+                  data-testid="ascendancy-select"
+                  value={activeAscendancyId ?? ""}
+                  onChange={(e) => handleAscendancyChange(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                >
+                  <option value="">主天赋树（4481 节点）</option>
+                  {ascendancyCatalog.ascendancies.map((asc) => (
+                    <option key={asc.ascendancyId} value={asc.ascendancyId}>
+                      {asc.className} · {asc.name} ({asc.graph.nodes.length} 节点)
+                    </option>
+                  ))}
+                </select>
+
+                {currentClassAscendancies.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {currentClassAscendancies.map((asc) => (
+                      <button
+                        key={asc.ascendancyId}
+                        type="button"
+                        data-testid={`quick-asc-${asc.ascendancyId}`}
+                        onClick={() => handleAscendancyChange(asc.ascendancyId)}
+                        className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-[11px] text-zinc-200 hover:border-amber-400 hover:text-amber-300"
+                      >
+                        {asc.name}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
 
             {quickCandidateNodes.length > 0 ? (
               <div className="space-y-1.5">

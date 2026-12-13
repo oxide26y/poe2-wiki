@@ -1,5 +1,13 @@
 # 变更记录
 
+## [0.4.0] - 2026-12-14
+### Added
+- **天赋树规划器深度增强（Direction 2）**：
+  - **规划器双语检索**：将 `expandBilingualQuery` 接入 `searchPassiveNodes`，支持在 `/passive-tree` 直接用中文与简称（如 `狂热誓言`、`ES`、`冻结`）定位英文官方天赋节点并展示同义词扩展提示。
+  - **画布悬停浮层与双击加点**：`PassiveTreeCanvas` 新增桌面端鼠标悬停浮层卡片（`canvas-hover-tooltip`）与双击节点快速设为/取消目标（`onDoubleClick`），并保持 M02 多指触屏手势防误触兼容。
+  - **纯前端 URL 分享**：新增 `share-url.ts` 编解码与「复制分享链接」按钮，同步 `asc`、`start`、`targets`、`budget` 至 URL 并在刷新或打开分享链接时完整还原加点方案。
+  - **官方 PoE2 1.0.0 升华天赋盘**：新增 `ascendancy.ts`、`pnpm import:poe2-ascendancies`、`data/ascendancies/poe2-1.0.0.json`（26 个已命名升华、506 节点）与 `GET /api/passive-tree/ascendancies`，支持主树与各职业升华分支切换规划。
+
 ## [0.3.0] - 2026-12-14
 ### Added
 - **统一双语全局搜索（v0.3.0）**：新增 `src/domain/search/`（`tokenizeBilingual` 中英文混合分词、`expandBilingualQuery` 简称与双语同义词扩展、MiniSearch 联合排序），构建期生成 `src/generated/search-index.json`（同步索引已审核百科词条与 4,481 个官方天赋节点），并上线 `/search` 页面、`GET /api/search/index` 静态路由与首页快速搜索框。

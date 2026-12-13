@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import Link from "next/link";
-import { validatePassiveTreeGraph } from "@/domain/passive-tree";
+import { decodeShareQueryParams, validatePassiveTreeGraph } from "@/domain/passive-tree";
 import { PassiveTreePlanner } from "@/features/passive-tree/passive-tree-planner";
 
 export const metadata = {
@@ -9,13 +9,13 @@ export const metadata = {
 };
 
 interface PassiveTreePageProps {
-  searchParams?: Promise<{ dataset?: string; node?: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function PassiveTreePage({ searchParams }: PassiveTreePageProps) {
-  const resolved = searchParams ? await searchParams : {};
-  const initialMode = resolved.dataset === "sample" ? "sample" : "official";
-  const initialFocusNodeId = typeof resolved.node === "string" ? resolved.node : undefined;
+  const rawParams = searchParams ? await searchParams : {};
+  const shareParams = decodeShareQueryParams(rawParams);
+  const initialMode = shareParams.dataset === "sample" ? "sample" : "official";
 
   const samplePath = path.join(process.cwd(), "data", "passive-tree", "sample-graph.json");
   const rawJson = await fs.readFile(samplePath, "utf8");
@@ -44,8 +44,7 @@ export default async function PassiveTreePage({ searchParams }: PassiveTreePageP
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-zinc-50">天赋树规划器（PoE2 1.0.0）</h1>
           <p className="text-sm text-zinc-300">
-            Canvas 2D 交互渲染 · 官方 PoE2 1.0.0 天赋树 · 多目标连通与收益预算规划 · JSON
-            导入导出校验。
+            Canvas 2D 交互渲染 · 官方 PoE2 1.0.0 主树与 26 升华分支 · 中英双语搜索 · URL 一键分享。
           </p>
         </div>
         <Link
@@ -59,7 +58,8 @@ export default async function PassiveTreePage({ searchParams }: PassiveTreePageP
       <PassiveTreePlanner
         initialSampleGraph={result.data}
         initialMode={initialMode}
-        initialFocusNodeId={initialFocusNodeId}
+        initialFocusNodeId={shareParams.node}
+        initialShareParams={shareParams}
       />
     </div>
   );

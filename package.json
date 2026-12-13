@@ -13,6 +13,7 @@
     "validate:content": "tsx scripts/validate-content.ts",
     "build:search-index": "tsx scripts/build-search-index.ts",
     "import:poe2-tree": "tsx scripts/import/import-poe2-skilltree.ts",
+    "import:poe2-ascendancies": "tsx scripts/import/import-poe2-ascendancies.ts",
     "diff:data": "tsx scripts/diff-passive-tree.ts",
     "bench:a01": "tsx scripts/benchmark-a01.ts",
     "bench:a05": "tsx scripts/benchmark-a05.ts",

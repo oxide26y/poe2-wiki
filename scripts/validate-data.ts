@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { validateDataManifest } from "../src/domain/manifest/schema";
-import { validatePassiveTreeGraph } from "../src/domain/passive-tree";
+import { validateAscendancyCatalog, validatePassiveTreeGraph } from "../src/domain/passive-tree";
 
 async function main(): Promise<void> {
   const rootDir = process.cwd();
@@ -71,6 +71,48 @@ async function main(): Promise<void> {
   } catch (error) {
     hasErrors = true;
     console.error("[FAIL] data/passive-tree:", error instanceof Error ? error.message : error);
+  }
+
+  if (!hasErrors) {
+    // 3. Validate data/ascendancies/*.json
+    const ascDir = path.join(rootDir, "data", "ascendancies");
+    try {
+      const ascEntries = await fs.readdir(ascDir, { withFileTypes: true });
+      const ascFiles = ascEntries
+        .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+        .map((entry) => entry.name)
+        .sort();
+
+      for (const fileName of ascFiles) {
+        const fullPath = path.join(ascDir, fileName);
+        const relPath = `data/ascendancies/${fileName}`;
+        try {
+          const raw = await fs.readFile(fullPath, "utf8");
+          const json: unknown = JSON.parse(raw);
+          const ascResult = validateAscendancyCatalog(json);
+          if (ascResult.ok) {
+            const totalNodes = ascResult.data.ascendancies.reduce(
+              (sum, item) => sum + item.graph.nodes.length,
+              0
+            );
+            console.log(
+              `[PASS] ${relPath} (ascendancies=${ascResult.data.ascendancies.length}, totalNodes=${totalNodes})`
+            );
+          } else {
+            hasErrors = true;
+            console.error(`[FAIL] ${relPath}`);
+            for (const err of ascResult.errors) {
+              console.error(`  - [${err.code}] ${err.path}: ${err.message}`);
+            }
+          }
+        } catch (error) {
+          hasErrors = true;
+          console.error(`[FAIL] ${relPath}:`, error instanceof Error ? error.message : error);
+        }
+      }
+    } catch {
+      // data/ascendancies is optional when not created yet
+    }
   }
 
   if (hasErrors) {

@@ -1,3 +1,4 @@
+import { expandBilingualQuery } from "../search/synonyms";
 import type { AdjacencyEdge, PassiveGraphIndex } from "./graph";
 import { solveSteinerApproxMst, type PathfindingEdge } from "./pathfinding";
 import type { PassiveNode, PassiveTreeGraph } from "./schema";
@@ -60,9 +61,47 @@ export function collectAttributeCatalog(graph: PassiveTreeGraph): AttributeCatal
   return Array.from(byKey.values()).sort((a, b) => a.key.localeCompare(b.key));
 }
 
+function buildTermMatcher(termLower: string): (text: string) => boolean {
+  if (/^[a-z]{1,2}$/.test(termLower)) {
+    const escaped = termLower.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const wordRe = new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, "i");
+    return (text: string) => wordRe.test(text);
+  }
+  return (text: string) => text.toLowerCase().includes(termLower);
+}
+
+function scoreNodeAgainstTerm(
+  node: PassiveNode,
+  termLower: string,
+  nameExactOrPartialRank: number,
+  metaRank: number,
+  exactBonusRank?: number
+): number | null {
+  const idLower = node.id.toLowerCase();
+  const nameLower = node.name.toLowerCase();
+
+  if (exactBonusRank !== undefined && (idLower === termLower || nameLower === termLower)) {
+    return exactBonusRank;
+  }
+
+  const matchesText = buildTermMatcher(termLower);
+
+  if (matchesText(nameLower) || matchesText(idLower)) {
+    return nameExactOrPartialRank;
+  }
+
+  const matchesMeta =
+    (node.description ? matchesText(node.description) : false) ||
+    node.tags.some((tag) => matchesText(tag)) ||
+    node.attributes.some((attr) => matchesText(attr.key) || matchesText(attr.label));
+
+  return matchesMeta ? metaRank : null;
+}
+
 /**
- * Search passive nodes by id, name, description, tags, or attribute key/label (T03).
- * Exact ID/name matches rank first, followed by partial name matches, then metadata matches.
+ * Search passive nodes by id, name, description, tags, attribute key/label, and bilingual synonyms (T03+).
+ * Direct exact ID/name matches rank first (0), followed by partial direct matches (1), bilingual synonym name matches (1.5),
+ * direct metadata matches (2), and synonym metadata matches (2.5).
  */
 export function searchPassiveNodes(
   graph: PassiveTreeGraph,
@@ -74,37 +113,35 @@ export function searchPassiveNodes(
     return [];
   }
 
-  const scored: Array<{ node: PassiveNode; rank: number }> = [];
+  const expanded = expandBilingualQuery(normalized);
+  const synonymTerms = expanded.expandedTerms
+    .map((term) => term.toLowerCase())
+    .filter((term) => term && term !== normalized);
+
+  const bestByNodeId = new Map<string, { node: PassiveNode; rank: number }>();
+
+  const recordMatch = (node: PassiveNode, rank: number) => {
+    const existing = bestByNodeId.get(node.id);
+    if (!existing || rank < existing.rank) {
+      bestByNodeId.set(node.id, { node, rank });
+    }
+  };
 
   for (const node of graph.nodes) {
-    const idLower = node.id.toLowerCase();
-    const nameLower = node.name.toLowerCase();
-
-    if (idLower === normalized || nameLower === normalized) {
-      scored.push({ node, rank: 0 });
-      continue;
+    const directRank = scoreNodeAgainstTerm(node, normalized, 1, 2, 0);
+    if (directRank !== null) {
+      recordMatch(node, directRank);
     }
 
-    if (nameLower.includes(normalized) || idLower.includes(normalized)) {
-      scored.push({ node, rank: 1 });
-      continue;
-    }
-
-    const matchesMeta =
-      (node.description?.toLowerCase().includes(normalized) ?? false) ||
-      node.tags.some((tag) => tag.toLowerCase().includes(normalized)) ||
-      node.attributes.some(
-        (attr) =>
-          attr.key.toLowerCase().includes(normalized) ||
-          attr.label.toLowerCase().includes(normalized)
-      );
-
-    if (matchesMeta) {
-      scored.push({ node, rank: 2 });
+    for (const syn of synonymTerms) {
+      const synRank = scoreNodeAgainstTerm(node, syn, 1.5, 2.5);
+      if (synRank !== null) {
+        recordMatch(node, synRank);
+      }
     }
   }
 
-  scored.sort((a, b) => {
+  const scored = Array.from(bestByNodeId.values()).sort((a, b) => {
     if (a.rank !== b.rank) return a.rank - b.rank;
     return a.node.name.localeCompare(b.node.name);
   });
