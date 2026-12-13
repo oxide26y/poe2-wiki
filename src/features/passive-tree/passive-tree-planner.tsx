@@ -1,0 +1,619 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import { AlertTriangle, CheckCircle2, GitFork, RotateCcw, Search, Upload, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  buildGraphIndex,
+  collectAttributeCatalog,
+  planPassiveRoute,
+  searchPassiveNodes,
+  type PassiveNode,
+  type PassiveTreeGraph,
+} from "@/domain/passive-tree";
+import {
+  createBuiltinSampleDataset,
+  createSyntheticDataset,
+  parseAndImportPassiveTreeJson,
+  type PassiveTreeDataset,
+  type PassiveTreeImportError,
+} from "@/services/passive-tree-adapter";
+import { PassiveTreeCanvas, type FocusRequest } from "./passive-tree-canvas";
+
+export interface PassiveTreePlannerProps {
+  initialSampleGraph: PassiveTreeGraph;
+}
+
+function canonicalEdgeKey(a: string, b: string): string {
+  return a < b ? `${a}<->${b}` : `${b}<->${a}`;
+}
+
+/** Interactive S1 Passive Tree Planner prototype (D04/D05/M01/T02/T03/T04/A02/A03). */
+export function PassiveTreePlanner({ initialSampleGraph }: PassiveTreePlannerProps) {
+  const initialDataset = useMemo(
+    () => createBuiltinSampleDataset(initialSampleGraph),
+    [initialSampleGraph]
+  );
+
+  const [dataset, setDataset] = useState<PassiveTreeDataset>(initialDataset);
+  const [startNodeId, setStartNodeId] = useState<string>(
+    initialDataset.graph.classStarts[0]?.startNodeId ?? initialDataset.graph.nodes[0]?.id ?? ""
+  );
+  const [targetNodeIds, setTargetNodeIds] = useState<string[]>([]);
+  const [inspectedNodeId, setInspectedNodeId] = useState<string | null>(
+    initialDataset.graph.classStarts[0]?.startNodeId ?? null
+  );
+  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [pointBudget, setPointBudget] = useState<number>(8);
+  const [benefitWeights, setBenefitWeights] = useState<Record<string, number>>({});
+  const [importErrors, setImportErrors] = useState<PassiveTreeImportError[]>([]);
+  const [importSuccess, setImportSuccess] = useState<string | null>(null);
+
+  const graphIndex = useMemo(() => buildGraphIndex(dataset.graph), [dataset.graph]);
+  const attributeCatalog = useMemo(() => collectAttributeCatalog(dataset.graph), [dataset.graph]);
+
+  const quickCandidateNodes = useMemo(
+    () =>
+      dataset.graph.nodes.filter((n) => n.kind === "notable" || n.kind === "keystone").slice(0, 8),
+    [dataset.graph.nodes]
+  );
+
+  const searchResults = useMemo(
+    () => searchPassiveNodes(dataset.graph, searchQuery, 20),
+    [dataset.graph, searchQuery]
+  );
+
+  const route = useMemo(
+    () =>
+      planPassiveRoute(graphIndex, {
+        startNodeId,
+        targetNodeIds,
+        pointBudget,
+        benefitWeights,
+      }),
+    [benefitWeights, graphIndex, pointBudget, startNodeId, targetNodeIds]
+  );
+
+  const routeNodeSet = useMemo(() => new Set(route.selectedNodeIds), [route.selectedNodeIds]);
+  const routeEdgeKeys = useMemo(() => {
+    const keys = new Set<string>();
+    for (const edge of route.selectedEdges) {
+      keys.add(canonicalEdgeKey(edge.from, edge.to));
+    }
+    return keys;
+  }, [route.selectedEdges]);
+
+  const inspectedNode: PassiveNode | null = inspectedNodeId
+    ? (graphIndex.nodesById.get(inspectedNodeId) ?? null)
+    : null;
+
+  const activateDataset = (nextDataset: PassiveTreeDataset, notice?: string) => {
+    const firstStart =
+      nextDataset.graph.classStarts[0]?.startNodeId ?? nextDataset.graph.nodes[0]?.id ?? "";
+    setDataset(nextDataset);
+    setStartNodeId(firstStart);
+    setTargetNodeIds([]);
+    setInspectedNodeId(firstStart || null);
+    setFocusRequest(null);
+    setSearchQuery("");
+    setBenefitWeights({});
+    setImportErrors([]);
+    setImportSuccess(notice ?? null);
+  };
+
+  const focusAndInspectNode = (nodeId: string) => {
+    setInspectedNodeId(nodeId);
+    setFocusRequest((prev) => ({ nodeId, seq: (prev?.seq ?? 0) + 1 }));
+  };
+
+  const toggleTargetNode = (nodeId: string) => {
+    if (nodeId === startNodeId) return;
+    setTargetNodeIds((prev) =>
+      prev.includes(nodeId) ? prev.filter((id) => id !== nodeId) : [...prev, nodeId]
+    );
+  };
+
+  const handleClassStartChange = (nextClassId: string) => {
+    const found = dataset.graph.classStarts.find((cs) => cs.classId === nextClassId);
+    if (!found) return;
+    setStartNodeId(found.startNodeId);
+    setTargetNodeIds((prev) => prev.filter((id) => id !== found.startNodeId));
+    focusAndInspectNode(found.startNodeId);
+  };
+
+  const handleJsonUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const text = await file.text();
+    const result = parseAndImportPassiveTreeJson(text, file.name);
+    if (!result.ok) {
+      setImportErrors(result.errors);
+      setImportSuccess(null);
+      return;
+    }
+
+    activateDataset(
+      result.dataset,
+      `已导入 ${file.name}（${result.dataset.graph.nodes.length} 节点，${result.dataset.graph.edges.length} 边）`
+    );
+  };
+
+  const activeClassId =
+    dataset.graph.classStarts.find((cs) => cs.startNodeId === startNodeId)?.classId ??
+    dataset.graph.classStarts[0]?.classId ??
+    "";
+
+  const routeStatusText =
+    targetNodeIds.length === 0 ? "请选择目标节点" : route.reachable ? "已连通" : "不可达";
+
+  return (
+    <div className="space-y-5">
+      {/* Top status badges & dataset / import toolbar */}
+      <section className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {dataset.isSample ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs font-medium text-amber-300">
+                <GitFork className="h-3.5 w-3.5" aria-hidden />
+                示例数据（非真实游戏数据）
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300">
+                已核实数据（{dataset.graph.metadata.gameVersion}）
+              </span>
+            )}
+            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-300">
+              Zod 图数据校验通过
+            </span>
+            <span className="rounded-full border border-zinc-700 bg-zinc-950 px-3 py-1 text-xs text-zinc-300">
+              {dataset.label}
+            </span>
+          </div>
+
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 focus-within:ring-2 focus-within:ring-amber-400">
+            <Upload className="h-3.5 w-3.5 text-amber-400" aria-hidden />
+            <span>导入 JSON</span>
+            <input
+              type="file"
+              accept=".json,application/json"
+              data-testid="json-file-input"
+              onChange={handleJsonUpload}
+              className="sr-only"
+            />
+          </label>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-zinc-400">数据源切换：</span>
+          <Button
+            type="button"
+            size="sm"
+            variant={dataset.datasetId === "builtin-sample-10" ? "default" : "outline"}
+            data-testid="dataset-sample-10"
+            onClick={() => activateDataset(initialDataset)}
+          >
+            10 节点示例
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={dataset.datasetId === "synthetic-500" ? "default" : "outline"}
+            data-testid="dataset-synthetic-500"
+            onClick={() => activateDataset(createSyntheticDataset(500))}
+          >
+            500 节点合成
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={dataset.datasetId === "synthetic-1600" ? "default" : "outline"}
+            data-testid="dataset-synthetic-1600"
+            onClick={() => activateDataset(createSyntheticDataset(1600))}
+          >
+            1600 节点合成
+          </Button>
+        </div>
+      </section>
+
+      {importErrors.length > 0 ? (
+        <section
+          role="alert"
+          data-testid="import-error"
+          className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-200 space-y-1.5"
+        >
+          <div className="flex items-center gap-2 font-semibold text-red-300">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
+            <span>JSON 导入失败（已阻止无效图数据）</span>
+          </div>
+          <ul className="list-disc pl-5 space-y-1 text-xs">
+            {importErrors.map((err, idx) => (
+              <li key={`${err.code}-${idx}`}>{err.message}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {importSuccess ? (
+        <section
+          data-testid="import-success"
+          className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-200"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden />
+          <span>{importSuccess}</span>
+        </section>
+      ) : null}
+
+      {/* Main mobile-first 1-col -> desktop 2-col layout */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+        {/* Left: Canvas 2D + Inspected Node Inspector */}
+        <div className="min-w-0 space-y-4">
+          <PassiveTreeCanvas
+            key={dataset.datasetId}
+            graph={dataset.graph}
+            startNodeId={startNodeId}
+            targetNodeIds={targetNodeIds}
+            routeNodeIds={routeNodeSet}
+            routeEdgeKeys={routeEdgeKeys}
+            inspectedNodeId={inspectedNodeId}
+            focusRequest={focusRequest}
+            onSelectNode={(nodeId) => setInspectedNodeId(nodeId)}
+          />
+
+          <section
+            data-testid="inspected-node"
+            className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-2"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs text-zinc-400">当前查看节点</p>
+                {inspectedNode ? (
+                  <p className="text-sm font-semibold text-zinc-100 break-words">
+                    {inspectedNode.name}{" "}
+                    <code className="text-xs font-normal text-amber-300">({inspectedNode.id})</code>
+                  </p>
+                ) : (
+                  <p className="text-sm text-zinc-400">未选中节点</p>
+                )}
+              </div>
+
+              {inspectedNode && inspectedNode.id !== startNodeId ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={targetNodeIds.includes(inspectedNode.id) ? "secondary" : "default"}
+                  data-testid="toggle-inspected-target"
+                  onClick={() => toggleTargetNode(inspectedNode.id)}
+                >
+                  {targetNodeIds.includes(inspectedNode.id) ? "取消目标" : "设为目标"}
+                </Button>
+              ) : null}
+            </div>
+
+            {inspectedNode ? (
+              <div className="space-y-1 text-xs text-zinc-300">
+                <p className="text-zinc-400">
+                  类型：{inspectedNode.kind} · 点数代价：{inspectedNode.cost}
+                </p>
+                {inspectedNode.description ? <p>{inspectedNode.description}</p> : null}
+                {inspectedNode.attributes.length > 0 ? (
+                  <ul className="flex flex-wrap gap-2 pt-1">
+                    {inspectedNode.attributes.map((attr) => (
+                      <li
+                        key={attr.key}
+                        className="rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-zinc-200"
+                      >
+                        {attr.label}: +{attr.value}
+                        {attr.unit ?? ""}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
+        </div>
+
+        {/* Right: T03 Search, T04 Start/Targets, A03 Budget/Weights, A02 Route Summary */}
+        <aside className="min-w-0 space-y-4">
+          {/* T03 Search & Locate */}
+          <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
+              <Search className="h-4 w-4 text-amber-400" aria-hidden />
+              <span>节点搜索与定位（T03）</span>
+            </h2>
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="输入节点名称、属性或 ID..."
+              data-testid="node-search-input"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+
+            {searchQuery.trim().length > 0 ? (
+              searchResults.length > 0 ? (
+                <ul
+                  data-testid="search-results"
+                  className="max-h-48 overflow-y-auto space-y-1.5 pr-1"
+                >
+                  {searchResults.map((node) => (
+                    <li
+                      key={node.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => focusAndInspectNode(node.id)}
+                        className="min-w-0 flex-1 text-left hover:text-amber-300 focus-visible:outline-none focus-visible:text-amber-300"
+                      >
+                        <span className="block truncate font-medium text-zinc-100">
+                          {node.name}
+                        </span>
+                        <span className="block truncate text-zinc-400">
+                          {node.id} · {node.kind}
+                        </span>
+                      </button>
+                      {node.id !== startNodeId ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={targetNodeIds.includes(node.id) ? "secondary" : "outline"}
+                          onClick={() => toggleTargetNode(node.id)}
+                          className="h-7 px-2 text-xs shrink-0"
+                        >
+                          {targetNodeIds.includes(node.id) ? "已选" : "+ 目标"}
+                        </Button>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p data-testid="search-empty" className="text-xs text-zinc-400">
+                  未找到匹配的节点
+                </p>
+              )
+            ) : null}
+          </section>
+
+          {/* T04 Class Start & Multi-Target */}
+          <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-zinc-100">起点与目标节点（T04）</h2>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                data-testid="reset-targets"
+                onClick={() => setTargetNodeIds([])}
+                disabled={targetNodeIds.length === 0}
+                className="h-7 px-2 text-xs"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden />
+                <span>重置目标</span>
+              </Button>
+            </div>
+
+            <div className="space-y-1">
+              <label htmlFor="class-start-select" className="block text-xs text-zinc-400">
+                职业起点
+              </label>
+              <select
+                id="class-start-select"
+                data-testid="class-start-select"
+                value={activeClassId}
+                onChange={(e) => handleClassStartChange(e.target.value)}
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+                {dataset.graph.classStarts.map((cs) => (
+                  <option key={cs.classId} value={cs.classId}>
+                    {cs.name} ({cs.startNodeId})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {quickCandidateNodes.length > 0 ? (
+              <div className="space-y-1.5">
+                <p className="text-xs text-zinc-400">快捷选择核心 / 基石节点</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {quickCandidateNodes.map((node) => {
+                    const active = targetNodeIds.includes(node.id);
+                    return (
+                      <button
+                        key={node.id}
+                        type="button"
+                        data-testid={`quick-target-${node.id}`}
+                        onClick={() => toggleTargetNode(node.id)}
+                        className={`rounded-md border px-2 py-1 text-xs transition-colors ${
+                          active
+                            ? "border-amber-500/60 bg-amber-500/20 text-amber-200"
+                            : "border-zinc-700 bg-zinc-950 text-zinc-300 hover:bg-zinc-800"
+                        }`}
+                      >
+                        {node.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+
+            <div className="space-y-1.5">
+              <p className="text-xs text-zinc-400">已选目标（{targetNodeIds.length}）</p>
+              <div data-testid="target-list" className="flex flex-wrap gap-1.5">
+                {targetNodeIds.length === 0 ? (
+                  <span className="text-xs text-zinc-500">尚未添加目标节点</span>
+                ) : (
+                  targetNodeIds.map((id) => {
+                    const node = graphIndex.nodesById.get(id);
+                    return (
+                      <span
+                        key={id}
+                        className="inline-flex items-center gap-1 rounded-full border border-sky-500/40 bg-sky-500/15 px-2.5 py-0.5 text-xs text-sky-200"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => focusAndInspectNode(id)}
+                          className="hover:underline"
+                        >
+                          {node?.name ?? id}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`移除目标 ${id}`}
+                          onClick={() => toggleTargetNode(id)}
+                          className="text-sky-300 hover:text-white"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* A03 Budget & Benefit Weights */}
+          <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
+            <h2 className="text-sm font-semibold text-zinc-100">点数预算与收益权重（A03）</h2>
+            <div className="space-y-1">
+              <label htmlFor="budget-input" className="block text-xs text-zinc-400">
+                点数预算上限
+              </label>
+              <input
+                id="budget-input"
+                type="number"
+                min={0}
+                step={1}
+                data-testid="budget-input"
+                value={pointBudget}
+                onChange={(e) => {
+                  const val = Number.parseInt(e.target.value, 10);
+                  setPointBudget(Number.isFinite(val) && val >= 0 ? val : 0);
+                }}
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              />
+            </div>
+
+            {attributeCatalog.length > 0 ? (
+              <div className="space-y-2">
+                <p className="text-xs text-zinc-400">属性收益权重（非负，影响路线偏好）</p>
+                <div className="max-h-40 overflow-y-auto space-y-2 pr-1">
+                  {attributeCatalog.map((attr) => (
+                    <div key={attr.key} className="flex items-center justify-between gap-2 text-xs">
+                      <label htmlFor={`weight-${attr.key}`} className="truncate text-zinc-300">
+                        {attr.label}
+                      </label>
+                      <input
+                        id={`weight-${attr.key}`}
+                        type="number"
+                        min={0}
+                        step={0.5}
+                        data-testid={`weight-input-${attr.key}`}
+                        value={benefitWeights[attr.key] ?? 0}
+                        onChange={(e) => {
+                          const nextVal = Number.parseFloat(e.target.value);
+                          setBenefitWeights((prev) => ({
+                            ...prev,
+                            [attr.key]: Number.isFinite(nextVal) && nextVal >= 0 ? nextVal : 0,
+                          }));
+                        }}
+                        className="w-20 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-right text-zinc-100"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </section>
+
+          {/* A02 + A03 Route Output */}
+          <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-zinc-100">路线规划结果（A02 / A03）</h2>
+              <span
+                data-testid="route-status"
+                className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                  targetNodeIds.length === 0
+                    ? "bg-zinc-800 text-zinc-300"
+                    : route.reachable
+                      ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                      : "bg-red-500/15 text-red-300 border border-red-500/30"
+                }`}
+              >
+                {routeStatusText}
+              </span>
+            </div>
+
+            {!route.reachable ? (
+              <div
+                role="alert"
+                data-testid="unreachable-alert"
+                className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-200"
+              >
+                以下目标节点从当前起点不可达：{route.unreachableTargets.join(", ")}
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
+                    <p className="text-zinc-400">已分配点数（共享仅计1次）</p>
+                    <p
+                      data-testid="allocated-points"
+                      className="mt-1 text-lg font-bold text-zinc-50"
+                    >
+                      {route.allocatedPoints}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
+                    <p className="text-zinc-400">加权收益分</p>
+                    <p
+                      data-testid="benefit-score"
+                      className="mt-1 text-lg font-bold text-amber-300"
+                    >
+                      {route.totalBenefitScore.toFixed(1)}
+                    </p>
+                  </div>
+                </div>
+
+                {route.overBudget ? (
+                  <div
+                    role="alert"
+                    data-testid="over-budget-alert"
+                    className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-200"
+                  >
+                    超出预算 {route.overBudgetBy} 点（预算上限 {route.pointBudget} 点）
+                  </div>
+                ) : null}
+
+                {route.attributeSummary.length > 0 ? (
+                  <div className="space-y-1 text-xs">
+                    <p className="text-zinc-400">累计属性收益</p>
+                    <ul className="space-y-1">
+                      {route.attributeSummary.map((item) => (
+                        <li
+                          key={item.key}
+                          className="flex items-center justify-between text-zinc-300"
+                        >
+                          <span>{item.label}</span>
+                          <span className="font-medium text-zinc-100">
+                            +{item.totalValue}
+                            {item.unit ?? ""}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </>
+            )}
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}

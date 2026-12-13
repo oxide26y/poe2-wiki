@@ -5,7 +5,7 @@ const ROUTES = [
   { path: "/search", heading: "全局搜索" },
   { path: "/mechanics", heading: "游戏机制百科" },
   { path: "/wiki/demo", heading: "词条标识：demo" },
-  { path: "/passive-tree", heading: "天赋树规划器（S0 占位验证）" },
+  { path: "/passive-tree", heading: "天赋树规划器（S1 示例原型）" },
 ];
 
 async function assertNoHorizontalOverflow(page: Page): Promise<void> {

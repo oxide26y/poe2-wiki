@@ -1,0 +1,481 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { PassiveNode, PassiveTreeGraph } from "@/domain/passive-tree";
+
+export interface FocusRequest {
+  nodeId: string;
+  seq: number;
+}
+
+export interface PassiveTreeCanvasProps {
+  graph: PassiveTreeGraph;
+  startNodeId: string;
+  targetNodeIds: string[];
+  routeNodeIds: Set<string>;
+  routeEdgeKeys: Set<string>;
+  inspectedNodeId: string | null;
+  focusRequest: FocusRequest | null;
+  onSelectNode: (nodeId: string) => void;
+}
+
+interface ViewTransform {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+const NODE_COLORS: Record<PassiveNode["kind"], string> = {
+  class_start: "#34d399",
+  keystone: "#f97316",
+  notable: "#38bdf8",
+  mastery: "#a855f7",
+  jewel_socket: "#2dd4bf",
+  small: "#a1a1aa",
+};
+
+const NODE_RADII: Record<PassiveNode["kind"], number> = {
+  class_start: 12,
+  keystone: 11,
+  notable: 8.5,
+  mastery: 8,
+  jewel_socket: 7.5,
+  small: 5.5,
+};
+
+function canonicalEdgeKey(a: string, b: string): string {
+  return a < b ? `${a}<->${b}` : `${b}<->${a}`;
+}
+
+function computeFitTransform(
+  graph: PassiveTreeGraph,
+  width: number,
+  height: number
+): ViewTransform {
+  if (graph.nodes.length === 0 || width <= 0 || height <= 0) {
+    return { x: 0, y: 0, zoom: 1 };
+  }
+
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+
+  for (const node of graph.nodes) {
+    if (node.position.x < minX) minX = node.position.x;
+    if (node.position.x > maxX) maxX = node.position.x;
+    if (node.position.y < minY) minY = node.position.y;
+    if (node.position.y > maxY) maxY = node.position.y;
+  }
+
+  const spanX = Math.max(80, maxX - minX);
+  const spanY = Math.max(80, maxY - minY);
+  const padding = 48;
+  const availW = Math.max(80, width - padding * 2);
+  const availH = Math.max(80, height - padding * 2);
+  const zoom = Math.min(1.6, Math.max(0.12, Math.min(availW / spanX, availH / spanY)));
+
+  const midX = (minX + maxX) / 2;
+  const midY = (minY + maxY) / 2;
+
+  return {
+    x: -midX * zoom,
+    y: -midY * zoom,
+    zoom,
+  };
+}
+
+/** Interactive HTML5 Canvas 2D passive tree renderer (ADR-005 / T02). */
+export function PassiveTreeCanvas({
+  graph,
+  startNodeId,
+  targetNodeIds,
+  routeNodeIds,
+  routeEdgeKeys,
+  inspectedNodeId,
+  focusRequest,
+  onSelectNode,
+}: PassiveTreeCanvasProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchDistRef = useRef<number | null>(null);
+  const dragStartRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const hasUserInteractedRef = useRef(false);
+
+  const [viewportSize, setViewportSize] = useState<{ width: number; height: number }>({
+    width: 640,
+    height: 420,
+  });
+  const [transform, setTransform] = useState<ViewTransform>(() =>
+    computeFitTransform(graph, 640, 420)
+  );
+  const [prevFocusSeq, setPrevFocusSeq] = useState<number | null>(null);
+
+  const nodesById = useMemo(() => {
+    const map = new Map<string, PassiveNode>();
+    for (const node of graph.nodes) {
+      map.set(node.id, node);
+    }
+    return map;
+  }, [graph.nodes]);
+
+  const targetSet = useMemo(() => new Set(targetNodeIds), [targetNodeIds]);
+
+  // Track container dimensions cleanly across breakpoints
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      const width = Math.max(1, Math.floor(rect.width));
+      const height = Math.max(1, Math.floor(rect.height));
+      setViewportSize((prev) =>
+        prev.width === width && prev.height === height ? prev : { width, height }
+      );
+      if (!hasUserInteractedRef.current && prevFocusSeq === null) {
+        setTransform(computeFitTransform(graph, width, height));
+      }
+    };
+
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [graph, prevFocusSeq]);
+
+  if (focusRequest && focusRequest.seq !== prevFocusSeq) {
+    setPrevFocusSeq(focusRequest.seq);
+    const targetNode = nodesById.get(focusRequest.nodeId);
+    if (targetNode) {
+      const nextZoom = Math.max(transform.zoom, 0.75);
+      setTransform({
+        x: -targetNode.position.x * nextZoom,
+        y: -targetNode.position.y * nextZoom,
+        zoom: nextZoom,
+      });
+    }
+  }
+
+  const drawCanvas = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const { width, height } = viewportSize;
+    const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+    const targetW = Math.floor(width * dpr);
+    const targetH = Math.floor(height * dpr);
+
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#09090b";
+    ctx.fillRect(0, 0, width, height);
+
+    const centerX = width / 2 + transform.x;
+    const centerY = height / 2 + transform.y;
+    ctx.translate(centerX, centerY);
+    ctx.scale(transform.zoom, transform.zoom);
+
+    const pad = 48 / Math.max(transform.zoom, 0.05);
+    const minWorldX = -centerX / transform.zoom - pad;
+    const maxWorldX = (width - centerX) / transform.zoom + pad;
+    const minWorldY = -centerY / transform.zoom - pad;
+    const maxWorldY = (height - centerY) / transform.zoom + pad;
+
+    // 1. Base edges (batched)
+    ctx.strokeStyle = "#3f3f46";
+    ctx.lineWidth = Math.max(1, 1.4 / transform.zoom);
+    ctx.beginPath();
+    const highlightedEdges: Array<{ ax: number; ay: number; bx: number; by: number }> = [];
+
+    for (const edge of graph.edges) {
+      const a = nodesById.get(edge.from);
+      const b = nodesById.get(edge.to);
+      if (!a || !b) continue;
+
+      const eMinX = Math.min(a.position.x, b.position.x);
+      const eMaxX = Math.max(a.position.x, b.position.x);
+      const eMinY = Math.min(a.position.y, b.position.y);
+      const eMaxY = Math.max(a.position.y, b.position.y);
+      if (eMaxX < minWorldX || eMinX > maxWorldX || eMaxY < minWorldY || eMinY > maxWorldY) {
+        continue;
+      }
+
+      if (routeEdgeKeys.has(canonicalEdgeKey(edge.from, edge.to))) {
+        highlightedEdges.push({
+          ax: a.position.x,
+          ay: a.position.y,
+          bx: b.position.x,
+          by: b.position.y,
+        });
+      } else {
+        ctx.moveTo(a.position.x, a.position.y);
+        ctx.lineTo(b.position.x, b.position.y);
+      }
+    }
+    ctx.stroke();
+
+    // 2. Highlighted route edges
+    if (highlightedEdges.length > 0) {
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = Math.max(2.4, 3.2 / transform.zoom);
+      ctx.beginPath();
+      for (const e of highlightedEdges) {
+        ctx.moveTo(e.ax, e.ay);
+        ctx.lineTo(e.bx, e.by);
+      }
+      ctx.stroke();
+    }
+
+    // 3. Nodes with role rings
+    const showLabels = graph.nodes.length <= 40 || transform.zoom >= 0.7;
+    if (showLabels) {
+      ctx.font = `${Math.max(10, Math.round(11 / Math.max(transform.zoom, 0.7)))}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+    }
+
+    for (const node of graph.nodes) {
+      const { x, y } = node.position;
+      if (x < minWorldX || x > maxWorldX || y < minWorldY || y > maxWorldY) {
+        continue;
+      }
+
+      const radius = NODE_RADII[node.kind];
+      const isStart = node.id === startNodeId;
+      const isTarget = targetSet.has(node.id);
+      const isRoute = routeNodeIds.has(node.id);
+      const isInspected = node.id === inspectedNodeId;
+
+      if (isRoute || isStart || isTarget) {
+        ctx.beginPath();
+        ctx.arc(x, y, radius + 3.5, 0, Math.PI * 2);
+        ctx.strokeStyle = isStart ? "#10b981" : isTarget ? "#38bdf8" : "#f59e0b";
+        ctx.lineWidth = Math.max(1.5, 2 / transform.zoom);
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = isRoute ? "#fbbf24" : NODE_COLORS[node.kind];
+      ctx.fill();
+
+      if (isInspected) {
+        ctx.beginPath();
+        ctx.arc(x, y, radius + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = Math.max(2, 2.2 / transform.zoom);
+        ctx.stroke();
+      }
+
+      if (showLabels && (graph.nodes.length <= 40 || node.kind !== "small" || isInspected)) {
+        ctx.fillStyle = isInspected ? "#fef08a" : "#d4d4d8";
+        ctx.fillText(node.name, x, y + radius + 5);
+      }
+    }
+
+    ctx.restore();
+  }, [
+    graph.edges,
+    graph.nodes,
+    inspectedNodeId,
+    nodesById,
+    routeEdgeKeys,
+    routeNodeIds,
+    startNodeId,
+    targetSet,
+    transform,
+    viewportSize,
+  ]);
+
+  useEffect(() => {
+    drawCanvas();
+  }, [drawCanvas]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    hasUserInteractedRef.current = true;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointersRef.current.size === 1) {
+      dragStartRef.current = { x: e.clientX, y: e.clientY, moved: false };
+      pinchDistRef.current = null;
+    } else if (activePointersRef.current.size === 2) {
+      const pts = Array.from(activePointersRef.current.values());
+      pinchDistRef.current = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const prev = activePointersRef.current.get(e.pointerId);
+    if (!prev) return;
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointersRef.current.size === 2) {
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const prevDist = pinchDistRef.current;
+      if (prevDist && prevDist > 0) {
+        const ratio = dist / prevDist;
+        setTransform((t) => ({
+          ...t,
+          zoom: Math.min(3, Math.max(0.1, t.zoom * ratio)),
+        }));
+      }
+      pinchDistRef.current = dist;
+      return;
+    }
+
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    if (dragStartRef.current) {
+      const distMoved = Math.hypot(
+        e.clientX - dragStartRef.current.x,
+        e.clientY - dragStartRef.current.y
+      );
+      if (distMoved > 5) {
+        dragStartRef.current.moved = true;
+      }
+    }
+    setTransform((t) => ({ ...t, x: t.x + dx, y: t.y + dy }));
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    activePointersRef.current.delete(e.pointerId);
+    if (activePointersRef.current.size < 2) {
+      pinchDistRef.current = null;
+    }
+
+    if (dragStartRef.current && !dragStartRef.current.moved && containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const localX = e.clientX - rect.left;
+      const localY = e.clientY - rect.top;
+      const worldX = (localX - (rect.width / 2 + transform.x)) / transform.zoom;
+      const worldY = (localY - (rect.height / 2 + transform.y)) / transform.zoom;
+
+      let closest: PassiveNode | null = null;
+      let bestDistSq = Infinity;
+      const hitRadius = 18 / Math.max(transform.zoom, 0.2);
+      const hitRadiusSq = hitRadius * hitRadius;
+
+      for (const node of graph.nodes) {
+        const dx = node.position.x - worldX;
+        const dy = node.position.y - worldY;
+        const dSq = dx * dx + dy * dy;
+        if (dSq <= hitRadiusSq && dSq < bestDistSq) {
+          bestDistSq = dSq;
+          closest = node;
+        }
+      }
+
+      if (closest) {
+        onSelectNode(closest.id);
+      }
+    }
+
+    if (activePointersRef.current.size === 0) {
+      dragStartRef.current = null;
+    }
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    hasUserInteractedRef.current = true;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 0.9;
+    setTransform((t) => ({
+      ...t,
+      zoom: Math.min(3, Math.max(0.1, t.zoom * factor)),
+    }));
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            data-testid="zoom-in"
+            onClick={() =>
+              setTransform((t) => ({ ...t, zoom: Math.min(3, Number((t.zoom * 1.2).toFixed(3))) }))
+            }
+          >
+            <ZoomIn className="h-3.5 w-3.5" aria-hidden />
+            <span>放大</span>
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            data-testid="zoom-out"
+            onClick={() =>
+              setTransform((t) => ({
+                ...t,
+                zoom: Math.max(0.1, Number((t.zoom * 0.85).toFixed(3))),
+              }))
+            }
+          >
+            <ZoomOut className="h-3.5 w-3.5" aria-hidden />
+            <span>缩小</span>
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            data-testid="zoom-reset"
+            onClick={() =>
+              setTransform(computeFitTransform(graph, viewportSize.width, viewportSize.height))
+            }
+          >
+            <Maximize2 className="h-3.5 w-3.5" aria-hidden />
+            <span>重置视角</span>
+          </Button>
+        </div>
+
+        <span className="text-xs text-zinc-400" data-testid="canvas-transform">
+          节点 {graph.nodes.length} · 边 {graph.edges.length} · zoom={transform.zoom.toFixed(2)}
+        </span>
+      </div>
+
+      <div
+        ref={containerRef}
+        data-testid="passive-tree-canvas-viewport"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onWheel={handleWheel}
+        className="relative h-[340px] sm:h-[440px] lg:h-[520px] w-full max-w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 touch-none select-none cursor-grab active:cursor-grabbing"
+      >
+        <canvas ref={canvasRef} className="block h-full w-full" />
+      </div>
+
+      <div className="flex flex-wrap gap-3 text-xs text-zinc-400">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+          起点
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-sky-400" />
+          目标核心
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+          规划路线
+        </span>
+        <span>提示：支持拖拽平移、滚轮/双指缩放与点击选中节点</span>
+      </div>
+    </div>
+  );
+}
