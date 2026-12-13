@@ -3,12 +3,19 @@ import {
   validatePassiveTreeGraph,
   type ClassStart,
   type PassiveEdge,
+  type PassiveEdgeArc,
   type PassiveNode,
   type PassiveNodeAttribute,
   type PassiveNodeKind,
   type PassiveTreeGraph,
   type PassiveTreeMetadata,
 } from "./schema";
+
+export interface Poe2SkillTreeGroupRaw {
+  x?: number;
+  y?: number;
+  orbits?: number[];
+}
 
 export interface Poe2SkillTreeNodeRaw {
   id?: string;
@@ -28,6 +35,8 @@ export interface Poe2SkillTreeNodeRaw {
   isBlighted?: boolean;
   isAttribute?: boolean;
   isMultipleChoice?: boolean;
+  group?: number;
+  orbit?: number;
   x?: number;
   y?: number;
   out?: Array<string | number>;
@@ -51,6 +60,7 @@ export interface Poe2SkillTreeClassRaw {
 export interface Poe2SkillTreeExportRaw {
   tree?: string;
   classes?: Poe2SkillTreeClassRaw[];
+  groups?: Record<string, Poe2SkillTreeGroupRaw>;
   nodes: Record<string, Poe2SkillTreeNodeRaw>;
 }
 
@@ -230,13 +240,92 @@ export function buildPoe2PassiveNodes(
   });
 }
 
+function roundArcNumber(value: number): number {
+  const rounded = Math.round(value * 100) / 100;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+function computeOrbitalEdgeArc(
+  nodeA: Poe2SkillTreeNodeRaw | undefined,
+  nodeB: Poe2SkillTreeNodeRaw | undefined,
+  groups: Record<string, Poe2SkillTreeGroupRaw> | undefined,
+  scale: number
+): PassiveEdgeArc | undefined {
+  if (!groups || !nodeA || !nodeB) {
+    return undefined;
+  }
+  if (
+    typeof nodeA.group !== "number" ||
+    nodeA.group !== nodeB.group ||
+    typeof nodeA.orbit !== "number" ||
+    nodeA.orbit <= 0 ||
+    nodeA.orbit !== nodeB.orbit
+  ) {
+    return undefined;
+  }
+
+  const group = groups[String(nodeA.group)];
+  if (
+    !group ||
+    typeof group.x !== "number" ||
+    !Number.isFinite(group.x) ||
+    typeof group.y !== "number" ||
+    !Number.isFinite(group.y) ||
+    typeof nodeA.x !== "number" ||
+    !Number.isFinite(nodeA.x) ||
+    typeof nodeA.y !== "number" ||
+    !Number.isFinite(nodeA.y) ||
+    typeof nodeB.x !== "number" ||
+    !Number.isFinite(nodeB.x) ||
+    typeof nodeB.y !== "number" ||
+    !Number.isFinite(nodeB.y)
+  ) {
+    return undefined;
+  }
+
+  const cx = group.x * scale;
+  const cy = group.y * scale;
+  const ax = nodeA.x * scale;
+  const ay = nodeA.y * scale;
+  const bx = nodeB.x * scale;
+  const by = nodeB.y * scale;
+
+  const r1 = Math.hypot(ax - cx, ay - cy);
+  const r2 = Math.hypot(bx - cx, by - cy);
+  if (r1 <= 1 || r2 <= 1 || Math.abs(r1 - r2) > 2) {
+    return undefined;
+  }
+
+  let sweep = Math.abs(Math.atan2(ay - cy, ax - cx) - Math.atan2(by - cy, bx - cx));
+  if (sweep > Math.PI) {
+    sweep = 2 * Math.PI - sweep;
+  }
+  if (sweep <= 0.01 || sweep >= Math.PI - 0.01) {
+    return undefined;
+  }
+
+  return {
+    cx: roundArcNumber(cx),
+    cy: roundArcNumber(cy),
+    radius: roundArcNumber((r1 + r2) / 2),
+  };
+}
+
+export interface BuildPoe2UndirectedEdgesArcContext {
+  groups?: Record<string, Poe2SkillTreeGroupRaw>;
+  scale?: number;
+}
+
 /** Build deterministic deduplicated undirected edges restricted to `includedIds`. */
 export function buildPoe2UndirectedEdges(
   includedEntries: ReadonlyArray<[string, Poe2SkillTreeNodeRaw]>,
-  includedIds: ReadonlySet<string>
+  includedIds: ReadonlySet<string>,
+  arcContext?: BuildPoe2UndirectedEdgesArcContext
 ): PassiveEdge[] {
   const edgeKeys = new Set<string>();
   const edges: PassiveEdge[] = [];
+  const rawNodeById = new Map(includedEntries);
+  const scale = arcContext?.scale ?? DEFAULT_POE2_COORDINATE_SCALE;
 
   for (const [nodeId, rawNode] of includedEntries) {
     const neighbors = [...(rawNode.out ?? []), ...(rawNode.in ?? [])];
@@ -252,11 +341,18 @@ export function buildPoe2UndirectedEdges(
         continue;
       }
       edgeKeys.add(pairKey);
+      const arc = computeOrbitalEdgeArc(
+        rawNodeById.get(from),
+        rawNodeById.get(to),
+        arcContext?.groups,
+        scale
+      );
       edges.push({
         from,
         to,
         bidirectional: true,
         weight: 1,
+        ...(arc ? { arc } : {}),
       });
     }
   }
@@ -380,7 +476,10 @@ export function convertOfficialPoe2SkillTree(
   }
 
   const nodes = buildPoe2PassiveNodes(includedEntries, scale, primaryClassByStartNode);
-  const edges = buildPoe2UndirectedEdges(includedEntries, includedIds);
+  const edges = buildPoe2UndirectedEdges(includedEntries, includedIds, {
+    groups: raw.groups,
+    scale,
+  });
   const metadata = buildOfficialPoe2Metadata(
     options,
     "main passive tree excluding ascendancy and mastery nodes"

@@ -1,5 +1,12 @@
 # 变更记录
 
+## [1.4.0] - 2026-12-14
+### Added
+- **Web 端进阶打磨（v1.4.0）**：
+  - **官方轨道弧线连接渲染**：新增 `PassiveEdgeArcSchema`（`edge.arc = { cx, cy, radius }`），`convertOfficialPoe2SkillTree` 与 `convertOfficialPoe2Ascendancies` 基于 PoE2 官方 `groups`/`orbit` 生成弧线几何数据（主树 1,430 条、升华树 83 条），画布渲染器按 `edge.arc` 绘制弧线路径。
+  - **属性总览面板中文化**：新增 `src/domain/passive-tree/attribute-i18n.ts`（`localizeAttributeLabel`），在节点详情、属性收益权重与累计属性收益面板提供简体中文译名，并支持一键切换“英文原文 / 中文译名”。
+  - **一键导出构筑分享图（PNG 卡片）**：新增 `src/features/passive-tree/build-card-exporter.ts` 与规划器工具栏「导出分享图」按钮，离屏合成 `1200×675` 构筑卡片（天赋路线缩略图、点数预算统计、Top 8 累计属性及 GGG 来源声明）并下载 `poe2-build-card.png`，同步升级 PWA 缓存版本至 `poe2-wiki-1.4.0-poe2-1.0.0-r4`。
+
 ## [1.3.0] - 2026-12-14
 ### Added
 - **职业与升华图鉴（v1.3.0）**：

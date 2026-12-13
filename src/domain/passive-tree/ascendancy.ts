@@ -172,7 +172,10 @@ export function convertOfficialPoe2Ascendancies(
       const primaryClassMap = new Map<string, string>([[startNodeId, ascSlug]]);
 
       const nodes = buildPoe2PassiveNodes(ascEntries, scale, primaryClassMap);
-      const edges = buildPoe2UndirectedEdges(ascEntries, includedIds);
+      const edges = buildPoe2UndirectedEdges(ascEntries, includedIds, {
+        groups: raw.groups,
+        scale,
+      });
       const metadata = buildOfficialPoe2Metadata(
         options,
         `ascendancy subtree ${ascId} (${ascName}, class=${className})`

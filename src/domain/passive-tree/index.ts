@@ -6,6 +6,7 @@ export {
   PassiveNodeAttributeSchema,
   PassiveNodePositionSchema,
   PassiveNodeSchema,
+  PassiveEdgeArcSchema,
   PassiveEdgeSchema,
   ClassStartSchema,
   PassiveTreeMetadataSchema,
@@ -18,6 +19,7 @@ export {
   type PassiveNodeKind,
   type PassiveNodeAttribute,
   type PassiveNode,
+  type PassiveEdgeArc,
   type PassiveEdge,
   type ClassStart,
   type PassiveTreeMetadata,
@@ -121,3 +123,5 @@ export {
   deleteSavedBuild,
   type SavedPassiveBuild,
 } from "./build-library";
+
+export { POE2_ATTRIBUTE_ZH_MAP, localizeAttributeLabel } from "./attribute-i18n";

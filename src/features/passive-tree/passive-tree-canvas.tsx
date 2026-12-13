@@ -3,7 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { PassiveNode, PassiveTreeGraph } from "@/domain/passive-tree";
+import type { PassiveEdgeArc, PassiveNode, PassiveTreeGraph } from "@/domain/passive-tree";
+import { drawPassiveEdgePath } from "./canvas-edge-draw";
 
 export interface FocusRequest {
   nodeId: string;
@@ -215,7 +216,13 @@ export function PassiveTreeCanvas({
     ctx.strokeStyle = "#3f3f46";
     ctx.lineWidth = Math.max(1, 1.4 / transform.zoom);
     ctx.beginPath();
-    const highlightedEdges: Array<{ ax: number; ay: number; bx: number; by: number }> = [];
+    const highlightedEdges: Array<{
+      ax: number;
+      ay: number;
+      bx: number;
+      by: number;
+      arc?: PassiveEdgeArc;
+    }> = [];
 
     for (const edge of graph.edges) {
       const a = nodesById.get(edge.from);
@@ -236,10 +243,10 @@ export function PassiveTreeCanvas({
           ay: a.position.y,
           bx: b.position.x,
           by: b.position.y,
+          arc: edge.arc,
         });
       } else {
-        ctx.moveTo(a.position.x, a.position.y);
-        ctx.lineTo(b.position.x, b.position.y);
+        drawPassiveEdgePath(ctx, a.position.x, a.position.y, b.position.x, b.position.y, edge.arc);
       }
     }
     ctx.stroke();
@@ -250,8 +257,7 @@ export function PassiveTreeCanvas({
       ctx.lineWidth = Math.max(2.4, 3.2 / transform.zoom);
       ctx.beginPath();
       for (const e of highlightedEdges) {
-        ctx.moveTo(e.ax, e.ay);
-        ctx.lineTo(e.bx, e.by);
+        drawPassiveEdgePath(ctx, e.ax, e.ay, e.bx, e.by, e.arc);
       }
       ctx.stroke();
     }

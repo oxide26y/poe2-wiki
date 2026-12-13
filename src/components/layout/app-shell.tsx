@@ -48,7 +48,7 @@ export function AppShell({ children }: AppShellProps) {
             <span>POE2 Wiki</span>
           </Link>
           <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs text-emerald-300">
-            v1.3.0 · PoE2 1.0.0
+            v1.4.0 · PoE2 1.0.0
           </span>
         </div>
       </header>

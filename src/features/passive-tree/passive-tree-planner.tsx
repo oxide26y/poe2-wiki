@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Download,
   GitFork,
+  Image as ImageIcon,
   Pencil,
   RotateCcw,
   Scale,
@@ -34,6 +35,7 @@ import {
   createPassiveTreeExportBundle,
   deleteSavedBuild,
   encodeShareQueryParams,
+  localizeAttributeLabel,
   parseSavedBuildLibrary,
   planPassiveRoute,
   renameSavedBuild,
@@ -59,6 +61,7 @@ import {
   type PassiveTreeImportError,
 } from "@/services/passive-tree-adapter";
 import { PassiveTreeCanvas, type FocusRequest } from "./passive-tree-canvas";
+import { exportBuildCardPng } from "./build-card-exporter";
 
 export interface PassiveTreePlannerProps {
   initialSampleGraph: PassiveTreeGraph;
@@ -185,6 +188,9 @@ export function PassiveTreePlanner({
   const [importErrors, setImportErrors] = useState<PassiveTreeImportError[]>([]);
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
+  const [exportPngStatus, setExportPngStatus] = useState<string | null>(null);
+  const [exportingPng, setExportingPng] = useState(false);
+  const [showRawAttributeLabels, setShowRawAttributeLabels] = useState(false);
   const [shareStatus, setShareStatus] = useState<string | null>(null);
   const [highlightMode, setHighlightMode] = useState<CanvasHighlightMode>("none");
   const [buildNameInput, setBuildNameInput] = useState("");
@@ -522,6 +528,28 @@ export function PassiveTreePlanner({
     setExportStatus(`已导出 poe2-passive-plan.json（${bundle.planResult.allocatedPoints} 点）`);
   };
 
+  const handleExportPng = async () => {
+    setExportingPng(true);
+    try {
+      await exportBuildCardPng({
+        graph: dataset.graph,
+        route,
+        datasetLabel: dataset.label,
+        startNodeId,
+        targetNodeIds,
+        showRawAttributeLabels,
+      });
+      setExportPngStatus(`已生成构筑分享图 poe2-build-card.png（${route.allocatedPoints} 点）`);
+    } catch {
+      setExportPngStatus("导出 PNG 分享图失败，请检查浏览器 Canvas 支持。");
+    } finally {
+      setExportingPng(false);
+    }
+  };
+
+  const formatAttrLabel = (key: string, label?: string) =>
+    showRawAttributeLabels ? (label ?? key) : localizeAttributeLabel(key, label);
+
   const handleCopyShareUrl = async () => {
     const shareQuery = encodeShareQueryParams({
       dataset: dataset.isSample ? "sample" : "official",
@@ -713,6 +741,18 @@ export function PassiveTreePlanner({
               <Share2 className="h-3.5 w-3.5 text-amber-400" aria-hidden />
               <span>复制分享链接</span>
             </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="export-png-btn"
+              disabled={exportingPng}
+              onClick={handleExportPng}
+              className="h-8 text-xs"
+            >
+              <ImageIcon className="h-3.5 w-3.5 text-amber-400" aria-hidden />
+              <span>{exportingPng ? "生成中..." : "导出分享图"}</span>
+            </Button>
           </div>
         </div>
 
@@ -725,6 +765,12 @@ export function PassiveTreePlanner({
         {exportStatus ? (
           <p data-testid="export-status" className="text-xs text-emerald-300">
             {exportStatus}
+          </p>
+        ) : null}
+
+        {exportPngStatus ? (
+          <p data-testid="export-png-status" className="text-xs text-emerald-300">
+            {exportPngStatus}
           </p>
         ) : null}
 
@@ -925,7 +971,7 @@ export function PassiveTreePlanner({
                         key={attr.key}
                         className="rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-zinc-200"
                       >
-                        {attr.label}: +{attr.value}
+                        {formatAttrLabel(attr.key, attr.label)}: +{attr.value}
                         {attr.unit ?? ""}
                       </li>
                     ))}
@@ -1192,12 +1238,22 @@ export function PassiveTreePlanner({
 
             {attributeCatalog.length > 0 ? (
               <div className="space-y-2">
-                <p className="text-xs text-zinc-400">属性收益权重（非负，影响路线偏好）</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs text-zinc-400">属性收益权重（非负，影响路线偏好）</p>
+                  <button
+                    type="button"
+                    data-testid="toggle-attr-en"
+                    onClick={() => setShowRawAttributeLabels((prev) => !prev)}
+                    className="rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-[11px] text-zinc-300 hover:border-amber-400/50 hover:text-amber-300"
+                  >
+                    {showRawAttributeLabels ? "中文译名" : "英文原文"}
+                  </button>
+                </div>
                 <div className="max-h-40 overflow-y-auto space-y-2 pr-1">
                   {attributeCatalog.map((attr) => (
                     <div key={attr.key} className="flex items-center justify-between gap-2 text-xs">
                       <label htmlFor={`weight-${attr.key}`} className="truncate text-zinc-300">
-                        {attr.label}
+                        {formatAttrLabel(attr.key, attr.label)}
                       </label>
                       <input
                         id={`weight-${attr.key}`}
@@ -1284,13 +1340,13 @@ export function PassiveTreePlanner({
                 {route.attributeSummary.length > 0 ? (
                   <div className="space-y-1 text-xs">
                     <p className="text-zinc-400">累计属性收益</p>
-                    <ul className="space-y-1">
+                    <ul data-testid="attribute-summary-list" className="space-y-1">
                       {route.attributeSummary.map((item) => (
                         <li
                           key={item.key}
                           className="flex items-center justify-between text-zinc-300"
                         >
-                          <span>{item.label}</span>
+                          <span>{formatAttrLabel(item.key, item.label)}</span>
                           <span className="font-medium text-zinc-100">
                             +{item.totalValue}
                             {item.unit ?? ""}

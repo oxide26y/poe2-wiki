@@ -71,6 +71,15 @@ export const PassiveNodeSchema = z.object({
   description: z.string().trim().min(1).optional(),
 });
 
+export const PassiveEdgeArcSchema = z.object({
+  cx: z.number().refine(Number.isFinite, "Arc center cx must be finite."),
+  cy: z.number().refine(Number.isFinite, "Arc center cy must be finite."),
+  radius: z
+    .number()
+    .refine(Number.isFinite, "Arc radius must be finite.")
+    .refine((val) => val > 0, "Arc radius must be positive."),
+});
+
 export const PassiveEdgeSchema = z.object({
   from: z.string().trim().min(1, "Edge 'from' node id must not be empty."),
   to: z.string().trim().min(1, "Edge 'to' node id must not be empty."),
@@ -80,6 +89,7 @@ export const PassiveEdgeSchema = z.object({
     .refine(Number.isFinite, "Edge weight must be finite.")
     .refine((val) => val >= 0, "Edge weight must be non-negative.")
     .default(1),
+  arc: PassiveEdgeArcSchema.optional(),
 });
 
 export const ClassStartSchema = z.object({
@@ -293,6 +303,7 @@ export type SourceRef = z.infer<typeof SourceRefSchema>;
 export type PassiveNodeKind = z.infer<typeof PassiveNodeKindSchema>;
 export type PassiveNodeAttribute = z.infer<typeof PassiveNodeAttributeSchema>;
 export type PassiveNode = z.infer<typeof PassiveNodeSchema>;
+export type PassiveEdgeArc = z.infer<typeof PassiveEdgeArcSchema>;
 export type PassiveEdge = z.infer<typeof PassiveEdgeSchema>;
 export type ClassStart = z.infer<typeof ClassStartSchema>;
 export type PassiveTreeMetadata = z.infer<typeof PassiveTreeMetadataSchema>;
