@@ -113,4 +113,25 @@ test.describe("M02 canvas touch & pointer gesture hardening", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("passive-tree-fullscreen-shell")).toHaveCount(0);
   });
+
+  test("defaults canvas labels to focus/hover-only on Sorceress2 ascendancy and toggles permanent labels cleanly", async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    await page.goto("/passive-tree?asc=Sorceress2&node=58747");
+    const labelToggle = page.getByTestId("toggle-canvas-labels");
+    await expect(labelToggle).toBeVisible({ timeout: 15000 });
+    await expect(labelToggle).toHaveAttribute("aria-pressed", "false");
+    await expect(labelToggle).toContainText("显示节点标签");
+
+    await labelToggle.click();
+    await expect(labelToggle).toHaveAttribute("aria-pressed", "true");
+    await expect(labelToggle).toContainText("隐藏常驻标签");
+
+    await labelToggle.click();
+    await expect(labelToggle).toHaveAttribute("aria-pressed", "false");
+    expect(pageErrors).toEqual([]);
+  });
 });

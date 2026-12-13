@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Expand, Maximize2, Shrink, ZoomIn, ZoomOut } from "lucide-react";
+import { Expand, Maximize2, Shrink, Tag, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PassiveEdgeArc, PassiveNode, PassiveTreeGraph } from "@/domain/passive-tree";
+import { computeCanvasLabelPlacements } from "./canvas-label-layout";
 import { computeCursorAnchoredWheelTransform } from "./canvas-wheel-zoom";
 import { drawPassiveEdgePath } from "./canvas-edge-draw";
 
@@ -51,6 +52,24 @@ const NODE_RADII: Record<PassiveNode["kind"], number> = {
 
 function canonicalEdgeKey(a: string, b: string): string {
   return a < b ? `${a}<->${b}` : `${b}<->${a}`;
+}
+
+function traceRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+): void {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
 }
 
 function computeFitTransform(
@@ -125,6 +144,7 @@ export function PassiveTreeCanvas({
     null
   );
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showAllLabels, setShowAllLabels] = useState(false);
 
   if (graph !== prevGraph) {
     setPrevGraph(graph);
@@ -198,11 +218,11 @@ export function PassiveTreeCanvas({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = "#09090b";
     ctx.fillRect(0, 0, width, height);
 
+    ctx.save();
     const centerX = width / 2 + transform.x;
     const centerY = height / 2 + transform.y;
     ctx.translate(centerX, centerY);
@@ -265,13 +285,6 @@ export function PassiveTreeCanvas({
     }
 
     // 3. Nodes with role rings
-    const showLabels = graph.nodes.length <= 40 || transform.zoom >= 0.7;
-    if (showLabels) {
-      ctx.font = `${Math.max(10, Math.round(11 / Math.max(transform.zoom, 0.7)))}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-    }
-
     for (const node of graph.nodes) {
       const { x, y } = node.position;
       if (x < minWorldX || x > maxWorldX || y < minWorldY || y > maxWorldY) {
@@ -320,14 +333,57 @@ export function PassiveTreeCanvas({
         ctx.stroke();
       }
 
-      if (showLabels && (graph.nodes.length <= 40 || node.kind !== "small" || isInspected)) {
-        ctx.fillStyle = isInspected ? "#fef08a" : "#d4d4d8";
-        ctx.fillText(node.name, x, y + radius + 5);
-      }
       ctx.globalAlpha = 1;
     }
 
     ctx.restore();
+
+    // 4. Screen-space collision-free node labels (only selected/hovered by default; opt-in all labels)
+    const placements = computeCanvasLabelPlacements({
+      nodes: graph.nodes,
+      viewportWidth: width,
+      viewportHeight: height,
+      centerX,
+      centerY,
+      zoom: transform.zoom,
+      nodeRadii: NODE_RADII,
+      startNodeId,
+      targetNodeIds: targetSet,
+      routeNodeIds,
+      inspectedNodeId,
+      hoveredNodeId: hovered?.node.id ?? null,
+      showAllLabels,
+      measureTextWidth: (text, fontSize) => {
+        ctx.font = `500 ${fontSize}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
+        return ctx.measureText(text).width;
+      },
+    });
+
+    if (placements.length > 0) {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (const label of placements) {
+        const isFocus = label.isInspected || label.isHovered;
+        traceRoundedRect(ctx, label.rect.x, label.rect.y, label.rect.width, label.rect.height, 6);
+        ctx.fillStyle = isFocus ? "rgba(24, 24, 27, 0.94)" : "rgba(9, 9, 11, 0.84)";
+        ctx.fill();
+        ctx.strokeStyle = label.isInspected
+          ? "#fef08a"
+          : label.isHovered
+            ? "#e4e4e7"
+            : label.isTarget
+              ? "rgba(56, 189, 248, 0.7)"
+              : label.isStart
+                ? "rgba(16, 185, 129, 0.7)"
+                : "rgba(63, 63, 70, 0.9)";
+        ctx.lineWidth = isFocus ? 1.2 : 1;
+        ctx.stroke();
+
+        ctx.font = `${isFocus ? 600 : 500} ${label.fontSize}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
+        ctx.fillStyle = label.isInspected ? "#fef08a" : label.isHovered ? "#ffffff" : "#e4e4e7";
+        ctx.fillText(label.text, label.textX, label.textY);
+      }
+    }
   }, [
     graph.edges,
     graph.nodes,
@@ -337,6 +393,7 @@ export function PassiveTreeCanvas({
     nodesById,
     routeEdgeKeys,
     routeNodeIds,
+    showAllLabels,
     startNodeId,
     targetSet,
     transform,
@@ -594,6 +651,18 @@ export function PassiveTreeCanvas({
               <Expand className="h-3.5 w-3.5" aria-hidden />
             )}
             <span>{isFullscreen ? "退出全屏" : "全屏"}</span>
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={showAllLabels ? "default" : "outline"}
+            data-testid="toggle-canvas-labels"
+            aria-pressed={showAllLabels}
+            className="min-h-[40px] px-2.5 sm:min-h-[36px] sm:px-3"
+            onClick={() => setShowAllLabels((prev) => !prev)}
+          >
+            <Tag className="h-3.5 w-3.5" aria-hidden />
+            <span>{showAllLabels ? "隐藏常驻标签" : "显示节点标签"}</span>
           </Button>
         </div>
 
