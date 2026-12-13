@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, GitFork, Home, Search } from "lucide-react";
+import { BookOpen, GitFork, Home, Search, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PwaRegistrar } from "./pwa-registrar";
 
@@ -17,6 +17,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "首页", icon: Home },
   { href: "/search", label: "搜索", icon: Search },
   { href: "/mechanics", label: "机制", icon: BookOpen },
+  { href: "/classes", label: "职业", icon: Shield },
   { href: "/passive-tree", label: "天赋树", icon: GitFork },
 ];
 
@@ -47,7 +48,7 @@ export function AppShell({ children }: AppShellProps) {
             <span>POE2 Wiki</span>
           </Link>
           <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs text-emerald-300">
-            v1.1.0 · PoE2 1.0.0
+            v1.3.0 · PoE2 1.0.0
           </span>
         </div>
       </header>
@@ -88,7 +89,7 @@ export function AppShell({ children }: AppShellProps) {
         aria-label="移动端底部导航"
         className="fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur md:hidden"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = isNavActive(pathname, item.href);
@@ -97,7 +98,7 @@ export function AppShell({ children }: AppShellProps) {
                 <Link
                   href={item.href}
                   className={cn(
-                    "flex min-h-[3.5rem] flex-col items-center justify-center gap-1 px-2 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400",
+                    "flex min-h-[3.5rem] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400",
                     active ? "text-amber-400" : "text-zinc-400 hover:text-zinc-100"
                   )}
                 >

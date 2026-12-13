@@ -1,0 +1,26 @@
+name: Game Data Update
+description: 提报 PoE2 官方版本数据更新或机制百科勘误
+title: "[Data]: "
+labels: ["data"]
+body:
+  - type: input
+    id: game_version
+    attributes:
+      label: 适用游戏版本
+      placeholder: 例如 PoE2 1.0.0 / 1.1.0
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: 官方或可信来源 URL
+      placeholder: https://github.com/grindinggear/poe2-skilltree-export
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 变更或勘误说明
+      description: 严禁编造数值；请附上上游节点 ID、原始词缀文本或补丁说明链接
+    validations:
+      required: true

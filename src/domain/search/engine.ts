@@ -1,4 +1,5 @@
 import MiniSearch, { type Options as MiniSearchOptions, type SearchResult } from "minisearch";
+import type { ClassCatalog } from "../classes/schema";
 import type { AscendancyCatalog } from "../passive-tree/ascendancy";
 import type { PassiveTreeGraph } from "../passive-tree/schema";
 import { WIKI_CATEGORY_LABELS, type WikiArticle } from "../wiki/schema";
@@ -24,6 +25,7 @@ export interface SearchIndexPayload {
   generatedAt: string;
   gameVersion: string;
   wikiCount: number;
+  classCount: number;
   nodeCount: number;
   ascendancyCount: number;
   ascendancyNodeCount: number;
@@ -89,11 +91,12 @@ export const MINISEARCH_OPTIONS: MiniSearchOptions<SearchDocument> = {
   },
 };
 
-/** Build indexable search documents from published Wiki articles, official main tree, and official ascendancies. */
+/** Build indexable search documents from published Wiki articles, official main tree, ascendancies, and classes. */
 export function buildSearchDocuments(
   articles: readonly WikiArticle[],
   officialGraph: PassiveTreeGraph,
-  ascendancyCatalog?: AscendancyCatalog
+  ascendancyCatalog?: AscendancyCatalog,
+  classCatalog?: ClassCatalog
 ): SearchDocument[] {
   const docs: SearchDocument[] = [];
 
@@ -154,6 +157,32 @@ export function buildSearchDocuments(
         gameVersion: ascendancyCatalog?.gameVersion ?? officialGraph.metadata.gameVersion,
       });
     }
+  }
+
+  for (const cls of classCatalog?.classes ?? []) {
+    const ascSummary =
+      cls.ascendancies.length > 0
+        ? `升华分支：${cls.ascendancies.map((a) => `${a.zhName}(${a.name})`).join(" / ")}`
+        : "暂未开放升华分支";
+    docs.push({
+      id: `class:${cls.classId}`,
+      kind: "wiki",
+      title: `${cls.zhName} (${cls.name})`,
+      subtitle: `职业图鉴 · STR ${cls.baseStr} / DEX ${cls.baseDex} / INT ${cls.baseInt}`,
+      summary: `${cls.zhName}（${cls.name}）起点节点 #${cls.startNodeId}；${ascSummary}`,
+      category: "职业图鉴",
+      tags: [
+        cls.classId,
+        cls.name,
+        cls.zhName,
+        ...cls.primaryAttributes,
+        ...cls.ascendancies.flatMap((a) => [a.ascendancyId, a.name, a.zhName]),
+        "职业",
+        "class",
+      ].join(" "),
+      href: `/classes/${encodeURIComponent(cls.classId)}`,
+      gameVersion: classCatalog?.gameVersion ?? officialGraph.metadata.gameVersion,
+    });
   }
 
   return docs;

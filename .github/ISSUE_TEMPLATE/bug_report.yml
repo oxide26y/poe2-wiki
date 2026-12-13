@@ -1,0 +1,39 @@
+name: Bug Report
+description: 报告页面渲染、搜索召回或天赋树路径规划中的问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 问题描述
+      description: 清晰描述实际行为与预期行为的差异
+    validations:
+      required: true
+  - type: input
+    id: route
+    attributes:
+      label: 受影响路由或模块
+      placeholder: 例如 /passive-tree、/search、/classes/warrior
+    validations:
+      required: true
+  - type: dropdown
+    id: viewport
+    attributes:
+      label: 设备与视口
+      options:
+        - Mobile 360px / 390px
+        - Tablet 768px
+        - Desktop 1280px / 1440px
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开页面 ...
+        2. 输入/点击 ...
+        3. 出现错误 ...
+    validations:
+      required: true

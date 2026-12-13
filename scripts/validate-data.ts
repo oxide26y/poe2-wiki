@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { validateClassCatalog } from "../src/domain/classes";
 import { validateDataManifest } from "../src/domain/manifest/schema";
 import { validateAscendancyCatalog, validatePassiveTreeGraph } from "../src/domain/passive-tree";
 
@@ -112,6 +113,48 @@ async function main(): Promise<void> {
       }
     } catch {
       // data/ascendancies is optional when not created yet
+    }
+  }
+
+  if (!hasErrors) {
+    // 4. Validate data/classes/*.json
+    const clsDir = path.join(rootDir, "data", "classes");
+    try {
+      const clsEntries = await fs.readdir(clsDir, { withFileTypes: true });
+      const clsFiles = clsEntries
+        .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+        .map((entry) => entry.name)
+        .sort();
+
+      for (const fileName of clsFiles) {
+        const fullPath = path.join(clsDir, fileName);
+        const relPath = `data/classes/${fileName}`;
+        try {
+          const raw = await fs.readFile(fullPath, "utf8");
+          const json: unknown = JSON.parse(raw);
+          const clsResult = validateClassCatalog(json);
+          if (clsResult.ok) {
+            const ascTotal = clsResult.data.classes.reduce(
+              (sum, item) => sum + item.ascendancies.length,
+              0
+            );
+            console.log(
+              `[PASS] ${relPath} (classes=${clsResult.data.classes.length}, ascendancies=${ascTotal})`
+            );
+          } else {
+            hasErrors = true;
+            console.error(`[FAIL] ${relPath}`);
+            for (const err of clsResult.errors) {
+              console.error(`  - [${err.code}] ${err.path}: ${err.message}`);
+            }
+          }
+        } catch (error) {
+          hasErrors = true;
+          console.error(`[FAIL] ${relPath}:`, error instanceof Error ? error.message : error);
+        }
+      }
+    } catch {
+      // data/classes is optional when not created yet
     }
   }
 

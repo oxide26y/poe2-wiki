@@ -37,10 +37,14 @@ export interface Poe2SkillTreeNodeRaw {
 export interface Poe2SkillTreeAscendancyRaw {
   id?: string;
   name?: string | null;
+  flavourText?: string | null;
 }
 
 export interface Poe2SkillTreeClassRaw {
   name?: string;
+  base_str?: number;
+  base_dex?: number;
+  base_int?: number;
   ascendancies?: Poe2SkillTreeAscendancyRaw[];
 }
 

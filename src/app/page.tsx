@@ -1,13 +1,19 @@
 import Link from "next/link";
-import { BookOpen, CheckCircle2, GitFork, Search } from "lucide-react";
+import { BookOpen, CheckCircle2, GitFork, Search, Shield } from "lucide-react";
 import { WIKI_CATEGORY_LABELS } from "@/domain/wiki";
-import { getOfficialPassiveTreeGraph, getPublishedWikiArticles } from "@/services/wiki-repository";
+import {
+  getOfficialClassCatalog,
+  getOfficialPassiveTreeGraph,
+  getPublishedWikiArticles,
+} from "@/services/wiki-repository";
 
 export default async function HomePage() {
-  const [publishedArticles, officialGraph] = await Promise.all([
+  const [publishedArticles, officialGraph, classCatalog] = await Promise.all([
     getPublishedWikiArticles(),
     getOfficialPassiveTreeGraph(),
+    getOfficialClassCatalog(),
   ]);
+  const totalAscendancies = classCatalog.classes.reduce((acc, c) => acc + c.ascendancies.length, 0);
 
   const entryCards = [
     {
@@ -22,14 +28,21 @@ export default async function HomePage() {
       title: "游戏机制百科",
       description: `已发布 ${publishedArticles.length} 篇 PoE2 ${officialGraph.metadata.gameVersion} 核实词条（防御体系、异常状态、核心机制与天赋树），支持手机抽屉分类筛选。`,
       icon: BookOpen,
-      badge: "v0.2.0 · 已上线",
+      badge: "v1.0.0 · 已上线",
+    },
+    {
+      href: "/classes",
+      title: "职业与升华图鉴",
+      description: `收录 ${classCatalog.classes.length} 个官方职业基础属性与 ${totalAscendancies} 门升华分支详情，支持一键切入对应升华天赋盘。`,
+      icon: Shield,
+      badge: "v1.3.0 · 官方图鉴",
     },
     {
       href: "/passive-tree",
       title: "天赋树规划器",
-      description: `接入 PoE2 ${officialGraph.metadata.gameVersion} 官方主天赋树（${officialGraph.nodes.length} 节点 / ${officialGraph.edges.length} 边），支持多目标连通、预算收益与方案对比。`,
+      description: `接入 PoE2 ${officialGraph.metadata.gameVersion} 官方主树（${officialGraph.nodes.length} 节点）与 26 门升华，支持集群高亮、本地方案库与分享。`,
       icon: GitFork,
-      badge: "S2 · 官方数据",
+      badge: "v1.2.0 · 规划器",
     },
   ];
 
@@ -85,7 +98,7 @@ export default async function HomePage() {
         </form>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {entryCards.map((card) => {
           const Icon = card.icon;
           return (

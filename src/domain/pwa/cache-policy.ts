@@ -1,11 +1,12 @@
-export const PWA_APP_VERSION = "1.1.0" as const;
-export const PWA_DATA_VERSION = "poe2-1.0.0-r2" as const;
+export const PWA_APP_VERSION = "1.3.0" as const;
+export const PWA_DATA_VERSION = "poe2-1.0.0-r3" as const;
 export const PWA_CACHE_PREFIX = "poe2-wiki-" as const;
 export const PWA_CACHE_NAME = `${PWA_CACHE_PREFIX}${PWA_APP_VERSION}-${PWA_DATA_VERSION}` as const;
 
 export const PWA_PRECACHE_PATHS: readonly string[] = [
   "/",
   "/mechanics",
+  "/classes",
   "/search",
   "/passive-tree",
   "/icons/icon-192.svg",
@@ -15,8 +16,10 @@ export const PWA_PRECACHE_PATHS: readonly string[] = [
 const CACHEABLE_EXACT_PATHS = new Set<string>([
   "/",
   "/mechanics",
+  "/classes",
   "/search",
   "/passive-tree",
+  "/api/classes",
   "/api/passive-tree/official",
   "/api/passive-tree/ascendancies",
   "/api/search/index",
@@ -35,6 +38,7 @@ export function isCacheablePublicPath(pathname: string): boolean {
   }
   return (
     pathname.startsWith("/wiki/") ||
+    pathname.startsWith("/classes/") ||
     pathname.startsWith("/_next/static/") ||
     pathname.startsWith("/icons/")
   );

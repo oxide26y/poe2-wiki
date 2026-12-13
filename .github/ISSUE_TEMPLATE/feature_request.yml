@@ -1,0 +1,19 @@
+name: Feature Request
+description: 提出新功能、Wiki 机制词条或规划器体验优化建议
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: 需求背景与目标
+      description: 描述想要解决的使用痛点与期望效果
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 涉及模块或参考规范
+      placeholder: 例如 src/domain/passive-tree、content/mechanics/、/classes
+    validations:
+      required: false

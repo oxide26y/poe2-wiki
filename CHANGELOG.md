@@ -1,5 +1,13 @@
 # 变更记录
 
+## [1.3.0] - 2026-12-14
+### Added
+- **职业与升华图鉴（v1.3.0）**：
+  - 新增 `src/domain/classes/`、`pnpm import:poe2-classes` 与 `data/classes/poe2-1.0.0.json`（PoE2 `1.0.0` 官方 12 大职业基础三维属性 `STR/DEX/INT`、起点节点、26 门升华介绍文案与核心大点），通过 `GET /api/classes` 静态提供。
+  - 上线 `/classes`（主属性筛选与职业卡片）与 `/classes/[classId]`（12 职业静态详情页 + 升华分支直达规划器），接入主导航、首页、`sitemap.xml`、全局搜索及 PWA 缓存（`poe2-wiki-1.3.0-poe2-1.0.0-r3`）。
+- **开源协作与项目治理模板**：
+  - 新增 `.github/ISSUE_TEMPLATE/`（Bug 反馈、功能需求、官方数据更新三类表单）与 `.github/PULL_REQUEST_TEMPLATE.md`。
+
 ## [1.2.0] - 2026-12-14
 ### Added
 - **规划器实用化升级（v1.2.0）**：

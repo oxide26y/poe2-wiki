@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
+import { validateClassCatalog, type ClassCatalog } from "@/domain/classes";
 import {
   validateAscendancyCatalog,
   validatePassiveTreeGraph,
@@ -24,6 +25,7 @@ const OFFICIAL_ASCENDANCIES_PATH = path.join(
   "ascendancies",
   "poe2-1.0.0.json"
 );
+const OFFICIAL_CLASSES_PATH = path.join(process.cwd(), "data", "classes", "poe2-1.0.0.json");
 
 /** Parse and validate all Markdown mechanics articles in `content/mechanics/`. */
 export async function loadAndValidateWikiArticles(): Promise<WikiCollectionValidationResult> {
@@ -109,6 +111,20 @@ export async function getOfficialAscendancyCatalog(): Promise<AscendancyCatalog>
     const first = validation.errors[0];
     throw new Error(
       `Official PoE2 ascendancy validation failed: [${first?.code ?? "SCHEMA_VALIDATION_ERROR"}] ${first?.message ?? "unknown"}`
+    );
+  }
+  return validation.data;
+}
+
+/** Load and validate the verified official PoE2 1.0.0 classes & ascendancies catalog on server/build. */
+export async function getOfficialClassCatalog(): Promise<ClassCatalog> {
+  const rawText = await fs.readFile(OFFICIAL_CLASSES_PATH, "utf8");
+  const parsed: unknown = JSON.parse(rawText);
+  const validation = validateClassCatalog(parsed);
+  if (!validation.ok) {
+    const first = validation.errors[0];
+    throw new Error(
+      `Official PoE2 class catalog validation failed: [${first?.code ?? "SCHEMA_VALIDATION_ERROR"}] ${first?.message ?? "unknown"}`
     );
   }
   return validation.data;

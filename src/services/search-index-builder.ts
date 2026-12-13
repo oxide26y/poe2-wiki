@@ -8,6 +8,7 @@ import {
 } from "@/domain/search";
 import {
   getOfficialAscendancyCatalog,
+  getOfficialClassCatalog,
   getOfficialPassiveTreeGraph,
   getPublishedWikiArticles,
 } from "./wiki-repository";
@@ -19,15 +20,16 @@ export const GENERATED_SEARCH_INDEX_PATH = path.join(
   "search-index.json"
 );
 
-/** Build the unified MiniSearch index payload from Wiki articles + official main tree + ascendancies. */
+/** Build the unified MiniSearch index payload from Wiki articles, official classes, main tree & ascendancies. */
 export async function buildSearchIndexPayload(): Promise<SearchIndexPayload> {
-  const [articles, officialGraph, ascendancyCatalog] = await Promise.all([
+  const [articles, officialGraph, ascendancyCatalog, classCatalog] = await Promise.all([
     getPublishedWikiArticles(),
     getOfficialPassiveTreeGraph(),
     getOfficialAscendancyCatalog(),
+    getOfficialClassCatalog(),
   ]);
 
-  const docs = buildSearchDocuments(articles, officialGraph, ascendancyCatalog);
+  const docs = buildSearchDocuments(articles, officialGraph, ascendancyCatalog, classCatalog);
   const miniSearch = createMiniSearchIndex(docs);
   const ascendancyNodeCount = ascendancyCatalog.ascendancies.reduce(
     (sum, item) => sum + item.graph.nodes.length,
@@ -39,6 +41,7 @@ export async function buildSearchIndexPayload(): Promise<SearchIndexPayload> {
     generatedAt: new Date().toISOString(),
     gameVersion: officialGraph.metadata.gameVersion,
     wikiCount: articles.length,
+    classCount: classCatalog.classes.length,
     nodeCount: officialGraph.nodes.length,
     ascendancyCount: ascendancyCatalog.ascendancies.length,
     ascendancyNodeCount,
@@ -67,7 +70,8 @@ export async function getOrBuildSearchIndexPayload(): Promise<SearchIndexPayload
       parsed &&
       parsed.schemaVersion === SEARCH_INDEX_SCHEMA_VERSION &&
       typeof parsed.indexJson === "string" &&
-      typeof parsed.ascendancyNodeCount === "number"
+      typeof parsed.ascendancyNodeCount === "number" &&
+      typeof parsed.classCount === "number"
     ) {
       return parsed;
     }
