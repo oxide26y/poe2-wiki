@@ -32,6 +32,13 @@ export const SkillGemEntrySchema = z.object({
   tier: z.number().int().min(0),
   naturalMaxLevel: z.number().int().min(1),
   weaponRequirements: z.string().trim().min(1).optional(),
+  description: z.string().trim().min(1).optional(),
+  castTime: z.number().finite().positive().optional(),
+  critChance: z.number().finite().min(0).optional(),
+  cooldown: z.number().finite().positive().optional(),
+  costManaRange: z.string().trim().min(1).optional(),
+  spiritReservation: z.number().int().min(0).optional(),
+  manaMultiplier: z.number().finite().optional(),
 });
 
 export const SkillCatalogSchema = z.object({

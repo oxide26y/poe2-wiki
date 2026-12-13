@@ -201,12 +201,13 @@ export function buildSearchDocuments(
     ].filter(Boolean);
     const reqSummary = reqParts.length > 0 ? reqParts.join(" / ") : "无属性要求";
 
+    const summaryPrefix = `${categoryLabel}（${gem.tagString || gem.gemType}），需求：${reqSummary}${gem.weaponRequirements ? `，武器限制：${gem.weaponRequirements}` : ""}`;
     docs.push({
       id: `skill:${gem.id}`,
       kind: "skill_gem",
       title,
       subtitle: `${categoryLabel} · ${gemTypeZh} · Tier ${gem.tier}`,
-      summary: `${categoryLabel}（${gem.tagString || gem.gemType}），需求：${reqSummary}${gem.weaponRequirements ? `，武器限制：${gem.weaponRequirements}` : ""}`,
+      summary: gem.description ? `${summaryPrefix} — ${gem.description}` : summaryPrefix,
       category: categoryLabel,
       tags: [
         gem.id,

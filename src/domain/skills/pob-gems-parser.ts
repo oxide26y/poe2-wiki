@@ -121,10 +121,129 @@ export const CORE_SKILL_ZH_NAMES: Readonly<Record<string, string>> = {
   Inspiration: "启迪",
 };
 
+export interface PobSkillEffectDetails {
+  description?: string;
+  castTime?: number;
+  critChance?: number;
+  cooldown?: number;
+  costManaRange?: string;
+  spiritReservation?: number;
+  manaMultiplier?: number;
+}
+
 export interface ParsePobGemsOptions {
   gameVersion: string;
   accessedAt: string;
   upstreamCommit?: string;
+  skillEffects?: ReadonlyMap<string, PobSkillEffectDetails>;
+}
+
+function cleanDescription(raw: string): string {
+  return unescapeLuaString(raw).replace(/\\n/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Parse PoB `src/Data/Skills/*.lua` files into a map keyed by `grantedEffectId`.
+ * Extracts descriptions, cast times, crit chances, cooldowns, mana cost ranges,
+ * flat spirit reservations, and support mana multipliers.
+ */
+export function parsePobSkillEffectsLua(
+  luaSources: readonly string[]
+): Map<string, PobSkillEffectDetails> {
+  const result = new Map<string, PobSkillEffectDetails>();
+
+  for (const source of luaSources) {
+    const lines = source.split(/\r?\n/);
+    let currentId: string | null = null;
+    let details: PobSkillEffectDetails = {};
+    let manaCosts: number[] = [];
+
+    const flushCurrent = () => {
+      if (!currentId) return;
+      if (manaCosts.length > 0) {
+        const minCost = Math.min(...manaCosts);
+        const maxCost = Math.max(...manaCosts);
+        details.costManaRange = minCost === maxCost ? `${minCost}` : `${minCost} - ${maxCost}`;
+      }
+      if (Object.keys(details).length > 0) {
+        result.set(currentId, details);
+      }
+      currentId = null;
+      details = {};
+      manaCosts = [];
+    };
+
+    for (const line of lines) {
+      if (!currentId) {
+        const headerMatch = /^skills\["([^"]+)"\]\s*=\s*\{\s*$/.exec(line);
+        if (headerMatch?.[1]) {
+          currentId = headerMatch[1];
+          details = {};
+          manaCosts = [];
+        }
+        continue;
+      }
+
+      if (/^\}\s*$/.test(line)) {
+        flushCurrent();
+        continue;
+      }
+
+      const descMatch = /^\tdescription\s*=\s*"((?:[^"\\]|\\.)*)",?\s*$/.exec(line);
+      if (descMatch?.[1] && !details.description) {
+        const cleaned = cleanDescription(descMatch[1]);
+        if (cleaned) details.description = cleaned;
+        continue;
+      }
+
+      const castMatch = /^\tcastTime\s*=\s*(\d+(?:\.\d+)?),?\s*$/.exec(line);
+      if (castMatch?.[1] && details.castTime === undefined) {
+        const val = Number.parseFloat(castMatch[1]);
+        if (Number.isFinite(val) && val > 0) details.castTime = val;
+        continue;
+      }
+
+      const levelMatch = /^\t\t\[(\d+)\]\s*=\s*\{(.+)\},?\s*$/.exec(line);
+      if (levelMatch?.[1] && levelMatch[2]) {
+        const lvl = Number.parseInt(levelMatch[1], 10);
+        const body = levelMatch[2];
+
+        const critMatch = /\bcritChance\s*=\s*(\d+(?:\.\d+)?)/.exec(body);
+        if (critMatch?.[1] && details.critChance === undefined) {
+          const val = Number.parseFloat(critMatch[1]);
+          if (Number.isFinite(val) && val >= 0) details.critChance = val;
+        }
+
+        const cdMatch = /\bcooldown\s*=\s*(\d+(?:\.\d+)?)/.exec(body);
+        if (cdMatch?.[1] && details.cooldown === undefined) {
+          const val = Number.parseFloat(cdMatch[1]);
+          if (Number.isFinite(val) && val > 0) details.cooldown = val;
+        }
+
+        const spiritMatch = /\bspiritReservationFlat\s*=\s*(\d+)/.exec(body);
+        if (spiritMatch?.[1] && details.spiritReservation === undefined) {
+          const val = Number.parseInt(spiritMatch[1], 10);
+          if (Number.isFinite(val) && val >= 0) details.spiritReservation = val;
+        }
+
+        const multMatch = /\bmanaMultiplier\s*=\s*(-?\d+(?:\.\d+)?)/.exec(body);
+        if (multMatch?.[1] && details.manaMultiplier === undefined) {
+          const val = Number.parseFloat(multMatch[1]);
+          if (Number.isFinite(val)) details.manaMultiplier = val;
+        }
+
+        const manaMatch = /\bMana\s*=\s*(\d+)/.exec(body);
+        if (manaMatch?.[1] && lvl <= 20) {
+          const val = Number.parseInt(manaMatch[1], 10);
+          if (Number.isFinite(val) && val >= 0) manaCosts.push(val);
+        }
+      }
+    }
+
+    flushCurrent();
+  }
+
+  return result;
 }
 
 function unescapeLuaString(raw: string): string {
@@ -263,6 +382,7 @@ export function parsePobGemsLua(luaSource: string, options: ParsePobGemsOptions)
     const category = isSupport ? "support" : "active";
     const primaryAttribute = derivePrimaryAttribute(reqStr, reqDex, reqInt, item.tags);
     const zhName = CORE_SKILL_ZH_NAMES[name];
+    const effectDetails = options.skillEffects?.get(grantedEffectId);
 
     const displayTags = tagString
       ? tagString
@@ -294,6 +414,17 @@ export function parsePobGemsLua(luaSource: string, options: ParsePobGemsOptions)
       naturalMaxLevel,
       ...(item.strings.weaponRequirements?.trim()
         ? { weaponRequirements: item.strings.weaponRequirements.trim() }
+        : {}),
+      ...(effectDetails?.description ? { description: effectDetails.description } : {}),
+      ...(effectDetails?.castTime !== undefined ? { castTime: effectDetails.castTime } : {}),
+      ...(effectDetails?.critChance !== undefined ? { critChance: effectDetails.critChance } : {}),
+      ...(effectDetails?.cooldown !== undefined ? { cooldown: effectDetails.cooldown } : {}),
+      ...(effectDetails?.costManaRange ? { costManaRange: effectDetails.costManaRange } : {}),
+      ...(effectDetails?.spiritReservation !== undefined
+        ? { spiritReservation: effectDetails.spiritReservation }
+        : {}),
+      ...(effectDetails?.manaMultiplier !== undefined
+        ? { manaMultiplier: effectDetails.manaMultiplier }
         : {}),
     });
   }

@@ -1,5 +1,11 @@
 # 变更记录
 
+## [1.5.1] - 2026-12-14
+### Added
+- **技能详情数值补全与机制词条扩充**：
+  - 扩展 `src/domain/skills/`（`parsePobSkillEffectsLua`）与 `pnpm import:poe2-skills`（支持 `--skills-dir` 解析 `PathOfBuilding-PoE2` `src/Data/Skills/*.lua`），为 `data/skills/poe2-1.0.0.json` 补齐官方技能说明（1,243 颗覆盖）、施法时间、基础暴击率、冷却时间、Lv.1–20 魔力消耗区间、精魂保留与辅助消耗修正倍率，并在 `/skills` 卡片与详情弹窗展示。
+  - 新增 3 篇经过 PoE2 `1.0.0` 官方天赋树核实的机制百科词条：[resistances-and-penetration](content/mechanics/resistances-and-penetration.md)（抗性与元素穿透）、[flasks-and-charms](content/mechanics/flasks-and-charms.md)（药剂与护符机制）与 [minions-and-totems](content/mechanics/minions-and-totems.md)（召唤物与图腾机制），已发布机制词条增至 13 篇并接入全库搜索索引与 `sitemap.xml`。
+
 ## [1.5.0] - 2026-12-14
 ### Added
 - **技能与辅助宝石图鉴（v1.5.0）**：

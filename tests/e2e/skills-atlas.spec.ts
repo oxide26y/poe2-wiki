@@ -30,6 +30,7 @@ test.describe("v1.5.0 Skills & Support Gems Atlas (/skills)", () => {
       const modal = page.getByTestId("skill-detail-modal");
       await expect(modal).toBeVisible();
       await expect(modal).toContainText("Ice Nova");
+      await expect(page.getByTestId("skill-combat-stats")).toBeVisible();
       await page.getByTestId("close-skill-modal").click();
       await expect(modal).toHaveCount(0);
 
@@ -40,6 +41,17 @@ test.describe("v1.5.0 Skills & Support Gems Atlas (/skills)", () => {
       await page.getByTestId("skills-load-more").click();
       await expect(page.getByTestId("skills-result-count")).toContainText("当前展示 72 颗");
 
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      );
+      expect(overflow).toBeLessThanOrEqual(1);
+    }
+
+    // Verify new PoE2 mechanics guides render cleanly with mobile table cards on 360px
+    await page.setViewportSize({ width: 360, height: 800 });
+    for (const slug of ["resistances-and-penetration", "flasks-and-charms", "minions-and-totems"]) {
+      await page.goto(`/wiki/${slug}`);
+      await expect(page.getByTestId("wiki-table-mobile-cards").first()).toBeVisible();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth
       );

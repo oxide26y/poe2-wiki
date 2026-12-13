@@ -45,7 +45,7 @@ describe("Unified bilingual search engine (v0.3.0 / ADR-003)", () => {
 
     const docs = buildSearchDocuments(collection.articles, officialGraph, ascendancyCatalog);
     expect(docs.some((d) => d.id === "wiki:draft-endgame-atlas")).toBe(false);
-    expect(docs.filter((d) => d.kind === "wiki")).toHaveLength(10);
+    expect(docs.filter((d) => d.kind === "wiki")).toHaveLength(13);
     expect(docs.filter((d) => d.kind === "passive_node")).toHaveLength(4481);
     expect(docs.filter((d) => d.kind === "ascendancy_node")).toHaveLength(506);
 

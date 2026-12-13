@@ -63,6 +63,22 @@ function getAttrLabel(attr: SkillGemAttribute): string {
   }
 }
 
+function buildGemCombatStats(gem: SkillGemEntry): Array<{ label: string; value: string }> {
+  const items: Array<{ label: string; value: string }> = [];
+  if (gem.castTime !== undefined) items.push({ label: "施法时间", value: `${gem.castTime}s` });
+  if (gem.critChance !== undefined) items.push({ label: "基础暴击", value: `${gem.critChance}%` });
+  if (gem.costManaRange) items.push({ label: "魔力消耗", value: gem.costManaRange });
+  if (gem.spiritReservation !== undefined) {
+    items.push({ label: "精魂保留", value: `${gem.spiritReservation}` });
+  }
+  if (gem.cooldown !== undefined) items.push({ label: "冷却时间", value: `${gem.cooldown}s` });
+  if (gem.manaMultiplier !== undefined) {
+    const sign = gem.manaMultiplier > 0 ? "+" : "";
+    items.push({ label: "消耗修正", value: `${sign}${gem.manaMultiplier}%` });
+  }
+  return items;
+}
+
 /** Vaal Codex Dark-Gold interactive PoE2 1.0.0 Skills & Support Gems Directory. */
 export function SkillsDirectory({
   catalog,
@@ -344,6 +360,7 @@ export function SkillsDirectory({
           {visibleGems.map((gem) => {
             const gemTypeZh = GEM_TYPE_ZH_LABELS[gem.gemType] ?? gem.gemType;
             const isSupport = gem.category === "support";
+            const combatStats = buildGemCombatStats(gem);
             return (
               <button
                 key={gem.id}
@@ -393,6 +410,25 @@ export function SkillsDirectory({
                       </p>
                     ) : null}
                   </div>
+
+                  {gem.description ? (
+                    <p className="text-xs text-zinc-300 leading-relaxed line-clamp-2 break-words">
+                      {gem.description}
+                    </p>
+                  ) : null}
+
+                  {combatStats.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5 text-[11px]">
+                      {combatStats.slice(0, 3).map((stat) => (
+                        <span
+                          key={stat.label}
+                          className="rounded border border-[#684d2f]/60 bg-[#2b2417]/50 px-2 py-0.5 text-[#e6d2aa] tabular-nums"
+                        >
+                          {stat.label} {stat.value}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
 
                   {gem.tags.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5">
@@ -508,6 +544,31 @@ export function SkillsDirectory({
                 </span>
               </div>
             </div>
+
+            {selectedGem.description ? (
+              <blockquote className="rounded-lg border-l-2 border-[#d3bc8e]/70 bg-[#1e1e24] p-3 text-xs leading-relaxed text-zinc-200 break-words">
+                {selectedGem.description}
+              </blockquote>
+            ) : null}
+
+            {buildGemCombatStats(selectedGem).length > 0 ? (
+              <div
+                data-testid="skill-combat-stats"
+                className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"
+              >
+                {buildGemCombatStats(selectedGem).map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-lg border border-[#684d2f]/60 bg-[#2b2417]/40 p-2.5"
+                  >
+                    <span className="block text-[11px] text-zinc-400">{stat.label}</span>
+                    <span className="mt-0.5 block font-semibold text-[#e6d2aa] tabular-nums">
+                      {stat.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
 
             {selectedGem.weaponRequirements ? (
               <div className="rounded-lg border border-white/10 bg-[#1e1e24] p-3 text-xs space-y-1">

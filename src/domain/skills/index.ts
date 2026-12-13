@@ -18,5 +18,7 @@ export {
   GEM_TAG_ZH_LABELS,
   CORE_SKILL_ZH_NAMES,
   parsePobGemsLua,
+  parsePobSkillEffectsLua,
+  type PobSkillEffectDetails,
   type ParsePobGemsOptions,
 } from "./pob-gems-parser";

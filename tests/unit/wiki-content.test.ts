@@ -90,20 +90,23 @@ describe("Wiki frontmatter & collection validation (v0.2.0)", () => {
     }
   });
 
-  it("loads repository content/mechanics/ with 10 published articles and excludes drafts", async () => {
+  it("loads repository content/mechanics/ with 13 published articles and excludes drafts", async () => {
     const allResult = await loadAndValidateWikiArticles();
     expect(allResult.ok).toBe(true);
     if (!allResult.ok) return;
 
-    expect(allResult.articles.length).toBeGreaterThanOrEqual(11);
+    expect(allResult.articles.length).toBeGreaterThanOrEqual(14);
     const published = await getPublishedWikiArticles();
-    expect(published).toHaveLength(10);
+    expect(published).toHaveLength(13);
     for (const id of [
       "energy-shield",
       "critical-and-accuracy",
       "spirit-and-mana",
       "ignite-bleed-poison",
       "recoup-and-leech",
+      "resistances-and-penetration",
+      "flasks-and-charms",
+      "minions-and-totems",
     ]) {
       expect(published.some((a) => a.frontmatter.id === id)).toBe(true);
     }

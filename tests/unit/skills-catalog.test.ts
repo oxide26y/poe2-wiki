@@ -3,13 +3,13 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { validatePassiveTreeGraph, type PassiveTreeGraph } from "@/domain/passive-tree";
 import { buildSearchDocuments, createMiniSearchIndex, runUnifiedSearch } from "@/domain/search";
-import { parsePobGemsLua, validateSkillCatalog } from "@/domain/skills";
+import { parsePobGemsLua, parsePobSkillEffectsLua, validateSkillCatalog } from "@/domain/skills";
 
 const OFFICIAL_SKILLS_PATH = path.resolve(process.cwd(), "data/skills/poe2-1.0.0.json");
 const OFFICIAL_TREE_PATH = path.resolve(process.cwd(), "data/passive-tree/poe2-1.0.0.json");
 
 describe("v1.5.0 Skills & Support Gems Catalog", () => {
-  it("validates generated data/skills/poe2-1.0.0.json and verifies active/support counts", () => {
+  it("validates generated data/skills/poe2-1.0.0.json and verifies active/support counts plus enriched skill stats", () => {
     const raw = JSON.parse(fs.readFileSync(OFFICIAL_SKILLS_PATH, "utf8")) as unknown;
     const validation = validateSkillCatalog(raw);
     expect(validation.ok).toBe(true);
@@ -21,10 +21,30 @@ describe("v1.5.0 Skills & Support Gems Catalog", () => {
       expect(active.length).toBeGreaterThan(500);
       expect(support.length).toBeGreaterThan(600);
 
+      const withDescriptions = validation.data.gems.filter((g) => Boolean(g.description));
+      expect(withDescriptions.length).toBeGreaterThan(900);
+
       const iceNova = validation.data.gems.find((g) => g.name === "Ice Nova");
       expect(iceNova?.zhName).toBe("冰霜新星");
       expect(iceNova?.primaryAttribute).toBe("INT");
+
+      const arc = validation.data.gems.find((g) => g.name === "Arc");
+      expect(arc?.castTime).toBe(1.1);
+      expect(arc?.critChance).toBe(9);
+      expect(arc?.costManaRange).toBe("8 - 81");
+      expect(arc?.description).toContain("Lightning");
     }
+  });
+
+  it("parses synthetic Skill effects Lua into grantedEffectId map", () => {
+    const effects = parsePobSkillEffectsLua([
+      `skills["ArcPlayer"] = {\n\tname = "Arc",\n\tdescription = "Arc lightning chain.",\n\tcastTime = 1.1,\n\tlevels = {\n\t\t[1] = { critChance = 9, cost = { Mana = 8, }, },\n\t\t[20] = { critChance = 9, cost = { Mana = 81, }, },\n\t},\n}`,
+    ]);
+    const arc = effects.get("ArcPlayer");
+    expect(arc?.description).toBe("Arc lightning chain.");
+    expect(arc?.castTime).toBe(1.1);
+    expect(arc?.critChance).toBe(9);
+    expect(arc?.costManaRange).toBe("8 - 81");
   });
 
   it("parses synthetic Lua entries cleanly including escaped strings and weapon requirements", () => {

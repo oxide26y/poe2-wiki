@@ -165,4 +165,8 @@ Manifest 示例：
 
 ## 技能与辅助宝石图鉴（v1.5.0）
 
-- **技能图鉴目录（`SkillCatalogSchema`）**：`src/domain/skills/` 定义主动技能与辅助宝石结构（含 `category`、`gemType`、`primaryAttribute`、`tier`、`naturalMaxLevel`、`reqStr/reqDex/reqInt`、`weaponRequirements` 及 `tags`），由 `pnpm import:poe2-skills` 从 `PathOfBuildingCommunity/PathOfBuilding-PoE2`（`src/Data/Gems.lua`）解析生成 `data/skills/poe2-1.0.0.json`（1,248 颗宝石），经 `pnpm validate:data` 校验并由 `GET /api/skills` 与 `/skills` 提供，同时接入全局搜索索引（`skill_gem`）。
+- **技能图鉴目录（`SkillCatalogSchema`）**：`src/domain/skills/` 定义主动技能与辅助宝石结构（含 `category`、`gemType`、`primaryAttribute`、`tier`、`naturalMaxLevel`、`reqStr/reqDex/reqInt`、`weaponRequirements`、`tags` 以及从 `src/Data/Skills/*.lua` 合并提取的 `description`、`castTime`、`critChance`、`cooldown`、`costManaRange`、`spiritReservation`、`manaMultiplier`），由 `pnpm import:poe2-skills` 从 `PathOfBuildingCommunity/PathOfBuilding-PoE2` 解析生成 `data/skills/poe2-1.0.0.json`（1,248 颗宝石），经 `pnpm validate:data` 校验并由 `GET /api/skills` 与 `/skills` 提供，同时接入全局搜索索引（`skill_gem`）。
+
+## 机制内容与技能数值深化（v1.5.1）
+
+- 新增 3 篇核实机制百科词条（已发布词条总计 **13 篇**）：`resistances-and-penetration`（175 抗性 / 77 穿透节点）、`flasks-and-charms`（153 药剂 / 27 护符节点）与 `minions-and-totems`（160 召唤物 / 91 图腾节点），全部关联真实官方天赋节点并通过 `pnpm validate:content` 发布门禁校验。
