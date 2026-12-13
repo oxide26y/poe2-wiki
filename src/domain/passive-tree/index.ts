@@ -23,3 +23,22 @@ export {
   type PassiveTreeMetadata,
   type PassiveTreeGraph,
 } from "./schema";
+
+export {
+  buildGraphIndex,
+  generateSyntheticBenchmarkGraph,
+  type AdjacencyEdge,
+  type PassiveGraphIndex,
+  type SyntheticBenchmarkOptions,
+} from "./graph";
+
+export {
+  shortestPathBfs,
+  shortestPathDijkstra,
+  solveSteinerApproxMst,
+  solveSteinerExact,
+  type PathfindingAlgorithm,
+  type PathfindingEdge,
+  type PathfindingResult,
+  type ExactSteinerOptions,
+} from "./pathfinding";
