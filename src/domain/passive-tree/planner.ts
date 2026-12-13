@@ -149,6 +149,29 @@ export function searchPassiveNodes(
   return scored.slice(0, limit).map((item) => item.node);
 }
 
+export type CanvasHighlightMode = "none" | "keystone" | "notable" | "jewel_socket" | "search";
+
+/** Compute highlighted node IDs for whole-tree cluster exploration on Canvas 2D. */
+export function computeHighlightedNodeIds(
+  graph: PassiveTreeGraph,
+  mode: CanvasHighlightMode,
+  searchQuery: string
+): Set<string> {
+  if (mode === "none") {
+    return new Set();
+  }
+  if (mode === "search") {
+    return new Set(searchPassiveNodes(graph, searchQuery, 200).map((node) => node.id));
+  }
+  const matched = new Set<string>();
+  for (const node of graph.nodes) {
+    if (node.kind === mode) {
+      matched.add(node.id);
+    }
+  }
+  return matched;
+}
+
 function computeNodeBenefit(node: PassiveNode, weights: Record<string, number>): number {
   let benefit = 0;
   for (const attr of node.attributes) {

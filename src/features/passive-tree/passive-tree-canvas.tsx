@@ -16,6 +16,7 @@ export interface PassiveTreeCanvasProps {
   targetNodeIds: string[];
   routeNodeIds: Set<string>;
   routeEdgeKeys: Set<string>;
+  highlightedNodeIds?: Set<string>;
   inspectedNodeId: string | null;
   focusRequest: FocusRequest | null;
   onSelectNode: (nodeId: string) => void;
@@ -95,6 +96,7 @@ export function PassiveTreeCanvas({
   targetNodeIds,
   routeNodeIds,
   routeEdgeKeys,
+  highlightedNodeIds,
   inspectedNodeId,
   focusRequest,
   onSelectNode,
@@ -273,6 +275,21 @@ export function PassiveTreeCanvas({
       const isTarget = targetSet.has(node.id);
       const isRoute = routeNodeIds.has(node.id);
       const isInspected = node.id === inspectedNodeId;
+      const hasClusterFilter = Boolean(highlightedNodeIds && highlightedNodeIds.size > 0);
+      const isHighlighted = hasClusterFilter ? highlightedNodeIds!.has(node.id) : false;
+
+      ctx.globalAlpha =
+        hasClusterFilter && !isHighlighted && !isRoute && !isStart && !isTarget && !isInspected
+          ? 0.25
+          : 1;
+
+      if (isHighlighted && !isRoute && !isStart && !isTarget) {
+        ctx.beginPath();
+        ctx.arc(x, y, radius + 4.5, 0, Math.PI * 2);
+        ctx.strokeStyle = "#f472b6";
+        ctx.lineWidth = Math.max(1.8, 2 / transform.zoom);
+        ctx.stroke();
+      }
 
       if (isRoute || isStart || isTarget) {
         ctx.beginPath();
@@ -299,12 +316,14 @@ export function PassiveTreeCanvas({
         ctx.fillStyle = isInspected ? "#fef08a" : "#d4d4d8";
         ctx.fillText(node.name, x, y + radius + 5);
       }
+      ctx.globalAlpha = 1;
     }
 
     ctx.restore();
   }, [
     graph.edges,
     graph.nodes,
+    highlightedNodeIds,
     hovered?.node.id,
     inspectedNodeId,
     nodesById,

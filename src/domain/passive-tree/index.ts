@@ -46,7 +46,9 @@ export {
 export {
   collectAttributeCatalog,
   searchPassiveNodes,
+  computeHighlightedNodeIds,
   planPassiveRoute,
+  type CanvasHighlightMode,
   type AttributeCatalogItem,
   type PlanRouteOptions,
   type AttributeSummaryItem,
@@ -105,3 +107,17 @@ export {
   type AscendancyCatalog,
   type AscendancyCatalogValidationResult,
 } from "./ascendancy";
+
+export {
+  SAVED_BUILD_LIBRARY_VERSION,
+  SAVED_BUILDS_STORAGE_KEY,
+  MAX_SAVED_BUILDS,
+  SavedPassiveBuildSchema,
+  SavedBuildLibrarySchema,
+  parseSavedBuildLibrary,
+  serializeSavedBuildLibrary,
+  upsertSavedBuild,
+  renameSavedBuild,
+  deleteSavedBuild,
+  type SavedPassiveBuild,
+} from "./build-library";

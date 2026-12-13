@@ -1,33 +1,52 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   AlertTriangle,
+  BookmarkPlus,
   CheckCircle2,
   Download,
   GitFork,
+  Pencil,
   RotateCcw,
   Scale,
   Search,
   Share2,
   Sparkles,
+  Trash2,
   Upload,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  SAVED_BUILDS_STORAGE_KEY,
   buildGraphIndex,
   collectAttributeCatalog,
   comparePassiveRoutes,
+  computeHighlightedNodeIds,
   createPassiveTreeExportBundle,
+  deleteSavedBuild,
   encodeShareQueryParams,
+  parseSavedBuildLibrary,
   planPassiveRoute,
+  renameSavedBuild,
   searchPassiveNodes,
+  serializeSavedBuildLibrary,
+  upsertSavedBuild,
   type AscendancyCatalog,
+  type CanvasHighlightMode,
   type PassiveNode,
   type PassiveTreeGraph,
   type PassiveTreeShareParams,
   type RoutePlanResult,
+  type SavedPassiveBuild,
 } from "@/domain/passive-tree";
 import { expandBilingualQuery } from "@/domain/search/synonyms";
 import {
@@ -75,6 +94,35 @@ function resolveRestoredPlanState(
     inspectedNodeId: focusNodeId ?? (startNodeId || null),
     focusNodeId,
   };
+}
+
+const SAVED_BUILDS_EVENT = "poe2-wiki-builds-updated";
+const HIGHLIGHT_QUICK_CHIPS = ["护盾", "暴击", "感电", "眩晕"];
+
+function subscribeSavedBuilds(callback: () => void): () => void {
+  window.addEventListener("storage", callback);
+  window.addEventListener(SAVED_BUILDS_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(SAVED_BUILDS_EVENT, callback);
+  };
+}
+
+function getSavedBuildsSnapshot(): string {
+  try {
+    return window.localStorage.getItem(SAVED_BUILDS_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function writeSavedBuildsToStorage(nextBuilds: readonly SavedPassiveBuild[]): void {
+  try {
+    window.localStorage.setItem(SAVED_BUILDS_STORAGE_KEY, serializeSavedBuildLibrary(nextBuilds));
+    window.dispatchEvent(new Event(SAVED_BUILDS_EVENT));
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
 }
 
 function canonicalEdgeKey(a: string, b: string): string {
@@ -138,6 +186,18 @@ export function PassiveTreePlanner({
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const [shareStatus, setShareStatus] = useState<string | null>(null);
+  const [highlightMode, setHighlightMode] = useState<CanvasHighlightMode>("none");
+  const [buildNameInput, setBuildNameInput] = useState("");
+  const [editingBuildId, setEditingBuildId] = useState<string | null>(null);
+  const [editingBuildName, setEditingBuildName] = useState("");
+  const [buildLibraryStatus, setBuildLibraryStatus] = useState<string | null>(null);
+
+  const savedBuildsRaw = useSyncExternalStore(
+    subscribeSavedBuilds,
+    getSavedBuildsSnapshot,
+    () => ""
+  );
+  const savedBuilds = useMemo(() => parseSavedBuildLibrary(savedBuildsRaw), [savedBuildsRaw]);
   const [savedBaselinePlan, setSavedBaselinePlan] = useState<{
     label: string;
     plan: RoutePlanResult;
@@ -160,6 +220,10 @@ export function PassiveTreePlanner({
   const searchSynonymTerms = useMemo(
     () => expandBilingualQuery(searchQuery).matchedSynonyms,
     [searchQuery]
+  );
+  const highlightedNodeIds = useMemo(
+    () => computeHighlightedNodeIds(dataset.graph, highlightMode, searchQuery),
+    [dataset.graph, highlightMode, searchQuery]
   );
 
   const route = useMemo(
@@ -477,6 +541,96 @@ export function PassiveTreePlanner({
     setShareStatus(`已生成分享链接（已同步浏览器地址栏：${pathWithQuery}）`);
   };
 
+  const handleSaveCurrentBuild = () => {
+    const fallbackName = activeAscendancyId
+      ? `${dataset.label.split("（")[0]} (${targetNodeIds.length} 目标)`
+      : `${dataset.graph.classStarts.find((cs) => cs.startNodeId === startNodeId)?.name ?? "Main"} 构筑 (${targetNodeIds.length} 目标)`;
+    const nextName = buildNameInput.trim() || fallbackName;
+    const entry: SavedPassiveBuild = {
+      id: `build-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: nextName.slice(0, 80),
+      datasetId: dataset.datasetId,
+      ascendancyId: activeAscendancyId,
+      startNodeId,
+      targetNodeIds,
+      pointBudget,
+      benefitWeights,
+      savedAt: new Date().toISOString().slice(0, 10),
+    };
+    writeSavedBuildsToStorage(upsertSavedBuild(savedBuilds, entry));
+    setBuildNameInput("");
+    setBuildLibraryStatus(`已保存本地构筑「${entry.name}」`);
+  };
+
+  const handleLoadSavedBuild = async (build: SavedPassiveBuild) => {
+    const sharePayload: PassiveTreeShareParams = {
+      start: build.startNodeId,
+      targets: build.targetNodeIds,
+      budget: build.pointBudget,
+    };
+    if (build.ascendancyId && ascendancyCatalog) {
+      const entry = ascendancyCatalog.ascendancies.find(
+        (a) => a.ascendancyId === build.ascendancyId
+      );
+      if (entry) {
+        activateDataset(createAscendancyDataset(entry), {
+          ascendancyId: entry.ascendancyId,
+          defaultBudget: build.pointBudget,
+          shareParams: sharePayload,
+          notice: `已加载本地构筑「${build.name}」`,
+        });
+        setBenefitWeights(build.benefitWeights);
+        return;
+      }
+    }
+    if (build.datasetId === "builtin-sample-10") {
+      activateDataset(initialDataset, {
+        defaultBudget: build.pointBudget,
+        shareParams: sharePayload,
+        notice: `已加载本地构筑「${build.name}」`,
+      });
+      setBenefitWeights(build.benefitWeights);
+      return;
+    }
+    const official = await fetchOfficialDataset();
+    activateDataset(official, {
+      defaultBudget: build.pointBudget,
+      shareParams: sharePayload,
+      notice: `已加载本地构筑「${build.name}」`,
+    });
+    setBenefitWeights(build.benefitWeights);
+  };
+
+  const handleCompareSavedBuild = (build: SavedPassiveBuild) => {
+    if (build.datasetId !== dataset.datasetId) {
+      setBuildLibraryStatus("请先切换至该构筑对应的数据源/升华盘后再设为对比基线。");
+      return;
+    }
+    const plan = planPassiveRoute(graphIndex, {
+      startNodeId: build.startNodeId,
+      targetNodeIds: build.targetNodeIds,
+      pointBudget: build.pointBudget,
+      benefitWeights: build.benefitWeights,
+    });
+    setSavedBaselinePlan({ label: build.name, plan });
+    setBuildLibraryStatus(`已将「${build.name}」设为 A04 对比基线`);
+  };
+
+  const handleConfirmRenameBuild = (id: string) => {
+    if (!editingBuildName.trim()) {
+      setEditingBuildId(null);
+      return;
+    }
+    writeSavedBuildsToStorage(renameSavedBuild(savedBuilds, id, editingBuildName));
+    setEditingBuildId(null);
+    setEditingBuildName("");
+  };
+
+  const handleDeleteSavedBuild = (build: SavedPassiveBuild) => {
+    writeSavedBuildsToStorage(deleteSavedBuild(savedBuilds, build.id));
+    setBuildLibraryStatus(`已删除构筑「${build.name}」`);
+  };
+
   const activeClassId =
     dataset.graph.classStarts.find((cs) => cs.startNodeId === startNodeId)?.classId ??
     dataset.graph.classStarts[0]?.classId ??
@@ -660,8 +814,60 @@ export function PassiveTreePlanner({
 
       {/* Main mobile-first 1-col -> desktop 2-col layout */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-        {/* Left: Canvas 2D + Inspected Node Inspector */}
+        {/* Left: Canvas 2D + Cluster Highlight Bar + Inspected Node Inspector */}
         <div className="min-w-0 space-y-4">
+          <section
+            data-testid="canvas-highlight-bar"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-xs"
+          >
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-zinc-400">画布集群高亮：</span>
+              {(
+                [
+                  ["none", "无高亮"],
+                  ["keystone", "基石"],
+                  ["notable", "核心"],
+                  ["jewel_socket", "珠宝槽"],
+                  ["search", "高亮搜索"],
+                ] as Array<[CanvasHighlightMode, string]>
+              ).map(([mode, label]) => (
+                <Button
+                  key={mode}
+                  type="button"
+                  size="sm"
+                  variant={highlightMode === mode ? "default" : "outline"}
+                  data-testid={`highlight-mode-${mode}`}
+                  onClick={() => setHighlightMode(mode)}
+                  className="h-7 px-2 text-xs"
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {HIGHLIGHT_QUICK_CHIPS.map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  data-testid={`highlight-chip-${chip}`}
+                  onClick={() => {
+                    setSearchQuery(chip);
+                    setHighlightMode("search");
+                  }}
+                  className="rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-[11px] text-zinc-300 hover:border-pink-400 hover:text-pink-300"
+                >
+                  #{chip}
+                </button>
+              ))}
+              {highlightMode !== "none" ? (
+                <span data-testid="highlight-match-count" className="text-pink-300 font-medium">
+                  已高亮 {highlightedNodeIds.size} 个
+                </span>
+              ) : null}
+            </div>
+          </section>
+
           <PassiveTreeCanvas
             key={dataset.datasetId}
             graph={dataset.graph}
@@ -669,6 +875,7 @@ export function PassiveTreePlanner({
             targetNodeIds={targetNodeIds}
             routeNodeIds={routeNodeSet}
             routeEdgeKeys={routeEdgeKeys}
+            highlightedNodeIds={highlightedNodeIds}
             inspectedNodeId={inspectedNodeId}
             focusRequest={focusRequest}
             onSelectNode={(nodeId) => setInspectedNodeId(nodeId)}
@@ -1205,6 +1412,137 @@ export function PassiveTreePlanner({
                 仅方案 B 节点（{comparison.onlyInB.length}）：
                 {comparison.onlyInB.length > 0 ? comparison.onlyInB.join(", ") : "无"}
               </p>
+            </div>
+          </section>
+
+          {/* v1.2.0 Local Saved BD Build Library */}
+          <section
+            data-testid="build-library-panel"
+            className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
+                <BookmarkPlus className="h-4 w-4 text-amber-400" aria-hidden />
+                <span>本地 BD 方案库（{savedBuilds.length}）</span>
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={buildNameInput}
+                onChange={(e) => setBuildNameInput(e.target.value)}
+                placeholder="输入构筑方案名称..."
+                data-testid="build-name-input"
+                className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="default"
+                data-testid="save-build-btn"
+                onClick={handleSaveCurrentBuild}
+                className="h-8 text-xs shrink-0"
+              >
+                保存当前方案
+              </Button>
+            </div>
+
+            {buildLibraryStatus ? (
+              <p data-testid="build-library-status" className="text-xs text-emerald-300">
+                {buildLibraryStatus}
+              </p>
+            ) : null}
+
+            <div
+              data-testid="saved-builds-list"
+              className="space-y-2 max-h-60 overflow-y-auto pr-1"
+            >
+              {savedBuilds.length === 0 ? (
+                <p className="text-xs text-zinc-500">
+                  暂无本地收藏方案；配置目标后可保存至浏览器本地存储。
+                </p>
+              ) : (
+                savedBuilds.map((build) => (
+                  <div
+                    key={build.id}
+                    data-testid={`saved-build-${build.id}`}
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 p-2.5 text-xs space-y-2"
+                  >
+                    {editingBuildId === build.id ? (
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={editingBuildName}
+                          onChange={(e) => setEditingBuildName(e.target.value)}
+                          className="min-w-0 flex-1 rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs text-zinc-100"
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => handleConfirmRenameBuild(build.id)}
+                          className="h-6 px-2 text-[11px]"
+                        >
+                          确定
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-zinc-100 truncate">{build.name}</span>
+                        <span className="text-[11px] text-zinc-400 shrink-0">
+                          {build.targetNodeIds.length} 目标 · {build.pointBudget} 点
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        data-testid={`load-build-${build.id}`}
+                        onClick={() => handleLoadSavedBuild(build)}
+                        className="h-6 px-2 text-[11px]"
+                      >
+                        加载
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        data-testid={`compare-build-${build.id}`}
+                        onClick={() => handleCompareSavedBuild(build)}
+                        className="h-6 px-2 text-[11px]"
+                      >
+                        设为对比基线
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        data-testid={`rename-build-${build.id}`}
+                        onClick={() => {
+                          setEditingBuildId(build.id);
+                          setEditingBuildName(build.name);
+                        }}
+                        className="h-6 px-1.5 text-[11px]"
+                      >
+                        <Pencil className="h-3 w-3" aria-hidden />
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        data-testid={`delete-build-${build.id}`}
+                        onClick={() => handleDeleteSavedBuild(build)}
+                        className="h-6 px-1.5 text-[11px] text-red-300 hover:text-red-200"
+                      >
+                        <Trash2 className="h-3 w-3" aria-hidden />
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </section>
         </aside>
