@@ -496,14 +496,14 @@ export function PassiveTreeCanvas({
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-2 sm:p-3">
         <div className="flex items-center gap-1.5">
           <Button
             type="button"
             size="sm"
             variant="outline"
             data-testid="zoom-in"
-            className="min-h-[40px] sm:min-h-[36px]"
+            className="min-h-[40px] px-2.5 sm:min-h-[36px] sm:px-3"
             onClick={() => {
               hasUserInteractedRef.current = true;
               setTransform((t) => ({ ...t, zoom: Math.min(3, Number((t.zoom * 1.2).toFixed(3))) }));
@@ -517,7 +517,7 @@ export function PassiveTreeCanvas({
             size="sm"
             variant="outline"
             data-testid="zoom-out"
-            className="min-h-[40px] sm:min-h-[36px]"
+            className="min-h-[40px] px-2.5 sm:min-h-[36px] sm:px-3"
             onClick={() => {
               hasUserInteractedRef.current = true;
               setTransform((t) => ({
@@ -534,7 +534,7 @@ export function PassiveTreeCanvas({
             size="sm"
             variant="outline"
             data-testid="zoom-reset"
-            className="min-h-[40px] sm:min-h-[36px]"
+            className="min-h-[40px] px-2.5 sm:min-h-[36px] sm:px-3"
             onClick={() => {
               hasUserInteractedRef.current = true;
               setTransform(computeFitTransform(graph, viewportSize.width, viewportSize.height));
@@ -545,7 +545,10 @@ export function PassiveTreeCanvas({
           </Button>
         </div>
 
-        <span className="text-xs text-zinc-400" data-testid="canvas-transform">
+        <span
+          className="text-[11px] sm:text-xs tabular-nums text-zinc-400"
+          data-testid="canvas-transform"
+        >
           节点 {graph.nodes.length} · 边 {graph.edges.length} · x={Math.round(transform.x)} · y=
           {Math.round(transform.y)} · zoom={transform.zoom.toFixed(2)}
         </span>
@@ -591,7 +594,7 @@ export function PassiveTreeCanvas({
         ) : null}
       </div>
 
-      <div className="flex flex-wrap gap-3 text-xs text-zinc-400">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-zinc-400">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
           起点
@@ -604,7 +607,9 @@ export function PassiveTreeCanvas({
           <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
           规划路线
         </span>
-        <span>提示：拖拽平移 · 滚轮/双指缩放 · 单击查看 · 双击设/取消目标</span>
+        <span className="rounded-md bg-zinc-900/60 px-2.5 py-1 text-[11px] leading-snug text-zinc-400">
+          拖拽平移 · 双指/滚轮缩放 · 单击查看 · 双击设目标
+        </span>
       </div>
     </div>
   );

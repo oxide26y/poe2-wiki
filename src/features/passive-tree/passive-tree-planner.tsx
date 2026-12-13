@@ -707,9 +707,9 @@ export function PassiveTreePlanner({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 focus-within:ring-2 focus-within:ring-amber-400">
-              <Upload className="h-3.5 w-3.5 text-amber-400" aria-hidden />
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+            <label className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 focus-within:ring-2 focus-within:ring-amber-400">
+              <Upload className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden />
               <span>导入 JSON</span>
               <input
                 type="file"
@@ -725,9 +725,9 @@ export function PassiveTreePlanner({
               variant="outline"
               data-testid="export-json-btn"
               onClick={handleExportJson}
-              className="h-8 text-xs"
+              className="h-auto min-h-[38px] justify-center px-3 py-1.5 text-xs"
             >
-              <Download className="h-3.5 w-3.5 text-amber-400" aria-hidden />
+              <Download className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden />
               <span>导出 JSON</span>
             </Button>
             <Button
@@ -736,9 +736,9 @@ export function PassiveTreePlanner({
               variant="outline"
               data-testid="copy-share-url-btn"
               onClick={handleCopyShareUrl}
-              className="h-8 text-xs"
+              className="h-auto min-h-[38px] justify-center px-3 py-1.5 text-xs"
             >
-              <Share2 className="h-3.5 w-3.5 text-amber-400" aria-hidden />
+              <Share2 className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden />
               <span>复制分享链接</span>
             </Button>
             <Button
@@ -748,9 +748,9 @@ export function PassiveTreePlanner({
               data-testid="export-png-btn"
               disabled={exportingPng}
               onClick={handleExportPng}
-              className="h-8 text-xs"
+              className="h-auto min-h-[38px] justify-center px-3 py-1.5 text-xs"
             >
-              <ImageIcon className="h-3.5 w-3.5 text-amber-400" aria-hidden />
+              <ImageIcon className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden />
               <span>{exportingPng ? "生成中..." : "导出分享图"}</span>
             </Button>
           </div>
@@ -774,8 +774,8 @@ export function PassiveTreePlanner({
           </p>
         ) : null}
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-zinc-400">数据源切换：</span>
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0">
+          <span className="shrink-0 text-xs text-zinc-400">数据源切换：</span>
           <Button
             type="button"
             size="sm"
@@ -785,6 +785,7 @@ export function PassiveTreePlanner({
             data-testid="dataset-official-poe2"
             disabled={officialLoading}
             onClick={handleSelectOfficialDataset}
+            className="shrink-0"
           >
             PoE2 1.0.0 官方树
           </Button>
@@ -794,6 +795,7 @@ export function PassiveTreePlanner({
             variant={dataset.datasetId === "builtin-sample-10" ? "default" : "outline"}
             data-testid="dataset-sample-10"
             onClick={() => activateDataset(initialDataset)}
+            className="shrink-0"
           >
             10 节点示例
           </Button>
@@ -803,6 +805,7 @@ export function PassiveTreePlanner({
             variant={dataset.datasetId === "synthetic-500" ? "default" : "outline"}
             data-testid="dataset-synthetic-500"
             onClick={() => activateDataset(createSyntheticDataset(500))}
+            className="shrink-0"
           >
             500 节点合成
           </Button>
@@ -812,6 +815,7 @@ export function PassiveTreePlanner({
             variant={dataset.datasetId === "synthetic-1600" ? "default" : "outline"}
             data-testid="dataset-synthetic-1600"
             onClick={() => activateDataset(createSyntheticDataset(1600))}
+            className="shrink-0"
           >
             1600 节点合成
           </Button>
@@ -858,16 +862,38 @@ export function PassiveTreePlanner({
         </section>
       ) : null}
 
+      {/* Sticky mobile quick-jump navigation strip */}
+      <nav
+        data-testid="mobile-planner-quick-nav"
+        aria-label="移动端规划区快速跳转"
+        className="sticky top-14 z-20 -mx-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-lg border border-zinc-800 bg-zinc-950/90 px-2.5 py-2 backdrop-blur lg:hidden"
+      >
+        {[
+          { href: "#planner-canvas", label: "天赋画布" },
+          { href: "#planner-search", label: "节点搜索" },
+          { href: "#planner-route", label: "路线结果" },
+          { href: "#planner-compare", label: "方案对比" },
+        ].map((item) => (
+          <a
+            key={item.href}
+            href={item.href}
+            className="inline-flex min-h-[34px] shrink-0 items-center rounded-md border border-zinc-700/80 bg-zinc-900 px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-amber-400/60 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
       {/* Main mobile-first 1-col -> desktop 2-col layout */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         {/* Left: Canvas 2D + Cluster Highlight Bar + Inspected Node Inspector */}
-        <div className="min-w-0 space-y-4">
+        <div id="planner-canvas" className="min-w-0 space-y-4 scroll-mt-28">
           <section
             data-testid="canvas-highlight-bar"
             className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-xs"
           >
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-zinc-400">画布集群高亮：</span>
+            <div className="flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:w-auto sm:flex-wrap sm:pb-0">
+              <span className="shrink-0 text-zinc-400">画布集群高亮：</span>
               {(
                 [
                   ["none", "无高亮"],
@@ -884,14 +910,14 @@ export function PassiveTreePlanner({
                   variant={highlightMode === mode ? "default" : "outline"}
                   data-testid={`highlight-mode-${mode}`}
                   onClick={() => setHighlightMode(mode)}
-                  className="h-7 px-2 text-xs"
+                  className="h-7 shrink-0 px-2.5 text-xs"
                 >
                   {label}
                 </Button>
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:w-auto sm:flex-wrap sm:pb-0">
               {HIGHLIGHT_QUICK_CHIPS.map((chip) => (
                 <button
                   key={chip}
@@ -901,13 +927,16 @@ export function PassiveTreePlanner({
                     setSearchQuery(chip);
                     setHighlightMode("search");
                   }}
-                  className="rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-[11px] text-zinc-300 hover:border-pink-400 hover:text-pink-300"
+                  className="min-h-[28px] shrink-0 rounded border border-zinc-700 bg-zinc-950 px-2.5 py-0.5 text-[11px] text-zinc-300 hover:border-pink-400 hover:text-pink-300"
                 >
                   #{chip}
                 </button>
               ))}
               {highlightMode !== "none" ? (
-                <span data-testid="highlight-match-count" className="text-pink-300 font-medium">
+                <span
+                  data-testid="highlight-match-count"
+                  className="shrink-0 tabular-nums text-pink-300 font-medium"
+                >
                   已高亮 {highlightedNodeIds.size} 个
                 </span>
               ) : null}
@@ -963,13 +992,17 @@ export function PassiveTreePlanner({
                 <p className="text-zinc-400">
                   类型：{inspectedNode.kind} · 点数代价：{inspectedNode.cost}
                 </p>
-                {inspectedNode.description ? <p>{inspectedNode.description}</p> : null}
+                {inspectedNode.description ? (
+                  <p className="leading-relaxed break-words text-zinc-300">
+                    {inspectedNode.description}
+                  </p>
+                ) : null}
                 {inspectedNode.attributes.length > 0 ? (
                   <ul className="flex flex-wrap gap-2 pt-1">
                     {inspectedNode.attributes.map((attr) => (
                       <li
                         key={attr.key}
-                        className="rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-zinc-200"
+                        className="rounded border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-xs leading-snug break-words text-zinc-200"
                       >
                         {formatAttrLabel(attr.key, attr.label)}: +{attr.value}
                         {attr.unit ?? ""}
@@ -985,7 +1018,10 @@ export function PassiveTreePlanner({
         {/* Right: T03 Search, T04 Start/Targets, A03 Budget/Weights, A02 Route Summary */}
         <aside className="min-w-0 space-y-4">
           {/* T03 Search & Locate */}
-          <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
+          <section
+            id="planner-search"
+            className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3 scroll-mt-28"
+          >
             <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
               <Search className="h-4 w-4 text-amber-400" aria-hidden />
               <span>节点搜索与定位（T03）</span>
@@ -1104,7 +1140,7 @@ export function PassiveTreePlanner({
                 data-testid="ascendancy-panel"
                 className="space-y-2 rounded-lg border border-zinc-800 bg-zinc-950/70 p-3"
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <label htmlFor="ascendancy-select" className="text-xs font-medium text-zinc-300">
                     升华天赋盘（PoE2 1.0.0 · {ascendancyCatalog.ascendancies.length} 分支）
                   </label>
@@ -1113,7 +1149,7 @@ export function PassiveTreePlanner({
                       type="button"
                       data-testid="return-main-tree-btn"
                       onClick={() => handleAscendancyChange("")}
-                      className="text-xs text-amber-400 hover:underline"
+                      className="shrink-0 text-xs text-amber-400 hover:underline"
                     >
                       返回主天赋树
                     </button>
@@ -1135,14 +1171,14 @@ export function PassiveTreePlanner({
                 </select>
 
                 {currentClassAscendancies.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0">
                     {currentClassAscendancies.map((asc) => (
                       <button
                         key={asc.ascendancyId}
                         type="button"
                         data-testid={`quick-asc-${asc.ascendancyId}`}
                         onClick={() => handleAscendancyChange(asc.ascendancyId)}
-                        className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-[11px] text-zinc-200 hover:border-amber-400 hover:text-amber-300"
+                        className="min-h-[32px] shrink-0 rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] text-zinc-200 hover:border-amber-400 hover:text-amber-300"
                       >
                         {asc.name}
                       </button>
@@ -1238,21 +1274,26 @@ export function PassiveTreePlanner({
 
             {attributeCatalog.length > 0 ? (
               <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs text-zinc-400">属性收益权重（非负，影响路线偏好）</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="min-w-0 text-xs text-zinc-400">
+                    属性收益权重（非负，影响路线偏好）
+                  </p>
                   <button
                     type="button"
                     data-testid="toggle-attr-en"
                     onClick={() => setShowRawAttributeLabels((prev) => !prev)}
-                    className="rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-[11px] text-zinc-300 hover:border-amber-400/50 hover:text-amber-300"
+                    className="shrink-0 rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-[11px] text-zinc-300 hover:border-amber-400/50 hover:text-amber-300"
                   >
                     {showRawAttributeLabels ? "中文译名" : "英文原文"}
                   </button>
                 </div>
-                <div className="max-h-40 overflow-y-auto space-y-2 pr-1">
+                <div className="max-h-52 overflow-y-auto space-y-2 pr-1">
                   {attributeCatalog.map((attr) => (
-                    <div key={attr.key} className="flex items-center justify-between gap-2 text-xs">
-                      <label htmlFor={`weight-${attr.key}`} className="truncate text-zinc-300">
+                    <div key={attr.key} className="flex items-center justify-between gap-2.5 text-xs">
+                      <label
+                        htmlFor={`weight-${attr.key}`}
+                        className="min-w-0 flex-1 break-words leading-snug text-zinc-300"
+                      >
                         {formatAttrLabel(attr.key, attr.label)}
                       </label>
                       <input
@@ -1269,7 +1310,7 @@ export function PassiveTreePlanner({
                             [attr.key]: Number.isFinite(nextVal) && nextVal >= 0 ? nextVal : 0,
                           }));
                         }}
-                        className="w-20 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-right text-zinc-100"
+                        className="w-20 shrink-0 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-right tabular-nums text-zinc-100"
                       />
                     </div>
                   ))}
@@ -1279,7 +1320,10 @@ export function PassiveTreePlanner({
           </section>
 
           {/* A02 + A03 Route Output */}
-          <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
+          <section
+            id="planner-route"
+            className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3 scroll-mt-28"
+          >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-zinc-100">路线规划结果（A02 / A03）</h2>
               <span
@@ -1307,20 +1351,20 @@ export function PassiveTreePlanner({
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
+                  <div className="min-w-0 rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
                     <p className="text-zinc-400">已分配点数（共享仅计1次）</p>
                     <p
                       data-testid="allocated-points"
-                      className="mt-1 text-lg font-bold text-zinc-50"
+                      className="mt-1 text-lg font-bold tabular-nums text-zinc-50"
                     >
                       {route.allocatedPoints}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
+                  <div className="min-w-0 rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
                     <p className="text-zinc-400">加权收益分</p>
                     <p
                       data-testid="benefit-score"
-                      className="mt-1 text-lg font-bold text-amber-300"
+                      className="mt-1 text-lg font-bold tabular-nums text-amber-300"
                     >
                       {route.totalBenefitScore.toFixed(1)}
                     </p>
@@ -1338,16 +1382,18 @@ export function PassiveTreePlanner({
                 ) : null}
 
                 {route.attributeSummary.length > 0 ? (
-                  <div className="space-y-1 text-xs">
+                  <div className="space-y-1.5 text-xs">
                     <p className="text-zinc-400">累计属性收益</p>
-                    <ul data-testid="attribute-summary-list" className="space-y-1">
+                    <ul data-testid="attribute-summary-list" className="space-y-1.5">
                       {route.attributeSummary.map((item) => (
                         <li
                           key={item.key}
-                          className="flex items-center justify-between text-zinc-300"
+                          className="flex items-start justify-between gap-3 rounded border border-zinc-800/70 bg-zinc-950/60 px-2.5 py-1.5"
                         >
-                          <span>{formatAttrLabel(item.key, item.label)}</span>
-                          <span className="font-medium text-zinc-100">
+                          <span className="min-w-0 flex-1 break-words leading-snug text-zinc-300">
+                            {formatAttrLabel(item.key, item.label)}
+                          </span>
+                          <span className="shrink-0 tabular-nums font-medium text-zinc-100">
                             +{item.totalValue}
                             {item.unit ?? ""}
                           </span>
@@ -1362,15 +1408,16 @@ export function PassiveTreePlanner({
 
           {/* A04 Route Comparison */}
           <section
+            id="planner-compare"
             data-testid="route-compare-panel"
-            className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3"
+            className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3 scroll-mt-28"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-1.5 text-sm font-semibold text-zinc-100">
                 <Scale className="h-4 w-4 text-amber-400" aria-hidden />
                 <span>路线方案比较（A04）</span>
               </h2>
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <Button
                   type="button"
                   size="sm"
@@ -1411,7 +1458,7 @@ export function PassiveTreePlanner({
                 variant={previewScheme === "A" ? "default" : "outline"}
                 data-testid="preview-route-a"
                 onClick={() => setPreviewScheme("A")}
-                className="h-7 px-2.5 text-xs"
+                className="h-auto min-h-[30px] max-w-full whitespace-normal px-2.5 py-1 text-left text-xs leading-snug"
               >
                 预览方案 A（{comparison.labelA}）
               </Button>
@@ -1421,31 +1468,34 @@ export function PassiveTreePlanner({
                 variant={previewScheme === "B" ? "default" : "outline"}
                 data-testid="preview-route-b"
                 onClick={() => setPreviewScheme("B")}
-                className="h-7 px-2.5 text-xs"
+                className="h-auto min-h-[30px] max-w-full whitespace-normal px-2.5 py-1 text-left text-xs leading-snug"
               >
                 预览方案 B（{comparison.labelB}）
               </Button>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
+              <div className="min-w-0 rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
                 <p className="text-zinc-400">点数对比（A → B）</p>
-                <p data-testid="compare-points-delta" className="mt-1 font-semibold text-zinc-100">
+                <p
+                  data-testid="compare-points-delta"
+                  className="mt-1 break-words font-semibold tabular-nums text-zinc-100"
+                >
                   {comparison.pointsA} → {comparison.pointsB}（
                   {comparison.pointsDelta >= 0
                     ? `+${comparison.pointsDelta}`
                     : comparison.pointsDelta}
                   ）
                 </p>
-                <p className="mt-0.5 text-[11px] text-zinc-400">
+                <p className="mt-0.5 break-words text-[11px] tabular-nums text-zinc-400">
                   可行性：{comparison.feasibilityA} / {comparison.feasibilityB}
                 </p>
               </div>
-              <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
+              <div className="min-w-0 rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
                 <p className="text-zinc-400">收益分对比（A → B）</p>
                 <p
                   data-testid="compare-benefit-delta"
-                  className="mt-1 font-semibold text-amber-300"
+                  className="mt-1 break-words font-semibold tabular-nums text-amber-300"
                 >
                   {comparison.benefitScoreA.toFixed(1)} → {comparison.benefitScoreB.toFixed(1)}（
                   {comparison.benefitScoreDelta >= 0
@@ -1453,18 +1503,18 @@ export function PassiveTreePlanner({
                     : comparison.benefitScoreDelta.toFixed(1)}
                   ）
                 </p>
-                <p className="mt-0.5 text-[11px] text-zinc-400">
+                <p className="mt-0.5 text-[11px] tabular-nums text-zinc-400">
                   共享节点：{comparison.sharedNodeIds.length}
                 </p>
               </div>
             </div>
 
             <div className="space-y-1 text-xs text-zinc-400">
-              <p data-testid="compare-only-a" className="truncate">
+              <p data-testid="compare-only-a" className="min-w-0 break-words leading-snug">
                 仅方案 A 节点（{comparison.onlyInA.length}）：
                 {comparison.onlyInA.length > 0 ? comparison.onlyInA.join(", ") : "无"}
               </p>
-              <p data-testid="compare-only-b" className="truncate">
+              <p data-testid="compare-only-b" className="min-w-0 break-words leading-snug">
                 仅方案 B 节点（{comparison.onlyInB.length}）：
                 {comparison.onlyInB.length > 0 ? comparison.onlyInB.join(", ") : "无"}
               </p>
@@ -1483,14 +1533,14 @@ export function PassiveTreePlanner({
               </h2>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 type="text"
                 value={buildNameInput}
                 onChange={(e) => setBuildNameInput(e.target.value)}
                 placeholder="输入构筑方案名称..."
                 data-testid="build-name-input"
-                className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                className="min-w-[160px] flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
               />
               <Button
                 type="button"
@@ -1543,9 +1593,11 @@ export function PassiveTreePlanner({
                         </Button>
                       </div>
                     ) : (
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-zinc-100 truncate">{build.name}</span>
-                        <span className="text-[11px] text-zinc-400 shrink-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="min-w-0 flex-1 break-words font-semibold leading-snug text-zinc-100">
+                          {build.name}
+                        </span>
+                        <span className="shrink-0 tabular-nums text-[11px] text-zinc-400">
                           {build.targetNodeIds.length} 目标 · {build.pointBudget} 点
                         </span>
                       </div>
@@ -1558,7 +1610,7 @@ export function PassiveTreePlanner({
                         variant="outline"
                         data-testid={`load-build-${build.id}`}
                         onClick={() => handleLoadSavedBuild(build)}
-                        className="h-6 px-2 text-[11px]"
+                        className="h-7 px-2.5 text-[11px]"
                       >
                         加载
                       </Button>
@@ -1568,7 +1620,7 @@ export function PassiveTreePlanner({
                         variant="outline"
                         data-testid={`compare-build-${build.id}`}
                         onClick={() => handleCompareSavedBuild(build)}
-                        className="h-6 px-2 text-[11px]"
+                        className="h-7 px-2.5 text-[11px]"
                       >
                         设为对比基线
                       </Button>
@@ -1581,7 +1633,7 @@ export function PassiveTreePlanner({
                           setEditingBuildId(build.id);
                           setEditingBuildName(build.name);
                         }}
-                        className="h-6 px-1.5 text-[11px]"
+                        className="h-7 w-7 p-0 text-[11px]"
                       >
                         <Pencil className="h-3 w-3" aria-hidden />
                       </Button>
@@ -1591,7 +1643,7 @@ export function PassiveTreePlanner({
                         variant="ghost"
                         data-testid={`delete-build-${build.id}`}
                         onClick={() => handleDeleteSavedBuild(build)}
-                        className="h-6 px-1.5 text-[11px] text-red-300 hover:text-red-200"
+                        className="h-7 w-7 p-0 text-[11px] text-red-300 hover:text-red-200"
                       >
                         <Trash2 className="h-3 w-3" aria-hidden />
                       </Button>
