@@ -90,15 +90,23 @@ describe("Wiki frontmatter & collection validation (v0.2.0)", () => {
     }
   });
 
-  it("loads repository content/mechanics/ with 6 published articles and excludes drafts", async () => {
+  it("loads repository content/mechanics/ with 10 published articles and excludes drafts", async () => {
     const allResult = await loadAndValidateWikiArticles();
     expect(allResult.ok).toBe(true);
     if (!allResult.ok) return;
 
-    expect(allResult.articles.length).toBeGreaterThanOrEqual(7);
+    expect(allResult.articles.length).toBeGreaterThanOrEqual(11);
     const published = await getPublishedWikiArticles();
-    expect(published).toHaveLength(6);
-    expect(published.some((a) => a.frontmatter.id === "energy-shield")).toBe(true);
+    expect(published).toHaveLength(10);
+    for (const id of [
+      "energy-shield",
+      "critical-and-accuracy",
+      "spirit-and-mana",
+      "ignite-bleed-poison",
+      "recoup-and-leech",
+    ]) {
+      expect(published.some((a) => a.frontmatter.id === id)).toBe(true);
+    }
     expect(published.some((a) => a.frontmatter.id === "draft-endgame-atlas")).toBe(false);
   });
 });

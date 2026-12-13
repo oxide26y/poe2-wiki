@@ -21,8 +21,18 @@ export const POE2_SYNONYM_GROUPS: readonly (readonly string[])[] = [
   ["物理伤害", "physical damage"],
   ["元素伤害", "elemental damage"],
   ["暴击", "crit", "critical"],
+  ["命中", "accuracy"],
+  ["必中", "resolute technique"],
   ["生命", "血量", "life", "hp"],
   ["魔力", "蓝量", "mana"],
+  ["精魂", "spirit"],
+  ["流血", "bleed", "bleeding"],
+  ["中毒", "毒", "poison"],
+  ["异灵之体", "ci", "chaos inoculation"],
+  ["瓦尔冥约", "vaal pact"],
+  ["受击回馈", "回馈", "recoup"],
+  ["偷取", "吸血", "leech"],
+  ["先祖契约", "ancestral bond"],
 ];
 
 export interface ExpandedBilingualQuery {

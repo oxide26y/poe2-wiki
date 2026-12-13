@@ -1,5 +1,12 @@
 # 变更记录
 
+## [1.0.0] - 2026-12-14
+### Added
+- **Web MVP 正式版封版（v1.0.0）**：
+  - **搜索结果高亮与 URL 同步**：新增纯 TS `highlight.ts`（`buildHighlightTerms` / `splitHighlightSegments`），在 `/search` 对命中的中英文词元与同义词高亮展示 `<mark>`，输入与类型筛选实时同步 `?q=&type=` 查询参数，并扩充精魂、暴击/命中、流血/中毒/CI、偷取/受击回馈与瓦尔冥约双语同义词组。
+  - **机制百科扩充至 10 篇已核实词条**：严格基于 PoE2 `1.0.0` 官方导出新增 `critical-and-accuracy`、`spirit-and-mana`、`ignite-bleed-poison`、`recoup-and-leech`（均通过 `pnpm validate:content` 节点与跨篇引用门禁）。
+  - **SEO 与版本元数据**：新增 `src/app/robots.ts`（开放全站检索并屏蔽 `/api/`，关联 `/sitemap.xml`），补齐 `metadataBase`、Canonical 与 OpenGraph 元信息，并将实景 **4,481 节点 / 5,181 边** 性能基准（平均寻路 `8.172ms`）记录于 `A05-BENCHMARK-REPORT.md`。
+
 ## [0.4.0] - 2026-12-14
 ### Added
 - **天赋树规划器深度增强（Direction 2）**：

@@ -13,6 +13,7 @@ test.describe("Mechanics Wiki (v0.2.0) & Unified Bilingual Search (v0.3.0)", () 
 
     await expect(page.getByTestId("search-index-ready")).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId("search-synonyms")).toContainText("energy shield");
+    await expect(page.getByTestId("search-highlight").first()).toBeVisible();
 
     const energyShieldHit = page.getByTestId("search-result-wiki:energy-shield");
     await expect(energyShieldHit).toBeVisible();
@@ -54,7 +55,9 @@ test.describe("Mechanics Wiki (v0.2.0) & Unified Bilingual Search (v0.3.0)", () 
     await expect(page.getByTestId("global-search-empty")).toBeVisible();
 
     await input.fill("狂热誓言");
+    expect(new URL(page.url()).searchParams.get("q")).toBe("狂热誓言");
     await page.getByTestId("search-kind-passive").click();
+    expect(new URL(page.url()).searchParams.get("type")).toBe("passive_node");
     const zealotNodeHit = page.getByTestId("search-result-node:52");
     await expect(zealotNodeHit).toBeVisible();
     await zealotNodeHit.click();
@@ -69,5 +72,17 @@ test.describe("Mechanics Wiki (v0.2.0) & Unified Bilingual Search (v0.3.0)", () 
       innerWidth: window.innerWidth,
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+
+    // SEO robots.txt & sitemap.xml verification
+    const robotsRes = await page.request.get("/robots.txt");
+    expect(robotsRes.status()).toBe(200);
+    expect(await robotsRes.text()).toContain("sitemap.xml");
+
+    const sitemapRes = await page.request.get("/sitemap.xml");
+    expect(sitemapRes.status()).toBe(200);
+    const sitemapText = await sitemapRes.text();
+    expect(sitemapText).toContain("/wiki/energy-shield");
+    expect(sitemapText).toContain("/wiki/recoup-and-leech");
+    expect(sitemapText).not.toContain("draft-endgame-atlas");
   });
 });

@@ -15,3 +15,4 @@ export {
   type UnifiedSearchItem,
   type UnifiedSearchResponse,
 } from "./engine";
+export { buildHighlightTerms, splitHighlightSegments, type HighlightSegment } from "./highlight";

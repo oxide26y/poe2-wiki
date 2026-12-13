@@ -216,6 +216,48 @@ async function main(): Promise<void> {
   console.log(
     `[SCALE-1600] export+reimport: bytes=${Buffer.byteLength(serialized, "utf8")} roundTripTime=${roundTripMs.toFixed(3)}ms`
   );
+
+  // 4. Official PoE2 1.0.0 passive tree (4,481 nodes, 5,181 edges) benchmark
+  const officialRaw = await fs.readFile(
+    path.join(process.cwd(), "data", "passive-tree", "poe2-1.0.0.json"),
+    "utf8"
+  );
+  const officialGraph = JSON.parse(officialRaw) as PassiveTreeGraph;
+  const tOffIndexStart = nowMs();
+  const officialIndex = buildGraphIndex(officialGraph);
+  const offIndexMs = nowMs() - tOffIndexStart;
+
+  const tOffSearchStart = nowMs();
+  const offHitsCn = searchPassiveNodes(officialGraph, "狂热誓言", 20);
+  const offHitsEn = searchPassiveNodes(officialGraph, "Zealot's Oath", 20);
+  const offSearchMs = (nowMs() - tOffSearchStart) / 2;
+
+  const offRouteTimes: number[] = [];
+  let lastOffPlan = planPassiveRoute(officialIndex, {
+    startNodeId: "47175",
+    targetNodeIds: ["52", "4", "14540"],
+    pointBudget: 120,
+  });
+  offRouteTimes.push(lastOffPlan.elapsedMs);
+  for (let i = 0; i < 4; i++) {
+    lastOffPlan = planPassiveRoute(officialIndex, {
+      startNodeId: "47175",
+      targetNodeIds: ["52", "4", "14540"],
+      pointBudget: 120,
+    });
+    offRouteTimes.push(lastOffPlan.elapsedMs);
+  }
+  const avgOffRouteMs = offRouteTimes.reduce((acc, item) => acc + item, 0) / offRouteTimes.length;
+
+  console.log(
+    `[OFFICIAL-4481] index=${offIndexMs.toFixed(3)}ms nodes=${officialGraph.nodes.length} edges=${officialGraph.edges.length}`
+  );
+  console.log(
+    `[OFFICIAL-4481] searchAvg=${offSearchMs.toFixed(3)}ms hitsCn=${offHitsCn.length} hitsEn=${offHitsEn.length}`
+  );
+  console.log(
+    `[OFFICIAL-4481] 3-target-route(47175->52,4,14540): reachable=${lastOffPlan.reachable} points=${lastOffPlan.allocatedPoints} avgTime=${avgOffRouteMs.toFixed(3)}ms`
+  );
 }
 
 void main();

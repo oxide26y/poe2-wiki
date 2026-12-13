@@ -24,3 +24,11 @@
 | 节点关键词检索 | `searchPassiveNodes(graph, "基石", 25)` | `hits=4` | `1.458 ms` |
 | 双方案比较（A04） | `comparePassiveRoutes`（5 目标基线 vs 加权） | `shared=44`，`pointsDelta=1` | `0.215 ms` |
 | 导出包序列化 + 重导入 | `1,600` 节点全图含路径与 AI 摘要 | `bytes=558694`（约 545.6 KB） | `28.408 ms` |
+
+## 3. 官方 PoE2 1.0.0 实景规模基准（4,481 节点 / 5,181 边，`pnpm bench:a05`）
+
+| 基准项 | 规模与配置 | 实测结果 | 实测耗时 |
+|---|---|---|---:|
+| 邻接索引构建 | `data/passive-tree/poe2-1.0.0.json` 全图 | `nodes=4481`，`edges=5181` | `4.012 ms` |
+| 中英文双语检索 | `"狂热誓言"` / `"Zealot's Oath"` 平均检索 | `hitsCn=1`，`hitsEn=1` | `9.958 ms` |
+| 3 目标多点连通规划 | `47175`（Warrior）→ `52 / 4 / 14540`（5 轮均值） | `reachable=true`，`points=45` | `8.172 ms` |

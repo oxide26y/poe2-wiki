@@ -6,12 +6,35 @@ import type MiniSearch from "minisearch";
 import { AlertTriangle, BookOpen, GitFork, Search, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  buildHighlightTerms,
   loadMiniSearchIndex,
   runUnifiedSearch,
+  splitHighlightSegments,
   type SearchDocument,
   type SearchDocumentKind,
   type SearchIndexPayload,
 } from "@/domain/search";
+
+function HighlightedText({ text, terms }: { text: string; terms: readonly string[] }) {
+  const segments = splitHighlightSegments(text, terms);
+  return (
+    <>
+      {segments.map((seg, idx) =>
+        seg.highlighted ? (
+          <mark
+            key={`${idx}-${seg.text}`}
+            data-testid="search-highlight"
+            className="rounded bg-amber-400/25 px-0.5 text-amber-200"
+          >
+            {seg.text}
+          </mark>
+        ) : (
+          <React.Fragment key={`${idx}-${seg.text}`}>{seg.text}</React.Fragment>
+        )
+      )}
+    </>
+  );
+}
 
 export interface GlobalSearchProps {
   initialQuery?: string;
@@ -74,6 +97,34 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
     return runUnifiedSearch(miniSearch, query, { kind: kindFilter, limit: 30 });
   }, [kindFilter, miniSearch, query]);
 
+  const highlightTerms = useMemo(
+    () => buildHighlightTerms(searchResponse.query, searchResponse.matchedSynonyms),
+    [searchResponse.matchedSynonyms, searchResponse.query]
+  );
+
+  const syncSearchUrl = (nextQuery: string, nextKind: "all" | SearchDocumentKind) => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (nextQuery.trim()) {
+      params.set("q", nextQuery.trim());
+    }
+    if (nextKind !== "all") {
+      params.set("type", nextKind);
+    }
+    const qs = params.toString();
+    window.history.replaceState(null, "", qs ? `/search?${qs}` : "/search");
+  };
+
+  const handleQueryChange = (nextQuery: string) => {
+    setQuery(nextQuery);
+    syncSearchUrl(nextQuery, kindFilter);
+  };
+
+  const handleKindChange = (nextKind: "all" | SearchDocumentKind) => {
+    setKindFilter(nextKind);
+    syncSearchUrl(query, nextKind);
+  };
+
   return (
     <div className="space-y-5">
       {/* Search bar + filter controls */}
@@ -99,8 +150,8 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="输入中文术语、简称（如 ES）、英文名或天赋节点（如 狂热誓言 / Zealot's Oath）..."
+            onChange={(e) => handleQueryChange(e.target.value)}
+            placeholder="输入中文术语、简称（如 ES / CI）、英文名或天赋节点（如 狂热誓言 / Zealot's Oath）..."
             aria-label="全局搜索关键词"
             data-testid="global-search-input"
             className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2.5 pl-9 pr-10 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
@@ -109,7 +160,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
             <button
               type="button"
               aria-label="清空搜索词"
-              onClick={() => setQuery("")}
+              onClick={() => handleQueryChange("")}
               className="absolute right-2.5 rounded p-1 text-zinc-400 hover:text-zinc-100"
             >
               <X className="h-4 w-4" aria-hidden />
@@ -129,7 +180,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
               size="sm"
               variant={kindFilter === "all" ? "default" : "outline"}
               data-testid="search-kind-all"
-              onClick={() => setKindFilter("all")}
+              onClick={() => handleKindChange("all")}
             >
               全部范围
             </Button>
@@ -138,7 +189,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
               size="sm"
               variant={kindFilter === "wiki" ? "default" : "outline"}
               data-testid="search-kind-wiki"
-              onClick={() => setKindFilter("wiki")}
+              onClick={() => handleKindChange("wiki")}
             >
               机制百科
             </Button>
@@ -147,7 +198,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
               size="sm"
               variant={kindFilter === "passive_node" ? "default" : "outline"}
               data-testid="search-kind-passive"
-              onClick={() => setKindFilter("passive_node")}
+              onClick={() => handleKindChange("passive_node")}
             >
               天赋节点
             </Button>
@@ -160,7 +211,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
               <button
                 key={sample}
                 type="button"
-                onClick={() => setQuery(sample)}
+                onClick={() => handleQueryChange(sample)}
                 className="rounded-full border border-zinc-700 bg-zinc-950 px-2.5 py-0.5 text-zinc-300 hover:border-amber-400 hover:text-amber-300"
               >
                 {sample}
@@ -261,14 +312,18 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
                     </div>
 
                     <div className="flex flex-wrap items-baseline gap-2">
-                      <h2 className="text-base font-semibold text-zinc-100">{item.title}</h2>
+                      <h2 className="text-base font-semibold text-zinc-100">
+                        <HighlightedText text={item.title} terms={highlightTerms} />
+                      </h2>
                       {item.subtitle ? (
-                        <span className="text-xs text-zinc-400">{item.subtitle}</span>
+                        <span className="text-xs text-zinc-400">
+                          <HighlightedText text={item.subtitle} terms={highlightTerms} />
+                        </span>
                       ) : null}
                     </div>
 
                     <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed line-clamp-2">
-                      {item.summary}
+                      <HighlightedText text={item.summary} terms={highlightTerms} />
                     </p>
                   </Link>
                 </li>

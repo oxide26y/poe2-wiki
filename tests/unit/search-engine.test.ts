@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildHighlightTerms,
   buildSearchDocuments,
   createMiniSearchIndex,
   loadMiniSearchIndex,
   runUnifiedSearch,
+  splitHighlightSegments,
   tokenizeBilingual,
 } from "@/domain/search";
 import {
@@ -41,7 +43,7 @@ describe("Unified bilingual search engine (v0.3.0 / ADR-003)", () => {
 
     const docs = buildSearchDocuments(collection.articles, officialGraph);
     expect(docs.some((d) => d.id === "wiki:draft-endgame-atlas")).toBe(false);
-    expect(docs.filter((d) => d.kind === "wiki")).toHaveLength(6);
+    expect(docs.filter((d) => d.kind === "wiki")).toHaveLength(10);
     expect(docs.filter((d) => d.kind === "passive_node")).toHaveLength(4481);
 
     const serialized = JSON.stringify(createMiniSearchIndex(docs));
@@ -65,8 +67,30 @@ describe("Unified bilingual search engine (v0.3.0 / ADR-003)", () => {
     const shockRes = runUnifiedSearch(index, "感电");
     expect(shockRes.items.some((item) => item.id === "wiki:shock")).toBe(true);
 
+    // New v1.0.0 articles & synonym expansions (CI / 瓦尔冥约)
+    const ciRes = runUnifiedSearch(index, "CI");
+    expect(ciRes.items.some((item) => item.id === "wiki:ignite-bleed-poison")).toBe(true);
+    expect(ciRes.items.some((item) => item.id === "node:56349")).toBe(true);
+
+    const vaalPactRes = runUnifiedSearch(index, "瓦尔冥约");
+    expect(vaalPactRes.items.some((item) => item.id === "wiki:recoup-and-leech")).toBe(true);
+    expect(vaalPactRes.items.some((item) => item.id === "node:33369")).toBe(true);
+
     // Empty / unmatched checks
     expect(runUnifiedSearch(index, "").totalHits).toBe(0);
     expect(runUnifiedSearch(index, "完全不存在的词条xyz").totalHits).toBe(0);
+  });
+
+  it("splits search highlight segments safely for matched queries and synonyms", () => {
+    const terms = buildHighlightTerms("ES", ["es", "能量护盾", "energy shield"]);
+    const segments = splitHighlightSegments("能量护盾（Energy Shield / ES）", terms);
+    expect(segments.filter((s) => s.highlighted).map((s) => s.text)).toEqual([
+      "能量护盾",
+      "Energy Shield",
+      "ES",
+    ]);
+    expect(splitHighlightSegments("无关文本", terms)).toEqual([
+      { text: "无关文本", highlighted: false },
+    ]);
   });
 });
