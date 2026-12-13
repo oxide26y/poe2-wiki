@@ -8,6 +8,7 @@ import {
   type AscendancyCatalog,
   type PassiveTreeGraph,
 } from "@/domain/passive-tree";
+import { validateSkillCatalog, type SkillCatalog } from "@/domain/skills";
 import {
   estimateReadingTimeMinutes,
   validateWikiArticleCollection,
@@ -26,6 +27,7 @@ const OFFICIAL_ASCENDANCIES_PATH = path.join(
   "poe2-1.0.0.json"
 );
 const OFFICIAL_CLASSES_PATH = path.join(process.cwd(), "data", "classes", "poe2-1.0.0.json");
+const OFFICIAL_SKILLS_PATH = path.join(process.cwd(), "data", "skills", "poe2-1.0.0.json");
 
 /** Parse and validate all Markdown mechanics articles in `content/mechanics/`. */
 export async function loadAndValidateWikiArticles(): Promise<WikiCollectionValidationResult> {
@@ -125,6 +127,20 @@ export async function getOfficialClassCatalog(): Promise<ClassCatalog> {
     const first = validation.errors[0];
     throw new Error(
       `Official PoE2 class catalog validation failed: [${first?.code ?? "SCHEMA_VALIDATION_ERROR"}] ${first?.message ?? "unknown"}`
+    );
+  }
+  return validation.data;
+}
+
+/** Load and validate the verified PoE2 1.0.0 skills & support gems catalog on server/build. */
+export async function getOfficialSkillCatalog(): Promise<SkillCatalog> {
+  const rawText = await fs.readFile(OFFICIAL_SKILLS_PATH, "utf8");
+  const parsed: unknown = JSON.parse(rawText);
+  const validation = validateSkillCatalog(parsed);
+  if (!validation.ok) {
+    const first = validation.errors[0];
+    throw new Error(
+      `Official PoE2 skill catalog validation failed: [${first?.code ?? "SCHEMA_VALIDATION_ERROR"}] ${first?.message ?? "unknown"}`
     );
   }
   return validation.data;

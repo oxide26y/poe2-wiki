@@ -1,5 +1,5 @@
-export const PWA_APP_VERSION = "1.4.0" as const;
-export const PWA_DATA_VERSION = "poe2-1.0.0-r4" as const;
+export const PWA_APP_VERSION = "1.5.0" as const;
+export const PWA_DATA_VERSION = "poe2-1.0.0-r5" as const;
 export const PWA_CACHE_PREFIX = "poe2-wiki-" as const;
 export const PWA_CACHE_NAME = `${PWA_CACHE_PREFIX}${PWA_APP_VERSION}-${PWA_DATA_VERSION}` as const;
 
@@ -7,6 +7,7 @@ export const PWA_PRECACHE_PATHS: readonly string[] = [
   "/",
   "/mechanics",
   "/classes",
+  "/skills",
   "/search",
   "/passive-tree",
   "/icons/icon-192.svg",
@@ -17,9 +18,11 @@ const CACHEABLE_EXACT_PATHS = new Set<string>([
   "/",
   "/mechanics",
   "/classes",
+  "/skills",
   "/search",
   "/passive-tree",
   "/api/classes",
+  "/api/skills",
   "/api/passive-tree/official",
   "/api/passive-tree/ascendancies",
   "/api/search/index",

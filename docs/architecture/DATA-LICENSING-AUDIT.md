@@ -22,7 +22,10 @@
 
 ## 3. 核查结论与准入红线
 
-1. **当前结论（2026-12-14 更新）**：已获项目负责人批准按非商业社区工具规范接入 GGG 官方导出仓库 `grindinggear/poe2-skilltree-export`（tag `1.0.0`，commit `73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18`）。仍禁止直接抓取未获许可的社区站点页面或将 GGG 资产用于任何商业用途。
+1. **当前结论（2026-12-14 更新）**：
+   - 已接入 GGG 官方导出仓库 `grindinggear/poe2-skilltree-export`（tag `1.0.0`，commit `73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18`）用于主天赋树、升华分支与 12 职业图鉴。
+   - 已按非商业社区参考与 MIT + GGG 归属声明接入 `PathOfBuildingCommunity/PathOfBuilding-PoE2`（commit `868135ae474ee4014a32e3bd6a4a1d7a6e1ad4e9`）`src/Data/Gems.lua` 生成 `data/skills/poe2-1.0.0.json`（1,248 颗主动技能与辅助宝石）。
+   - 仍禁止直接抓取未获许可的社区站点页面或将 GGG 资产用于任何商业用途。
 2. **强制执行规则**：
    - `data/passive-tree/poe2-1.0.0.json` 与 `data/manifest.json` 必须完整保留 Grinding Gear Games 官方来源 URL、非商业声明与 `accessedAt` 日期，并在 UI 展示非商业归属说明。
    - `data/passive-tree/sample-graph.json` 保留 `status: "sample"` 与 `isSample: true` 供 `?dataset=sample` 与确定性回归测试使用。

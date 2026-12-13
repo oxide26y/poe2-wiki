@@ -18,7 +18,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const initialKind: "all" | SearchDocumentKind =
     resolved.type === "wiki" ||
     resolved.type === "passive_node" ||
-    resolved.type === "ascendancy_node"
+    resolved.type === "ascendancy_node" ||
+    resolved.type === "skill_gem"
       ? resolved.type
       : "all";
 

@@ -3,6 +3,7 @@ import path from "node:path";
 import { validateClassCatalog } from "../src/domain/classes";
 import { validateDataManifest } from "../src/domain/manifest/schema";
 import { validateAscendancyCatalog, validatePassiveTreeGraph } from "../src/domain/passive-tree";
+import { validateSkillCatalog } from "../src/domain/skills";
 
 async function main(): Promise<void> {
   const rootDir = process.cwd();
@@ -155,6 +156,46 @@ async function main(): Promise<void> {
       }
     } catch {
       // data/classes is optional when not created yet
+    }
+  }
+
+  if (!hasErrors) {
+    // 5. Validate data/skills/*.json
+    const skillDir = path.join(rootDir, "data", "skills");
+    try {
+      const skillEntries = await fs.readdir(skillDir, { withFileTypes: true });
+      const skillFiles = skillEntries
+        .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+        .map((entry) => entry.name)
+        .sort();
+
+      for (const fileName of skillFiles) {
+        const fullPath = path.join(skillDir, fileName);
+        const relPath = `data/skills/${fileName}`;
+        try {
+          const raw = await fs.readFile(fullPath, "utf8");
+          const json: unknown = JSON.parse(raw);
+          const skillResult = validateSkillCatalog(json);
+          if (skillResult.ok) {
+            const activeCount = skillResult.data.gems.filter((g) => g.category === "active").length;
+            const supportCount = skillResult.data.gems.length - activeCount;
+            console.log(
+              `[PASS] ${relPath} (gems=${skillResult.data.gems.length}, active=${activeCount}, support=${supportCount})`
+            );
+          } else {
+            hasErrors = true;
+            console.error(`[FAIL] ${relPath}`);
+            for (const err of skillResult.errors) {
+              console.error(`  - [${err.code}] ${err.path}: ${err.message}`);
+            }
+          }
+        } catch (error) {
+          hasErrors = true;
+          console.error(`[FAIL] ${relPath}:`, error instanceof Error ? error.message : error);
+        }
+      }
+    } catch {
+      // data/skills is optional when not created yet
     }
   }
 

@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, GitFork, Home, Search, Shield } from "lucide-react";
+import { BookOpen, GitFork, Home, Search, Shield, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BackToTopButton } from "./back-to-top-button";
 import { PwaRegistrar } from "./pwa-registrar";
@@ -19,6 +19,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/search", label: "搜索", icon: Search },
   { href: "/mechanics", label: "机制", icon: BookOpen },
   { href: "/classes", label: "职业", icon: Shield },
+  { href: "/skills", label: "技能", icon: Sparkles },
   { href: "/passive-tree", label: "天赋树", icon: GitFork },
 ];
 
@@ -49,7 +50,7 @@ export function AppShell({ children }: AppShellProps) {
             <span className="truncate tracking-wide">POE2 Wiki</span>
           </Link>
           <span className="shrink-0 whitespace-nowrap rounded-full border border-[#684d2f]/70 bg-[#2b2417]/70 px-2.5 py-0.5 text-[11px] sm:text-xs text-[#d3bc8e]">
-            v1.4.0 · PoE2 1.0.0
+            v1.5.0 · PoE2 1.0.0
           </span>
         </div>
       </header>
@@ -103,7 +104,7 @@ export function AppShell({ children }: AppShellProps) {
         aria-label="移动端底部导航"
         className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-[#17171c]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
-        <ul className="grid grid-cols-5">
+        <ul className="grid grid-cols-6">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = isNavActive(pathname, item.href);
@@ -113,7 +114,7 @@ export function AppShell({ children }: AppShellProps) {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex min-h-[3.5rem] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#d3bc8e]",
+                    "relative flex min-h-[3.5rem] flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10px] sm:text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#d3bc8e]",
                     active ? "text-[#e6d2aa]" : "text-zinc-400 hover:text-zinc-100"
                   )}
                 >

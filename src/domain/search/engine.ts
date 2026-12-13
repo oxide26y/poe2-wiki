@@ -2,11 +2,13 @@ import MiniSearch, { type Options as MiniSearchOptions, type SearchResult } from
 import type { ClassCatalog } from "../classes/schema";
 import type { AscendancyCatalog } from "../passive-tree/ascendancy";
 import type { PassiveTreeGraph } from "../passive-tree/schema";
+import { GEM_TAG_ZH_LABELS, GEM_TYPE_ZH_LABELS } from "../skills/pob-gems-parser";
+import type { SkillCatalog } from "../skills/schema";
 import { WIKI_CATEGORY_LABELS, type WikiArticle } from "../wiki/schema";
 import { expandBilingualQuery } from "./synonyms";
 import { tokenizeBilingual } from "./tokenizer";
 
-export type SearchDocumentKind = "wiki" | "passive_node" | "ascendancy_node";
+export type SearchDocumentKind = "wiki" | "passive_node" | "ascendancy_node" | "skill_gem";
 
 export interface SearchDocument {
   id: string;
@@ -29,6 +31,7 @@ export interface SearchIndexPayload {
   nodeCount: number;
   ascendancyCount: number;
   ascendancyNodeCount: number;
+  skillCount: number;
   totalCount: number;
   indexJson: string;
 }
@@ -91,12 +94,13 @@ export const MINISEARCH_OPTIONS: MiniSearchOptions<SearchDocument> = {
   },
 };
 
-/** Build indexable search documents from published Wiki articles, official main tree, ascendancies, and classes. */
+/** Build indexable search documents from published Wiki articles, official main tree, ascendancies, classes, and skills. */
 export function buildSearchDocuments(
   articles: readonly WikiArticle[],
   officialGraph: PassiveTreeGraph,
   ascendancyCatalog?: AscendancyCatalog,
-  classCatalog?: ClassCatalog
+  classCatalog?: ClassCatalog,
+  skillCatalog?: SkillCatalog
 ): SearchDocument[] {
   const docs: SearchDocument[] = [];
 
@@ -182,6 +186,49 @@ export function buildSearchDocuments(
       ].join(" "),
       href: `/classes/${encodeURIComponent(cls.classId)}`,
       gameVersion: classCatalog?.gameVersion ?? officialGraph.metadata.gameVersion,
+    });
+  }
+
+  for (const gem of skillCatalog?.gems ?? []) {
+    const categoryLabel = gem.category === "support" ? "辅助宝石" : "主动技能";
+    const gemTypeZh = GEM_TYPE_ZH_LABELS[gem.gemType] ?? gem.gemType;
+    const translatedTags = gem.tags.map((t) => GEM_TAG_ZH_LABELS[t] ?? t);
+    const title = gem.zhName ? `${gem.zhName} (${gem.name})` : gem.name;
+    const reqParts = [
+      gem.reqStr > 0 ? `STR ${gem.reqStr}` : null,
+      gem.reqDex > 0 ? `DEX ${gem.reqDex}` : null,
+      gem.reqInt > 0 ? `INT ${gem.reqInt}` : null,
+    ].filter(Boolean);
+    const reqSummary = reqParts.length > 0 ? reqParts.join(" / ") : "无属性要求";
+
+    docs.push({
+      id: `skill:${gem.id}`,
+      kind: "skill_gem",
+      title,
+      subtitle: `${categoryLabel} · ${gemTypeZh} · Tier ${gem.tier}`,
+      summary: `${categoryLabel}（${gem.tagString || gem.gemType}），需求：${reqSummary}${gem.weaponRequirements ? `，武器限制：${gem.weaponRequirements}` : ""}`,
+      category: categoryLabel,
+      tags: [
+        gem.id,
+        gem.name,
+        gem.zhName ?? "",
+        gem.gemType,
+        gemTypeZh,
+        gem.gemFamily ?? "",
+        gem.primaryAttribute,
+        ...gem.tags,
+        ...translatedTags,
+        gem.weaponRequirements ?? "",
+        categoryLabel,
+        "skill",
+        "gem",
+        "技能",
+        "辅助",
+      ]
+        .filter(Boolean)
+        .join(" "),
+      href: `/skills?gem=${encodeURIComponent(gem.id)}`,
+      gameVersion: skillCatalog?.gameVersion ?? officialGraph.metadata.gameVersion,
     });
   }
 

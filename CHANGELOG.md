@@ -1,5 +1,13 @@
 # 变更记录
 
+## [1.5.0] - 2026-12-14
+### Added
+- **技能与辅助宝石图鉴（v1.5.0）**：
+  - 新增 `src/domain/skills/`、`pnpm import:poe2-skills` 与 `data/skills/poe2-1.0.0.json`（提取自 `PathOfBuildingCommunity/PathOfBuilding-PoE2` `Gems.lua`，含 PoE2 `1.0.0` 共 1,248 颗宝石：587 主动技能 + 661 辅助宝石），经 `pnpm validate:data` 校验并由 `GET /api/skills` 静态提供。
+  - 上线 `/skills` 技能与辅助宝石图鉴页（主动/辅助切换、STR/DEX/INT/通用属性筛选、技能类型标签筛选、关键词检索、分页及详情弹窗），同步接入主导航（6 格底栏 + 侧边栏）、首页快捷导航与公告统计、`sitemap.xml`、统一双语搜索（`skill_gem`）与 PWA 缓存桶 `poe2-wiki-1.5.0-poe2-1.0.0-r5`。
+- **移动端体验、画布交互与瓦尔典籍门户升级**：
+  - Markdown 表格移动端默认卡片化 + 折叠章节目录、画布非被动指针锚点滚轮缩放 + 全屏模式 + 默认聚焦防叠字标签引擎、瓦尔典籍暗金双栏首页门户与悬浮回顶按钮，并沉淀设计规范 `docs/design/DESIGN-SPEC.md`。
+
 ## [1.4.0] - 2026-12-14
 ### Added
 - **Web 端进阶打磨（v1.4.0）**：

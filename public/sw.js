@@ -1,11 +1,12 @@
 const CACHE_PREFIX = "poe2-wiki-";
-const CACHE_NAME = "poe2-wiki-1.4.0-poe2-1.0.0-r4";
-const DATA_VERSION = "poe2-1.0.0-r4";
+const CACHE_NAME = "poe2-wiki-1.5.0-poe2-1.0.0-r5";
+const DATA_VERSION = "poe2-1.0.0-r5";
 
 const PRECACHE_URLS = [
   "/",
   "/mechanics",
   "/classes",
+  "/skills",
   "/search",
   "/passive-tree",
   "/icons/icon-192.svg",
@@ -17,9 +18,11 @@ function isCacheablePathname(pathname) {
     pathname === "/" ||
     pathname === "/mechanics" ||
     pathname === "/classes" ||
+    pathname === "/skills" ||
     pathname === "/search" ||
     pathname === "/passive-tree" ||
     pathname === "/api/classes" ||
+    pathname === "/api/skills" ||
     pathname === "/api/passive-tree/official" ||
     pathname === "/api/passive-tree/ascendancies" ||
     pathname === "/api/search/index" ||

@@ -52,6 +52,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
     wikiCount: number;
     nodeCount: number;
     ascendancyNodeCount: number;
+    skillCount?: number;
     totalCount: number;
     gameVersion: string;
   } | null>(null);
@@ -75,6 +76,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
           wikiCount: payload.wikiCount,
           nodeCount: payload.nodeCount,
           ascendancyNodeCount: payload.ascendancyNodeCount,
+          skillCount: payload.skillCount,
           totalCount: payload.totalCount,
           gameVersion: payload.gameVersion,
         });
@@ -139,7 +141,11 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
           ) : indexMeta ? (
             <span data-testid="search-index-ready" className="text-emerald-300 break-words">
               索引已就绪：已审核百科 {indexMeta.wikiCount} 篇 + 主树节点 {indexMeta.nodeCount} 个 +
-              升华节点 {indexMeta.ascendancyNodeCount} 个（PoE2 {indexMeta.gameVersion}）
+              升华节点 {indexMeta.ascendancyNodeCount} 个
+              {typeof indexMeta.skillCount === "number"
+                ? ` + 技能宝石 ${indexMeta.skillCount} 颗`
+                : ""}
+              （PoE2 {indexMeta.gameVersion}）
             </span>
           ) : null}
         </div>
@@ -216,6 +222,16 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
               className="shrink-0 min-h-[40px] sm:min-h-[36px]"
             >
               升华节点
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={kindFilter === "skill_gem" ? "default" : "outline"}
+              data-testid="search-kind-skill"
+              onClick={() => handleKindChange("skill_gem")}
+              className="shrink-0 min-h-[40px] sm:min-h-[36px]"
+            >
+              技能宝石
             </Button>
           </div>
 
@@ -302,6 +318,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
             {searchResponse.items.map((item) => {
               const isWiki = item.kind === "wiki";
               const isAscendancy = item.kind === "ascendancy_node";
+              const isSkill = item.kind === "skill_gem";
               return (
                 <li key={item.id}>
                   <Link
@@ -316,11 +333,15 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
                             ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
                             : isAscendancy
                               ? "border-violet-500/40 bg-violet-500/15 text-violet-300"
-                              : "border-sky-500/40 bg-sky-500/15 text-sky-300"
+                              : isSkill
+                                ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                                : "border-sky-500/40 bg-sky-500/15 text-sky-300"
                         }`}
                       >
                         {isWiki ? (
                           <BookOpen className="h-3 w-3 shrink-0" aria-hidden />
+                        ) : isSkill ? (
+                          <Sparkles className="h-3 w-3 shrink-0" aria-hidden />
                         ) : (
                           <GitFork className="h-3 w-3 shrink-0" aria-hidden />
                         )}
@@ -328,7 +349,9 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
                           ? `机制百科 · ${item.category}`
                           : isAscendancy
                             ? `升华节点 · ${item.category}`
-                            : `主树节点 · ${item.category}`}
+                            : isSkill
+                              ? `技能图鉴 · ${item.category}`
+                              : `主树节点 · ${item.category}`}
                       </span>
                       <span className="shrink-0 text-zinc-400">PoE2 {item.gameVersion}</span>
                     </div>

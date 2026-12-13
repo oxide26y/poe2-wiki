@@ -10,6 +10,7 @@ import {
   getOfficialAscendancyCatalog,
   getOfficialClassCatalog,
   getOfficialPassiveTreeGraph,
+  getOfficialSkillCatalog,
   getPublishedWikiArticles,
 } from "./wiki-repository";
 
@@ -22,14 +23,22 @@ export const GENERATED_SEARCH_INDEX_PATH = path.join(
 
 /** Build the unified MiniSearch index payload from Wiki articles, official classes, main tree & ascendancies. */
 export async function buildSearchIndexPayload(): Promise<SearchIndexPayload> {
-  const [articles, officialGraph, ascendancyCatalog, classCatalog] = await Promise.all([
-    getPublishedWikiArticles(),
-    getOfficialPassiveTreeGraph(),
-    getOfficialAscendancyCatalog(),
-    getOfficialClassCatalog(),
-  ]);
+  const [articles, officialGraph, ascendancyCatalog, classCatalog, skillCatalog] =
+    await Promise.all([
+      getPublishedWikiArticles(),
+      getOfficialPassiveTreeGraph(),
+      getOfficialAscendancyCatalog(),
+      getOfficialClassCatalog(),
+      getOfficialSkillCatalog(),
+    ]);
 
-  const docs = buildSearchDocuments(articles, officialGraph, ascendancyCatalog, classCatalog);
+  const docs = buildSearchDocuments(
+    articles,
+    officialGraph,
+    ascendancyCatalog,
+    classCatalog,
+    skillCatalog
+  );
   const miniSearch = createMiniSearchIndex(docs);
   const ascendancyNodeCount = ascendancyCatalog.ascendancies.reduce(
     (sum, item) => sum + item.graph.nodes.length,
@@ -45,6 +54,7 @@ export async function buildSearchIndexPayload(): Promise<SearchIndexPayload> {
     nodeCount: officialGraph.nodes.length,
     ascendancyCount: ascendancyCatalog.ascendancies.length,
     ascendancyNodeCount,
+    skillCount: skillCatalog.gems.length,
     totalCount: docs.length,
     indexJson: JSON.stringify(miniSearch),
   };

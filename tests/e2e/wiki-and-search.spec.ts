@@ -94,7 +94,7 @@ test.describe("Mechanics Wiki (v0.2.0) & Unified Bilingual Search (v0.3.0)", () 
 
     const swRes = await page.request.get("/sw.js");
     expect(swRes.status()).toBe(200);
-    expect(await swRes.text()).toContain("poe2-wiki-1.4.0-poe2-1.0.0-r4");
+    expect(await swRes.text()).toContain("poe2-wiki-1.5.0-poe2-1.0.0-r5");
   });
 
   test("searches ascendancy nodes by Chinese name 泰坦 and deep-links to /passive-tree?asc=Warrior1", async ({
