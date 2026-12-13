@@ -1,9 +1,20 @@
+import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, CheckCircle2, ExternalLink, GitFork, Tag } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUp,
+  Calendar,
+  CheckCircle2,
+  ExternalLink,
+  GitFork,
+  Tag,
+} from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { ArticleToc, type ArticleTocItem } from "@/components/wiki/article-toc";
+import { ResponsiveMarkdownTable } from "@/components/wiki/responsive-markdown-table";
 import { WIKI_CATEGORY_LABELS } from "@/domain/wiki";
 import {
   getOfficialPassiveTreeGraph,
@@ -13,6 +24,71 @@ import {
 
 interface WikiDetailPageProps {
   params: Promise<{ slug: string }>;
+}
+
+function stripInlineMarkdown(markdownText: string): string {
+  return markdownText
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
+    .replace(/_([^_]+)_/g, "$1")
+    .trim();
+}
+
+function extractReactNodeText(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(extractReactNodeText).join("");
+  }
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+    return extractReactNodeText(node.props.children);
+  }
+  return "";
+}
+
+function makeUniqueHeadingId(text: string, seenCounts: Map<string, number>): string {
+  const normalized = text
+    .normalize("NFKC")
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "");
+  const baseId = normalized ? `section-${normalized}` : "section";
+  const count = (seenCounts.get(baseId) ?? 0) + 1;
+  seenCounts.set(baseId, count);
+  return count === 1 ? baseId : `${baseId}-${count}`;
+}
+
+function extractArticleHeadings(markdownBody: string): ArticleTocItem[] {
+  const headings: ArticleTocItem[] = [];
+  const seenCounts = new Map<string, number>();
+  let inCodeFence = false;
+
+  for (const rawLine of markdownBody.split(/\r?\n/)) {
+    const trimmed = rawLine.trim();
+    if (/^(```|~~~)/.test(trimmed)) {
+      inCodeFence = !inCodeFence;
+      continue;
+    }
+    if (inCodeFence) continue;
+
+    const match = /^##\s+(.+?)\s*#*\s*$/.exec(trimmed);
+    if (!match) continue;
+
+    const cleanText = stripInlineMarkdown(match[1]);
+    if (!cleanText) continue;
+
+    headings.push({
+      id: makeUniqueHeadingId(cleanText, seenCounts),
+      text: cleanText,
+    });
+  }
+
+  return headings;
 }
 
 export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
@@ -60,12 +136,15 @@ export default async function WikiDetailPage({ params }: WikiDetailPageProps) {
     .map((id) => nodesById.get(id))
     .filter((node): node is NonNullable<typeof node> => Boolean(node));
 
+  const headings = extractArticleHeadings(article.body);
+  const renderHeadingCounts = new Map<string, number>();
+
   return (
-    <article className="space-y-6">
+    <article id="top" className="space-y-6 scroll-mt-20">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <Link
           href="/mechanics"
-          className="inline-flex items-center gap-1.5 text-amber-400 hover:underline underline-offset-4"
+          className="inline-flex min-h-[40px] items-center gap-1.5 text-amber-400 hover:underline underline-offset-4"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
           <span>返回游戏机制百科</span>
@@ -93,20 +172,20 @@ export default async function WikiDetailPage({ params }: WikiDetailPageProps) {
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-zinc-50 sm:text-3xl break-words">{fm.title}</h1>
           {fm.englishTitle ? (
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-zinc-400 break-words">
               英文原名：{fm.englishTitle}
               {fm.aliases.length > 0 ? ` · 常用别名：${fm.aliases.join(" / ")}` : ""}
             </p>
           ) : null}
         </div>
 
-        <p className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-sm text-zinc-200 leading-relaxed">
+        <p className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-sm text-zinc-200 leading-relaxed break-words">
           {fm.summary}
         </p>
 
         {fm.tags.length > 0 ? (
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <Tag className="h-3.5 w-3.5 text-zinc-400" aria-hidden />
+            <Tag className="h-3.5 w-3.5 text-zinc-400 shrink-0" aria-hidden />
             {fm.tags.map((tag) => (
               <span
                 key={tag}
@@ -119,83 +198,106 @@ export default async function WikiDetailPage({ params }: WikiDetailPageProps) {
         ) : null}
       </header>
 
+      <ArticleToc items={headings} />
+
       {/* Markdown body */}
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6 space-y-4">
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 sm:p-6 space-y-4">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
-            h2: ({ children }) => (
-              <h2 className="pt-2 text-lg font-bold text-amber-300 border-b border-zinc-800/80 pb-1.5">
-                {children}
-              </h2>
-            ),
+            h2: ({ children }) => {
+              const headingText = extractReactNodeText(children).trim();
+              const headingId = makeUniqueHeadingId(headingText, renderHeadingCounts);
+              return (
+                <h2
+                  id={headingId}
+                  className="scroll-mt-20 pt-2 text-lg font-bold text-amber-300 border-b border-zinc-800/80 pb-1.5 break-words"
+                >
+                  {children}
+                </h2>
+              );
+            },
             h3: ({ children }) => (
-              <h3 className="pt-1 text-base font-semibold text-zinc-100">{children}</h3>
+              <h3 className="pt-1 text-base font-semibold text-zinc-100 break-words">{children}</h3>
             ),
             p: ({ children }) => (
-              <p className="text-sm text-zinc-200 leading-relaxed break-words">{children}</p>
+              <p className="text-sm text-zinc-200 leading-7 break-words">{children}</p>
             ),
             ul: ({ children }) => (
-              <ul className="list-disc pl-5 space-y-1.5 text-sm text-zinc-200 leading-relaxed">
+              <ul className="list-disc pl-5 space-y-2 text-sm text-zinc-200 leading-7">
                 {children}
               </ul>
             ),
             ol: ({ children }) => (
-              <ol className="list-decimal pl-5 space-y-1.5 text-sm text-zinc-200 leading-relaxed">
+              <ol className="list-decimal pl-5 space-y-2 text-sm text-zinc-200 leading-7">
                 {children}
               </ol>
             ),
-            li: ({ children }) => <li className="break-words">{children}</li>,
+            li: ({ children }) => <li className="leading-7 break-words">{children}</li>,
             code: ({ children }) => (
-              <code className="rounded bg-zinc-950 px-1.5 py-0.5 text-xs text-amber-300 border border-zinc-800">
+              <code className="rounded bg-zinc-950 px-1.5 py-0.5 text-xs text-amber-300 border border-zinc-800 break-words">
                 {children}
               </code>
             ),
+            pre: ({ children }) => (
+              <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-xs leading-relaxed">
+                {children}
+              </pre>
+            ),
             blockquote: ({ children }) => (
-              <blockquote className="border-l-2 border-amber-500/60 pl-4 text-sm text-zinc-300 italic">
+              <blockquote className="border-l-2 border-amber-500/60 pl-4 text-sm text-zinc-300 leading-7 italic break-words">
                 {children}
               </blockquote>
             ),
-            table: ({ children }) => (
-              <div className="overflow-x-auto rounded-lg border border-zinc-800">
-                <table className="w-full border-collapse text-left text-xs sm:text-sm">
+            table: ({ children }) => <ResponsiveMarkdownTable>{children}</ResponsiveMarkdownTable>,
+            a: ({ href, children }) => {
+              const targetHref = href ?? "#";
+              const isExternal = /^https?:\/\//i.test(targetHref);
+              if (isExternal) {
+                return (
+                  <a
+                    href={targetHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-amber-400 underline underline-offset-4 hover:text-amber-300 break-all sm:break-words"
+                  >
+                    {children}
+                  </a>
+                );
+              }
+              return (
+                <Link
+                  href={targetHref}
+                  className="text-amber-400 underline underline-offset-4 hover:text-amber-300 break-words"
+                >
                   {children}
-                </table>
-              </div>
-            ),
-            thead: ({ children }) => (
-              <thead className="bg-zinc-950 text-zinc-300 border-b border-zinc-800">
-                {children}
-              </thead>
-            ),
-            th: ({ children }) => <th className="px-3 py-2 font-semibold">{children}</th>,
-            td: ({ children }) => (
-              <td className="border-t border-zinc-800/80 px-3 py-2 text-zinc-200 align-top">
-                {children}
-              </td>
-            ),
-            a: ({ href, children }) => (
-              <Link
-                href={href ?? "#"}
-                className="text-amber-400 underline underline-offset-4 hover:text-amber-300"
-              >
-                {children}
-              </Link>
-            ),
+                </Link>
+              );
+            },
           }}
         >
           {article.body}
         </ReactMarkdown>
+
+        <div className="flex justify-end border-t border-zinc-800/70 pt-3">
+          <a
+            href="#top"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:border-amber-500/50 hover:text-amber-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            <ArrowUp className="h-3.5 w-3.5" aria-hidden />
+            <span>返回顶部</span>
+          </a>
+        </div>
       </section>
 
       {/* Related official passive tree nodes */}
       {relatedNodes.length > 0 ? (
         <section
           data-testid="wiki-related-nodes"
-          className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-3"
+          className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5 space-y-3"
         >
           <h2 className="flex items-center gap-2 text-base font-semibold text-zinc-100">
-            <GitFork className="h-4 w-4 text-amber-400" aria-hidden />
+            <GitFork className="h-4 w-4 text-amber-400 shrink-0" aria-hidden />
             <span>关联官方天赋节点（PoE2 {officialGraph.metadata.gameVersion}）</span>
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -204,16 +306,18 @@ export default async function WikiDetailPage({ params }: WikiDetailPageProps) {
                 key={node.id}
                 href={`/passive-tree?node=${encodeURIComponent(node.id)}`}
                 data-testid={`related-node-link-${node.id}`}
-                className="rounded-lg border border-zinc-800 bg-zinc-950 p-3 hover:border-amber-500/50 transition-colors space-y-1"
+                className="flex min-h-[40px] min-w-0 flex-col justify-center rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 hover:border-amber-500/50 transition-colors space-y-1.5"
               >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-zinc-100">{node.name}</span>
-                  <span className="text-amber-300">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-zinc-100 break-words">{node.name}</span>
+                  <span className="shrink-0 text-amber-300">
                     ID {node.id} · {node.kind}
                   </span>
                 </div>
                 {node.description ? (
-                  <p className="text-xs text-zinc-400 line-clamp-2">{node.description}</p>
+                  <p className="text-xs leading-relaxed text-zinc-400 line-clamp-2 break-words">
+                    {node.description}
+                  </p>
                 ) : null}
               </Link>
             ))}
@@ -223,14 +327,14 @@ export default async function WikiDetailPage({ params }: WikiDetailPageProps) {
 
       {/* Related wiki articles */}
       {relatedArticles.length > 0 ? (
-        <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-3">
+        <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5 space-y-3">
           <h2 className="text-base font-semibold text-zinc-100">关联机制词条</h2>
           <div className="flex flex-wrap gap-2">
             {relatedArticles.map((rel) => (
               <Link
                 key={rel.frontmatter.id}
                 href={`/wiki/${rel.frontmatter.id}`}
-                className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-200 hover:border-amber-500/50 hover:text-amber-300"
+                className="inline-flex min-h-[40px] items-center rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-xs text-zinc-200 hover:border-amber-500/50 hover:text-amber-300 break-words"
               >
                 {rel.frontmatter.title}
                 {rel.frontmatter.englishTitle ? ` (${rel.frontmatter.englishTitle})` : ""}
@@ -243,31 +347,33 @@ export default async function WikiDetailPage({ params }: WikiDetailPageProps) {
       {/* Verified sources */}
       <section
         data-testid="wiki-sources"
-        className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-2.5"
+        className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5 space-y-2.5"
       >
         <h2 className="text-base font-semibold text-zinc-100">数据来源与署名</h2>
         <ul className="space-y-2 text-xs text-zinc-300">
           {fm.sources.map((src, idx) => (
             <li
               key={`${src.name}-${idx}`}
-              className="rounded-lg border border-zinc-800 bg-zinc-950 p-3 space-y-1"
+              className="min-w-0 rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 space-y-1.5 break-words"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-zinc-100">{src.name}</span>
+                <span className="font-semibold text-zinc-100 break-words">{src.name}</span>
                 {src.url ? (
                   <a
                     href={src.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-amber-400 hover:underline"
+                    className="inline-flex min-h-[40px] items-center gap-1 text-amber-400 hover:underline break-all sm:break-words"
                   >
                     <span>查看上游仓库</span>
-                    <ExternalLink className="h-3 w-3" aria-hidden />
+                    <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
                   </a>
                 ) : null}
               </div>
-              {src.attribution ? <p className="text-zinc-400">{src.attribution}</p> : null}
-              <p className="text-zinc-500">
+              {src.attribution ? (
+                <p className="text-zinc-400 leading-relaxed break-words">{src.attribution}</p>
+              ) : null}
+              <p className="text-zinc-500 break-words">
                 {src.license ? `许可：${src.license}` : null}
                 {src.accessedAt ? ` · 核对时间：${src.accessedAt}` : null}
               </p>
