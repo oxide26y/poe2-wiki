@@ -1289,7 +1289,10 @@ export function PassiveTreePlanner({
                 </div>
                 <div className="max-h-52 overflow-y-auto space-y-2 pr-1">
                   {attributeCatalog.map((attr) => (
-                    <div key={attr.key} className="flex items-center justify-between gap-2.5 text-xs">
+                    <div
+                      key={attr.key}
+                      className="flex items-center justify-between gap-2.5 text-xs"
+                    >
                       <label
                         htmlFor={`weight-${attr.key}`}
                         className="min-w-0 flex-1 break-words leading-snug text-zinc-300"
