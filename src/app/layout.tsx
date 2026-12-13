@@ -1,7 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import React from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  themeColor: "#09090b",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://poe2-wiki-six.vercel.app"),
@@ -14,6 +18,15 @@ export const metadata: Metadata = {
   keywords: ["Path of Exile 2", "PoE2", "流放之路2", "天赋树规划器", "机制百科", "POE2 Wiki"],
   alternates: {
     canonical: "/",
+  },
+  icons: {
+    icon: "/icons/icon-192.svg",
+    apple: "/icons/icon-192.svg",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "POE2 Wiki",
+    statusBarStyle: "black-translucent",
   },
   openGraph: {
     title: "POE2 Wiki｜流放之路 2 中文知识库与规划器",

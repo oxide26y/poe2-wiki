@@ -147,3 +147,8 @@ Manifest 示例：
 
 - **升华分支目录（`AscendancyCatalogSchema`）**：`src/domain/passive-tree/ascendancy.ts` 定义，产物位于 `data/ascendancies/poe2-1.0.0.json`（含 PoE2 `1.0.0` 官方 26 门已命名升华、506 个升华节点），由 `pnpm validate:data` 与 `GET /api/passive-tree/ascendancies` 校验并提供。
 - **URL 分享编码（`src/domain/passive-tree/share-url.ts`）**：`encodeShareQueryParams` / `decodeShareQueryParams` 支持无状态分享 `dataset`、`asc`（升华 ID）、`start`（职业起点 ID）、`targets`（逗号分隔目标节点 ID，上限 50）、`budget`（`0..200` 整数）与 `node`（初始聚焦节点）。
+
+## PWA 离线缓存与升华统一检索（v1.1.0）
+
+- **PWA 版本化缓存失效（`src/domain/pwa/cache-policy.ts` + `public/sw.js`）**：缓存桶固定命名为 `poe2-wiki-1.1.0-poe2-1.0.0-r2`（`PWA_APP_VERSION` + `PWA_DATA_VERSION`）；Service Worker `activate` 阶段自动清理所有旧版本 `poe2-wiki-*` 缓存，离线横幅（`PwaRegistrar`）显式标注当前数据版本。
+- **升华分支接入统一索引**：`buildSearchDocuments` 在保留 `wiki` 与 `passive_node`（主树 4,481 节点）基础上接入 `ascendancy_node`（26 门官方升华 506 节点），跳转链接统一为 `/passive-tree?asc=<ascendancyId>&node=<nodeId>`，并配合中文职业/升华同义词组实现中文直搜。

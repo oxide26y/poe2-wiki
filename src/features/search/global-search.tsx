@@ -41,7 +41,7 @@ export interface GlobalSearchProps {
   initialKind?: "all" | SearchDocumentKind;
 }
 
-const EXAMPLE_QUERIES = ["能量护盾", "ES", "冻结", "狂热誓言", "Zealot's Oath", "护甲"];
+const EXAMPLE_QUERIES = ["能量护盾", "ES", "冻结", "狂热誓言", "泰坦", "Zealot's Oath", "护甲"];
 
 /** Client-side MiniSearch unified search UI covering Mechanics Wiki + PoE2 1.0.0 nodes (v0.3.0). */
 export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalSearchProps) {
@@ -51,6 +51,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
   const [indexMeta, setIndexMeta] = useState<{
     wikiCount: number;
     nodeCount: number;
+    ascendancyNodeCount: number;
     totalCount: number;
     gameVersion: string;
   } | null>(null);
@@ -73,6 +74,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
         setIndexMeta({
           wikiCount: payload.wikiCount,
           nodeCount: payload.nodeCount,
+          ascendancyNodeCount: payload.ascendancyNodeCount,
           totalCount: payload.totalCount,
           gameVersion: payload.gameVersion,
         });
@@ -136,8 +138,8 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
             </span>
           ) : indexMeta ? (
             <span data-testid="search-index-ready" className="text-emerald-300">
-              索引已就绪：已审核百科 {indexMeta.wikiCount} 篇 + 官方天赋节点 {indexMeta.nodeCount}{" "}
-              个（PoE2 {indexMeta.gameVersion}）
+              索引已就绪：已审核百科 {indexMeta.wikiCount} 篇 + 主树节点 {indexMeta.nodeCount} 个 +
+              升华节点 {indexMeta.ascendancyNodeCount} 个（PoE2 {indexMeta.gameVersion}）
             </span>
           ) : null}
         </div>
@@ -200,7 +202,16 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
               data-testid="search-kind-passive"
               onClick={() => handleKindChange("passive_node")}
             >
-              天赋节点
+              主树节点
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={kindFilter === "ascendancy_node" ? "default" : "outline"}
+              data-testid="search-kind-ascendancy"
+              onClick={() => handleKindChange("ascendancy_node")}
+            >
+              升华节点
             </Button>
           </div>
 
@@ -286,6 +297,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
           <ul className="space-y-2.5" data-testid="global-search-results">
             {searchResponse.items.map((item) => {
               const isWiki = item.kind === "wiki";
+              const isAscendancy = item.kind === "ascendancy_node";
               return (
                 <li key={item.id}>
                   <Link
@@ -298,7 +310,9 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
                         className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium ${
                           isWiki
                             ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
-                            : "border-sky-500/40 bg-sky-500/15 text-sky-300"
+                            : isAscendancy
+                              ? "border-violet-500/40 bg-violet-500/15 text-violet-300"
+                              : "border-sky-500/40 bg-sky-500/15 text-sky-300"
                         }`}
                       >
                         {isWiki ? (
@@ -306,7 +320,11 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
                         ) : (
                           <GitFork className="h-3 w-3" aria-hidden />
                         )}
-                        {isWiki ? `机制百科 · ${item.category}` : `天赋节点 · ${item.category}`}
+                        {isWiki
+                          ? `机制百科 · ${item.category}`
+                          : isAscendancy
+                            ? `升华节点 · ${item.category}`
+                            : `主树节点 · ${item.category}`}
                       </span>
                       <span className="text-zinc-400">PoE2 {item.gameVersion}</span>
                     </div>

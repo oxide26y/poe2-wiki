@@ -9,6 +9,7 @@ import {
   tokenizeBilingual,
 } from "@/domain/search";
 import {
+  getOfficialAscendancyCatalog,
   getOfficialPassiveTreeGraph,
   loadAndValidateWikiArticles,
 } from "@/services/wiki-repository";
@@ -33,18 +34,20 @@ describe("Unified bilingual search engine (v0.3.0 / ADR-003)", () => {
     expect(tokenizeBilingual("盾")).toEqual(["盾"]);
   });
 
-  it("recalls published Wiki articles & official nodes via CJK, abbreviation, and English queries while excluding drafts", async () => {
-    const [collection, officialGraph] = await Promise.all([
+  it("recalls published Wiki articles, main tree nodes & ascendancy nodes via CJK/abbreviation/English queries while excluding drafts", async () => {
+    const [collection, officialGraph, ascendancyCatalog] = await Promise.all([
       loadAndValidateWikiArticles(),
       getOfficialPassiveTreeGraph(),
+      getOfficialAscendancyCatalog(),
     ]);
     expect(collection.ok).toBe(true);
     if (!collection.ok) return;
 
-    const docs = buildSearchDocuments(collection.articles, officialGraph);
+    const docs = buildSearchDocuments(collection.articles, officialGraph, ascendancyCatalog);
     expect(docs.some((d) => d.id === "wiki:draft-endgame-atlas")).toBe(false);
     expect(docs.filter((d) => d.kind === "wiki")).toHaveLength(10);
     expect(docs.filter((d) => d.kind === "passive_node")).toHaveLength(4481);
+    expect(docs.filter((d) => d.kind === "ascendancy_node")).toHaveLength(506);
 
     const serialized = JSON.stringify(createMiniSearchIndex(docs));
     const index = loadMiniSearchIndex(serialized);
@@ -75,6 +78,24 @@ describe("Unified bilingual search engine (v0.3.0 / ADR-003)", () => {
     const vaalPactRes = runUnifiedSearch(index, "瓦尔冥约");
     expect(vaalPactRes.items.some((item) => item.id === "wiki:recoup-and-leech")).toBe(true);
     expect(vaalPactRes.items.some((item) => item.id === "node:33369")).toBe(true);
+
+    // Chinese ascendancy queries -> Warrior1 (Titan) & Sorceress1 (Stormweaver) ascendancy nodes
+    const titanAscRes = runUnifiedSearch(index, "泰坦", { kind: "ascendancy_node" });
+    expect(
+      titanAscRes.items.some(
+        (item) =>
+          item.id === "asc:Warrior1:32534" && item.href === "/passive-tree?asc=Warrior1&node=32534"
+      )
+    ).toBe(true);
+
+    const stormweaverAscRes = runUnifiedSearch(index, "风暴编织者", { kind: "ascendancy_node" });
+    expect(
+      stormweaverAscRes.items.some(
+        (item) =>
+          item.id === "asc:Sorceress1:40721" &&
+          item.href === "/passive-tree?asc=Sorceress1&node=40721"
+      )
+    ).toBe(true);
 
     // Empty / unmatched checks
     expect(runUnifiedSearch(index, "").totalHits).toBe(0);

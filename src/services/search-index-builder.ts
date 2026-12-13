@@ -6,7 +6,11 @@ import {
   createMiniSearchIndex,
   type SearchIndexPayload,
 } from "@/domain/search";
-import { getOfficialPassiveTreeGraph, getPublishedWikiArticles } from "./wiki-repository";
+import {
+  getOfficialAscendancyCatalog,
+  getOfficialPassiveTreeGraph,
+  getPublishedWikiArticles,
+} from "./wiki-repository";
 
 export const GENERATED_SEARCH_INDEX_PATH = path.join(
   process.cwd(),
@@ -15,15 +19,20 @@ export const GENERATED_SEARCH_INDEX_PATH = path.join(
   "search-index.json"
 );
 
-/** Build the unified MiniSearch index payload from published Wiki articles + PoE2 1.0.0 nodes. */
+/** Build the unified MiniSearch index payload from Wiki articles + official main tree + ascendancies. */
 export async function buildSearchIndexPayload(): Promise<SearchIndexPayload> {
-  const [articles, officialGraph] = await Promise.all([
+  const [articles, officialGraph, ascendancyCatalog] = await Promise.all([
     getPublishedWikiArticles(),
     getOfficialPassiveTreeGraph(),
+    getOfficialAscendancyCatalog(),
   ]);
 
-  const docs = buildSearchDocuments(articles, officialGraph);
+  const docs = buildSearchDocuments(articles, officialGraph, ascendancyCatalog);
   const miniSearch = createMiniSearchIndex(docs);
+  const ascendancyNodeCount = ascendancyCatalog.ascendancies.reduce(
+    (sum, item) => sum + item.graph.nodes.length,
+    0
+  );
 
   return {
     schemaVersion: SEARCH_INDEX_SCHEMA_VERSION,
@@ -31,6 +40,8 @@ export async function buildSearchIndexPayload(): Promise<SearchIndexPayload> {
     gameVersion: officialGraph.metadata.gameVersion,
     wikiCount: articles.length,
     nodeCount: officialGraph.nodes.length,
+    ascendancyCount: ascendancyCatalog.ascendancies.length,
+    ascendancyNodeCount,
     totalCount: docs.length,
     indexJson: JSON.stringify(miniSearch),
   };
@@ -55,7 +66,8 @@ export async function getOrBuildSearchIndexPayload(): Promise<SearchIndexPayload
     if (
       parsed &&
       parsed.schemaVersion === SEARCH_INDEX_SCHEMA_VERSION &&
-      typeof parsed.indexJson === "string"
+      typeof parsed.indexJson === "string" &&
+      typeof parsed.ascendancyNodeCount === "number"
     ) {
       return parsed;
     }

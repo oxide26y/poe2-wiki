@@ -84,5 +84,38 @@ test.describe("Mechanics Wiki (v0.2.0) & Unified Bilingual Search (v0.3.0)", () 
     expect(sitemapText).toContain("/wiki/energy-shield");
     expect(sitemapText).toContain("/wiki/recoup-and-leech");
     expect(sitemapText).not.toContain("draft-endgame-atlas");
+
+    // PWA Manifest & versioned Service Worker verification
+    const manifestRes = await page.request.get("/manifest.webmanifest");
+    expect(manifestRes.status()).toBe(200);
+    const manifestJson = (await manifestRes.json()) as { short_name?: string; display?: string };
+    expect(manifestJson.short_name).toBe("POE2 Wiki");
+    expect(manifestJson.display).toBe("standalone");
+
+    const swRes = await page.request.get("/sw.js");
+    expect(swRes.status()).toBe(200);
+    expect(await swRes.text()).toContain("poe2-wiki-1.1.0-poe2-1.0.0-r2");
+  });
+
+  test("searches ascendancy nodes by Chinese name 泰坦 and deep-links to /passive-tree?asc=Warrior1", async ({
+    page,
+  }) => {
+    await page.goto("/search");
+    await expect(page.getByTestId("search-index-ready")).toContainText("升华节点 506 个", {
+      timeout: 15000,
+    });
+
+    await page.getByTestId("global-search-input").fill("泰坦");
+    await page.getByTestId("search-kind-ascendancy").click();
+    const titanHit = page.getByTestId("search-result-asc:Warrior1:32534");
+    await expect(titanHit).toBeVisible();
+    await titanHit.click();
+
+    await expect(page).toHaveURL(/\/passive-tree\?asc=Warrior1&node=32534$/);
+    await expect(page.getByTestId("official-data-badge")).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId("canvas-transform")).toContainText("节点 17", {
+      timeout: 15000,
+    });
+    await expect(page.getByTestId("inspected-node")).toContainText("Titan");
   });
 });

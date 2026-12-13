@@ -1,5 +1,12 @@
 # 变更记录
 
+## [1.1.0] - 2026-12-14
+### Added
+- **PWA 离线能力与版本化缓存策略（v1.1.0）**：
+  - 新增纯 TS 缓存策略 `src/domain/pwa/cache-policy.ts`（`poe2-wiki-1.1.0-poe2-1.0.0-r2`）、Web App Manifest（`src/app/manifest.ts`）、应用图标（`public/icons/icon-192.svg`、`icon-512.svg`）、Service Worker（`public/sw.js`）与离线/更新提示组件 `PwaRegistrar`，支持移动端主屏安装、静态资源/百科/天赋树离线缓存与按数据版本自动失效旧缓存。
+- **26 门官方升华全量接入全局搜索**：
+  - 扩展 `buildSearchDocuments` 与构建期搜索索引（10 篇百科 + 4,481 主树节点 + 506 升华节点），在 `/search` 新增「升华节点」筛选与直达 `/passive-tree?asc=<ascendancyId>&node=<nodeId>` 链接，并补充全部职业及升华中英文同义词（泰坦、风暴编织者、祈求者、狱火师、血法师等）。
+
 ## [1.0.0] - 2026-12-14
 ### Added
 - **Web MVP 正式版封版（v1.0.0）**：

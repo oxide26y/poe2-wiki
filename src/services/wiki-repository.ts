@@ -1,7 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
-import { validatePassiveTreeGraph, type PassiveTreeGraph } from "@/domain/passive-tree";
+import {
+  validateAscendancyCatalog,
+  validatePassiveTreeGraph,
+  type AscendancyCatalog,
+  type PassiveTreeGraph,
+} from "@/domain/passive-tree";
 import {
   estimateReadingTimeMinutes,
   validateWikiArticleCollection,
@@ -13,6 +18,12 @@ import {
 
 const MECHANICS_DIR = path.join(process.cwd(), "content", "mechanics");
 const OFFICIAL_TREE_PATH = path.join(process.cwd(), "data", "passive-tree", "poe2-1.0.0.json");
+const OFFICIAL_ASCENDANCIES_PATH = path.join(
+  process.cwd(),
+  "data",
+  "ascendancies",
+  "poe2-1.0.0.json"
+);
 
 /** Parse and validate all Markdown mechanics articles in `content/mechanics/`. */
 export async function loadAndValidateWikiArticles(): Promise<WikiCollectionValidationResult> {
@@ -84,6 +95,20 @@ export async function getOfficialPassiveTreeGraph(): Promise<PassiveTreeGraph> {
     const first = validation.errors[0];
     throw new Error(
       `Official PoE2 tree validation failed: [${first?.code ?? "SCHEMA_VALIDATION_ERROR"}] ${first?.message ?? "unknown"}`
+    );
+  }
+  return validation.data;
+}
+
+/** Load and validate the verified official PoE2 1.0.0 ascendancy catalog on server/build. */
+export async function getOfficialAscendancyCatalog(): Promise<AscendancyCatalog> {
+  const rawText = await fs.readFile(OFFICIAL_ASCENDANCIES_PATH, "utf8");
+  const parsed: unknown = JSON.parse(rawText);
+  const validation = validateAscendancyCatalog(parsed);
+  if (!validation.ok) {
+    const first = validation.errors[0];
+    throw new Error(
+      `Official PoE2 ascendancy validation failed: [${first?.code ?? "SCHEMA_VALIDATION_ERROR"}] ${first?.message ?? "unknown"}`
     );
   }
   return validation.data;

@@ -1,10 +1,11 @@
 import MiniSearch, { type Options as MiniSearchOptions, type SearchResult } from "minisearch";
+import type { AscendancyCatalog } from "../passive-tree/ascendancy";
 import type { PassiveTreeGraph } from "../passive-tree/schema";
 import { WIKI_CATEGORY_LABELS, type WikiArticle } from "../wiki/schema";
 import { expandBilingualQuery } from "./synonyms";
 import { tokenizeBilingual } from "./tokenizer";
 
-export type SearchDocumentKind = "wiki" | "passive_node";
+export type SearchDocumentKind = "wiki" | "passive_node" | "ascendancy_node";
 
 export interface SearchDocument {
   id: string;
@@ -24,6 +25,8 @@ export interface SearchIndexPayload {
   gameVersion: string;
   wikiCount: number;
   nodeCount: number;
+  ascendancyCount: number;
+  ascendancyNodeCount: number;
   totalCount: number;
   indexJson: string;
 }
@@ -86,10 +89,11 @@ export const MINISEARCH_OPTIONS: MiniSearchOptions<SearchDocument> = {
   },
 };
 
-/** Build indexable search documents from published Wiki articles + verified official passive tree. */
+/** Build indexable search documents from published Wiki articles, official main tree, and official ascendancies. */
 export function buildSearchDocuments(
   articles: readonly WikiArticle[],
-  officialGraph: PassiveTreeGraph
+  officialGraph: PassiveTreeGraph,
+  ascendancyCatalog?: AscendancyCatalog
 ): SearchDocument[] {
   const docs: SearchDocument[] = [];
 
@@ -124,6 +128,32 @@ export function buildSearchDocuments(
       href: `/passive-tree?node=${encodeURIComponent(node.id)}`,
       gameVersion: officialGraph.metadata.gameVersion,
     });
+  }
+
+  for (const asc of ascendancyCatalog?.ascendancies ?? []) {
+    for (const node of asc.graph.nodes) {
+      const kindLabel = PASSIVE_KIND_LABELS[node.kind] ?? node.kind;
+      docs.push({
+        id: `asc:${asc.ascendancyId}:${node.id}`,
+        kind: "ascendancy_node",
+        title: node.name,
+        subtitle: `${asc.className} · ${asc.name} 升华 · ID ${node.id}`,
+        summary: node.description ?? `${node.name}（${asc.name} 升华${kindLabel}）`,
+        category: `${asc.name} 升华`,
+        tags: [
+          ...node.tags,
+          node.id,
+          asc.ascendancyId,
+          asc.name,
+          asc.className,
+          asc.classId,
+          "ascendancy",
+          "升华",
+        ].join(" "),
+        href: `/passive-tree?asc=${encodeURIComponent(asc.ascendancyId)}&node=${encodeURIComponent(node.id)}`,
+        gameVersion: ascendancyCatalog?.gameVersion ?? officialGraph.metadata.gameVersion,
+      });
+    }
   }
 
   return docs;

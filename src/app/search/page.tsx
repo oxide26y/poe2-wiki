@@ -16,7 +16,11 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const resolved = searchParams ? await searchParams : {};
   const initialQuery = typeof resolved.q === "string" ? resolved.q : "";
   const initialKind: "all" | SearchDocumentKind =
-    resolved.type === "wiki" || resolved.type === "passive_node" ? resolved.type : "all";
+    resolved.type === "wiki" ||
+    resolved.type === "passive_node" ||
+    resolved.type === "ascendancy_node"
+      ? resolved.type
+      : "all";
 
   return (
     <div className="space-y-6">
