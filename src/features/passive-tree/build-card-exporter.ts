@@ -9,6 +9,13 @@ import { drawPassiveEdgePath } from "./canvas-edge-draw";
 export const BUILD_CARD_WIDTH = 1200;
 export const BUILD_CARD_HEIGHT = 675;
 
+export interface BuildCardSkillLinkSummary {
+  activeLabel: string;
+  supportLabels: string[];
+  costMultiplierPct: number;
+  spiritReservation: number;
+}
+
 export interface BuildCardRenderInput {
   graph: PassiveTreeGraph;
   route: RoutePlanResult;
@@ -16,6 +23,8 @@ export interface BuildCardRenderInput {
   startNodeId: string;
   targetNodeIds: string[];
   showRawAttributeLabels?: boolean;
+  skillLinkSummaries?: BuildCardSkillLinkSummary[];
+  totalSpiritReservation?: number;
 }
 
 function canonicalEdgeKey(a: string, b: string): string {
@@ -66,7 +75,16 @@ export function renderBuildCardToCanvas(
     throw new Error("无法创建 Canvas 2D 上下文。");
   }
 
-  const { graph, route, datasetLabel, startNodeId, targetNodeIds, showRawAttributeLabels } = input;
+  const {
+    graph,
+    route,
+    datasetLabel,
+    startNodeId,
+    targetNodeIds,
+    showRawAttributeLabels,
+    skillLinkSummaries,
+    totalSpiritReservation = 0,
+  } = input;
 
   // Background gradient
   const bg = ctx.createLinearGradient(0, 0, BUILD_CARD_WIDTH, BUILD_CARD_HEIGHT);
@@ -100,7 +118,7 @@ export function renderBuildCardToCanvas(
   ctx.fillText(truncateText(ctx, datasetLabel, 640), 36, 63);
 
   // Right version badge
-  const badgeText = `v1.4.0 · PoE2 ${graph.metadata.gameVersion}`;
+  const badgeText = `v1.6.0 · PoE2 ${graph.metadata.gameVersion}`;
   ctx.font = "600 13px system-ui, -apple-system, 'Segoe UI', sans-serif";
   const badgeW = Math.ceil(ctx.measureText(badgeText).width) + 24;
   drawRoundedRectPath(ctx, BUILD_CARD_WIDTH - 36 - badgeW, 36, badgeW, 28, 14);
@@ -313,9 +331,67 @@ export function renderBuildCardToCanvas(
     ctx.fillText(truncateText(ctx, kpi.sub, tileW - 18), tx + 10, ty + 49);
   });
 
+  // Skill Links Box (optional when BD skill links exist)
+  const hasSkillLinks = Boolean(skillLinkSummaries && skillLinkSummaries.length > 0);
+  let attrBoxY = mapY + 148;
+  let attrBoxH = mapH - 148;
+  let maxTopAttributes = 8;
+
+  if (hasSkillLinks && skillLinkSummaries) {
+    const linksBoxY = mapY + 148;
+    const linksBoxH = 122;
+    drawRoundedRectPath(ctx, rightX, linksBoxY, rightW, linksBoxH, 12);
+    ctx.fillStyle = "#121217";
+    ctx.fill();
+    ctx.strokeStyle = "#27272a";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = "#f4f4f5";
+    ctx.font = "600 14px system-ui, -apple-system, 'Segoe UI', sans-serif";
+    ctx.fillText("核心技能连线", rightX + 18, linksBoxY + 14);
+
+    if (totalSpiritReservation > 0) {
+      const spiritBadge = `总精魂 ${totalSpiritReservation}`;
+      ctx.font = "600 11px system-ui, -apple-system, 'Segoe UI', sans-serif";
+      const sbW = Math.ceil(ctx.measureText(spiritBadge).width) + 16;
+      drawRoundedRectPath(ctx, rightX + rightW - 18 - sbW, linksBoxY + 11, sbW, 22, 11);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+      ctx.fill();
+      ctx.fillStyle = "#7dd3fc";
+      ctx.fillText(spiritBadge, rightX + rightW - 18 - sbW + 8, linksBoxY + 16);
+    }
+
+    skillLinkSummaries.slice(0, 2).forEach((link, idx) => {
+      const rowY = linksBoxY + 44 + idx * 36;
+      drawRoundedRectPath(ctx, rightX + 16, rowY, rightW - 32, 30, 6);
+      ctx.fillStyle = idx % 2 === 0 ? "#18181f" : "#14141a";
+      ctx.fill();
+
+      const metaLabel =
+        link.spiritReservation > 0
+          ? `${link.spiritReservation} 精魂 · ${link.costMultiplierPct}%`
+          : `${link.costMultiplierPct}% 倍率`;
+      ctx.font = "600 11px system-ui, -apple-system, 'Segoe UI', sans-serif";
+      const metaW = ctx.measureText(metaLabel).width;
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillText(metaLabel, rightX + rightW - 26 - metaW, rowY + 9);
+
+      const lineText =
+        link.supportLabels.length > 0
+          ? `${link.activeLabel} + ${link.supportLabels.join(" / ")}`
+          : link.activeLabel;
+      ctx.fillStyle = "#e4e4e7";
+      ctx.font = "500 12px system-ui, -apple-system, 'Segoe UI', sans-serif";
+      ctx.fillText(truncateText(ctx, lineText, rightW - 60 - metaW), rightX + 26, rowY + 9);
+    });
+
+    attrBoxY = linksBoxY + linksBoxH + 12;
+    attrBoxH = mapY + mapH - attrBoxY;
+    maxTopAttributes = 5;
+  }
+
   // Attribute Summary Box
-  const attrBoxY = mapY + 148;
-  const attrBoxH = mapH - 148;
   drawRoundedRectPath(ctx, rightX, attrBoxY, rightW, attrBoxH, 12);
   ctx.fillStyle = "#121217";
   ctx.fill();
@@ -325,21 +401,21 @@ export function renderBuildCardToCanvas(
 
   ctx.fillStyle = "#f4f4f5";
   ctx.font = "600 15px system-ui, -apple-system, 'Segoe UI', sans-serif";
-  ctx.fillText("核心累计属性收益（Top 8）", rightX + 18, attrBoxY + 18);
+  ctx.fillText(`核心累计属性收益（Top ${maxTopAttributes}）`, rightX + 18, attrBoxY + 14);
 
-  const topAttributes = route.attributeSummary.slice(0, 8);
+  const topAttributes = route.attributeSummary.slice(0, maxTopAttributes);
   if (topAttributes.length === 0) {
     ctx.fillStyle = "#71717a";
     ctx.font = "500 13px system-ui, -apple-system, 'Segoe UI', sans-serif";
     ctx.fillText(
       "当前路线暂无可聚合属性（请选择关键目标节点以生成收益清单）",
       rightX + 18,
-      attrBoxY + 54
+      attrBoxY + 48
     );
   } else {
     topAttributes.forEach((item, idx) => {
-      const rowY = attrBoxY + 50 + idx * 38;
-      drawRoundedRectPath(ctx, rightX + 16, rowY, rightW - 32, 31, 6);
+      const rowY = attrBoxY + 44 + idx * 37;
+      drawRoundedRectPath(ctx, rightX + 16, rowY, rightW - 32, 30, 6);
       ctx.fillStyle = idx % 2 === 0 ? "#18181f" : "#14141a";
       ctx.fill();
 
@@ -351,11 +427,11 @@ export function renderBuildCardToCanvas(
       ctx.font = "600 13px system-ui, -apple-system, 'Segoe UI', sans-serif";
       const valWidth = ctx.measureText(valueText).width;
       ctx.fillStyle = "#fbbf24";
-      ctx.fillText(valueText, rightX + rightW - 26 - valWidth, rowY + 9);
+      ctx.fillText(valueText, rightX + rightW - 26 - valWidth, rowY + 8);
 
       ctx.fillStyle = "#d4d4d8";
       ctx.font = "500 13px system-ui, -apple-system, 'Segoe UI', sans-serif";
-      ctx.fillText(truncateText(ctx, displayLabel, rightW - 64 - valWidth), rightX + 26, rowY + 9);
+      ctx.fillText(truncateText(ctx, displayLabel, rightW - 64 - valWidth), rightX + 26, rowY + 8);
     });
   }
 

@@ -1,5 +1,5 @@
-export const PWA_APP_VERSION = "1.5.0" as const;
-export const PWA_DATA_VERSION = "poe2-1.0.0-r5" as const;
+export const PWA_APP_VERSION = "1.6.0" as const;
+export const PWA_DATA_VERSION = "poe2-1.0.0-r6" as const;
 export const PWA_CACHE_PREFIX = "poe2-wiki-" as const;
 export const PWA_CACHE_NAME = `${PWA_CACHE_PREFIX}${PWA_APP_VERSION}-${PWA_DATA_VERSION}` as const;
 

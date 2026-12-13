@@ -13,7 +13,7 @@ import {
 describe("PWA versioned cache policy & SW parity (v1.1.0)", () => {
   it("builds deterministic versioned cache name including app & game data version", () => {
     expect(PWA_CACHE_NAME).toBe(`${PWA_CACHE_PREFIX}${PWA_APP_VERSION}-${PWA_DATA_VERSION}`);
-    expect(PWA_CACHE_NAME).toBe("poe2-wiki-1.5.0-poe2-1.0.0-r5");
+    expect(PWA_CACHE_NAME).toBe("poe2-wiki-1.6.0-poe2-1.0.0-r6");
   });
 
   it("purges stale poe2-wiki-* caches while preserving current cache and unrelated buckets", () => {
@@ -21,6 +21,7 @@ describe("PWA versioned cache policy & SW parity (v1.1.0)", () => {
     expect(shouldPurgeCacheName("poe2-wiki-1.1.0-poe2-1.0.0-r2")).toBe(true);
     expect(shouldPurgeCacheName("poe2-wiki-1.3.0-poe2-1.0.0-r3")).toBe(true);
     expect(shouldPurgeCacheName("poe2-wiki-1.4.0-poe2-1.0.0-r4")).toBe(true);
+    expect(shouldPurgeCacheName("poe2-wiki-1.5.0-poe2-1.0.0-r5")).toBe(true);
     expect(shouldPurgeCacheName("poe2-wiki-1.0.0")).toBe(true);
     expect(shouldPurgeCacheName(PWA_CACHE_NAME)).toBe(false);
     expect(shouldPurgeCacheName("other-app-cache-v1")).toBe(false);

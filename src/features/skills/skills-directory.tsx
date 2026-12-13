@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Filter, Search, Shield, Sparkles, X } from "lucide-react";
+import { BookOpen, Filter, Link2, Search, Shield, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   GEM_TAG_ZH_LABELS,
@@ -607,11 +607,21 @@ export function SkillsDirectory({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+              {selectedGem.category === "active" ? (
+                <Link
+                  href={`/passive-tree?links=${encodeURIComponent(selectedGem.id)}`}
+                  data-testid="send-gem-to-planner"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#d3bc8e] px-4 py-2 text-xs font-semibold text-[#111112] hover:bg-[#e6d2aa]"
+                >
+                  <Link2 className="h-3.5 w-3.5" aria-hidden />
+                  <span>带入规划器连线</span>
+                </Link>
+              ) : null}
               <Link
                 href={`/search?q=${encodeURIComponent(selectedGem.name)}`}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#d3bc8e] px-4 py-2 text-xs font-semibold text-[#111112] hover:bg-[#e6d2aa]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs text-zinc-200 hover:border-[#d3bc8e]/60 hover:text-[#e6d2aa]"
               >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                <Sparkles className="h-3.5 w-3.5 text-[#d3bc8e]" aria-hidden />
                 <span>检索相关天赋与百科</span>
               </Link>
               <Link

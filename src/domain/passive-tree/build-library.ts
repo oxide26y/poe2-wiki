@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_SKILL_LINK_GROUPS, SkillLinkGroupSchema } from "../skills/linker";
 
 export const SAVED_BUILD_LIBRARY_VERSION = "1.0.0" as const;
 export const SAVED_BUILDS_STORAGE_KEY = "poe2-wiki:saved-builds:v1" as const;
@@ -13,6 +14,7 @@ export const SavedPassiveBuildSchema = z.object({
   targetNodeIds: z.array(z.string().trim().min(1)).max(50),
   pointBudget: z.number().int().min(0).max(200),
   benefitWeights: z.record(z.string(), z.number().refine(Number.isFinite)),
+  skillLinks: z.array(SkillLinkGroupSchema).max(MAX_SKILL_LINK_GROUPS).optional(),
   savedAt: z.string().trim().min(1),
 });
 

@@ -170,3 +170,10 @@ Manifest 示例：
 ## 机制内容与技能数值深化（v1.5.1）
 
 - 新增 3 篇核实机制百科词条（已发布词条总计 **13 篇**）：`resistances-and-penetration`（175 抗性 / 77 穿透节点）、`flasks-and-charms`（153 药剂 / 27 护符节点）与 `minions-and-totems`（160 召唤物 / 91 图腾节点），全部关联真实官方天赋节点并通过 `pnpm validate:content` 发布门禁校验。
+
+## BD 技能连线与构筑闭环（v1.6.0）
+
+- **连线数据结构 (`SkillLinkGroupSchema`)**：定义于 `src/domain/skills/linker.ts`，单套构筑最多配置 `6` 组连线（`MAX_SKILL_LINK_GROUPS`），每组包含 `id`、`activeGemId` 与最多 `5` 颗去重辅助宝石 `supportGemIds`（`MAX_SUPPORTS_PER_LINK`）。
+- **三层兼容匹配原则**：结合主动技能 `[gemType, ...tags]` 与辅助宝石标签比对，划分为 `matched`（标签命中）、`universal`（`support`/`Lineage`/`Conditional` 无限定通用辅助）与 `other`（无直接标签交集，需玩家核对宝石说明），不编造游戏机制结论。
+- **倍率与精魂计算**：基于 PoB `manaMultiplier`（增量百分比）叠乘得到组消耗倍率并按主动技能 `costManaRange` 估算魔力区间；累加主动与辅助宝石 `spiritReservation` 得到单组与构筑总精魂占用，并检测同组/跨组相同 `id` 或 `gemFamily` 复用。
+- **URL 紧凑编码 (`?links=`)**：采用 `active.sup1.sup2~active2.sup3` 格式编入规划器分享链接；同时扩展 `SavedPassiveBuildSchema` 的可选字段 `skillLinks`（向后兼容旧 `localStorage` 构筑记录）。

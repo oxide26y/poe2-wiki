@@ -52,6 +52,12 @@ import {
 } from "@/domain/passive-tree";
 import { expandBilingualQuery } from "@/domain/search/synonyms";
 import {
+  evaluateBuildSkillLinks,
+  type SkillCatalog,
+  type SkillGemEntry,
+  type SkillLinkGroup,
+} from "@/domain/skills";
+import {
   createAscendancyDataset,
   createBuiltinSampleDataset,
   createOfficialPassiveTreeDataset,
@@ -62,6 +68,7 @@ import {
 } from "@/services/passive-tree-adapter";
 import { PassiveTreeCanvas, type FocusRequest } from "./passive-tree-canvas";
 import { exportBuildCardPng } from "./build-card-exporter";
+import { SkillLinkerPanel } from "./skill-linker-panel";
 
 export interface PassiveTreePlannerProps {
   initialSampleGraph: PassiveTreeGraph;
@@ -197,6 +204,12 @@ export function PassiveTreePlanner({
   const [editingBuildId, setEditingBuildId] = useState<string | null>(null);
   const [editingBuildName, setEditingBuildName] = useState("");
   const [buildLibraryStatus, setBuildLibraryStatus] = useState<string | null>(null);
+  const [skillCatalog, setSkillCatalog] = useState<SkillCatalog | null>(null);
+  const [skillCatalogLoading, setSkillCatalogLoading] = useState<boolean>(true);
+  const [skillCatalogError, setSkillCatalogError] = useState<string | null>(null);
+  const [skillLinks, setSkillLinks] = useState<SkillLinkGroup[]>(
+    () => initialShareParams?.links ?? []
+  );
 
   const savedBuildsRaw = useSyncExternalStore(
     subscribeSavedBuilds,
@@ -212,6 +225,19 @@ export function PassiveTreePlanner({
 
   const graphIndex = useMemo(() => buildGraphIndex(dataset.graph), [dataset.graph]);
   const attributeCatalog = useMemo(() => collectAttributeCatalog(dataset.graph), [dataset.graph]);
+  const skillGemById = useMemo(() => {
+    const map = new Map<string, SkillGemEntry>();
+    if (skillCatalog) {
+      for (const gem of skillCatalog.gems) {
+        map.set(gem.id, gem);
+      }
+    }
+    return map;
+  }, [skillCatalog]);
+  const skillLinksSummary = useMemo(
+    () => evaluateBuildSkillLinks(skillLinks, skillGemById),
+    [skillLinks, skillGemById]
+  );
 
   const quickCandidateNodes = useMemo(
     () =>
@@ -327,6 +353,34 @@ export function PassiveTreePlanner({
     const officialDataset = createOfficialPassiveTreeDataset(payload);
     officialDatasetRef.current = officialDataset;
     return officialDataset;
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/skills")
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} loading PoE2 skills catalog`);
+        }
+        return (await res.json()) as SkillCatalog;
+      })
+      .then((catalog) => {
+        if (!cancelled) {
+          setSkillCatalog(catalog);
+          setSkillCatalogError(null);
+          setSkillCatalogLoading(false);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setSkillCatalogError(err instanceof Error ? err.message : String(err));
+          setSkillCatalogLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -538,6 +592,15 @@ export function PassiveTreePlanner({
         startNodeId,
         targetNodeIds,
         showRawAttributeLabels,
+        skillLinkSummaries: skillLinksSummary.groups.map((group) => ({
+          activeLabel: group.activeGem.zhName
+            ? `${group.activeGem.zhName} (${group.activeGem.name})`
+            : group.activeGem.name,
+          supportLabels: group.supports.map((s) => s.gem.zhName ?? s.gem.name),
+          costMultiplierPct: group.costMultiplierPct,
+          spiritReservation: group.spiritReservation,
+        })),
+        totalSpiritReservation: skillLinksSummary.totalSpiritReservation,
       });
       setExportPngStatus(`已生成构筑分享图 poe2-build-card.png（${route.allocatedPoints} 点）`);
     } catch {
@@ -557,6 +620,7 @@ export function PassiveTreePlanner({
       start: startNodeId || undefined,
       targets: targetNodeIds,
       budget: pointBudget,
+      links: skillLinks.length > 0 ? skillLinks : undefined,
     });
     const pathWithQuery = `/passive-tree${shareQuery}`;
     window.history.replaceState(null, "", pathWithQuery);
@@ -583,6 +647,7 @@ export function PassiveTreePlanner({
       targetNodeIds,
       pointBudget,
       benefitWeights,
+      ...(skillLinks.length > 0 ? { skillLinks } : {}),
       savedAt: new Date().toISOString().slice(0, 10),
     };
     writeSavedBuildsToStorage(upsertSavedBuild(savedBuilds, entry));
@@ -591,6 +656,7 @@ export function PassiveTreePlanner({
   };
 
   const handleLoadSavedBuild = async (build: SavedPassiveBuild) => {
+    setSkillLinks(build.skillLinks ?? []);
     const sharePayload: PassiveTreeShareParams = {
       start: build.startNodeId,
       targets: build.targetNodeIds,
@@ -1524,6 +1590,15 @@ export function PassiveTreePlanner({
             </div>
           </section>
 
+          {/* v1.6.0 BD Skill Linker Panel */}
+          <SkillLinkerPanel
+            skillLinks={skillLinks}
+            onChange={setSkillLinks}
+            catalog={skillCatalog}
+            loading={skillCatalogLoading}
+            error={skillCatalogError}
+          />
+
           {/* v1.2.0 Local Saved BD Build Library */}
           <section
             data-testid="build-library-panel"
@@ -1602,6 +1677,9 @@ export function PassiveTreePlanner({
                         </span>
                         <span className="shrink-0 tabular-nums text-[11px] text-zinc-400">
                           {build.targetNodeIds.length} 目标 · {build.pointBudget} 点
+                          {build.skillLinks && build.skillLinks.length > 0
+                            ? ` · ${build.skillLinks.length} 组连线`
+                            : ""}
                         </span>
                       </div>
                     )}

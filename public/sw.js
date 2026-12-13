@@ -1,6 +1,6 @@
 const CACHE_PREFIX = "poe2-wiki-";
-const CACHE_NAME = "poe2-wiki-1.5.0-poe2-1.0.0-r5";
-const DATA_VERSION = "poe2-1.0.0-r5";
+const CACHE_NAME = "poe2-wiki-1.6.0-poe2-1.0.0-r6";
+const DATA_VERSION = "poe2-1.0.0-r6";
 
 const PRECACHE_URLS = [
   "/",

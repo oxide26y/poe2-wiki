@@ -1,5 +1,12 @@
 # 变更记录
 
+## [1.6.0] - 2026-12-14
+### Added
+- **BD 技能连线器与构筑闭环（v1.6.0）**：
+  - 新增纯 TS 技能连线领域引擎 `src/domain/skills/linker.ts`（`SkillLinkGroupSchema`、`classifySupportCompatibility`、`rankSupportsForActiveSkill`、`evaluateSkillLinkGroup`、`evaluateBuildSkillLinks`、`encodeSkillLinksParam` / `decodeSkillLinksParam`），基于 PoE2 `1.0.0` 官方标签进行三层兼容匹配，叠乘辅助消耗倍率估算魔力区间、汇总精魂保留并提示同家族/重复辅助复用。
+  - 在 `/passive-tree` 集成移动优先交互组件 `SkillLinkerPanel`（支持中英文检索/热门技能快选添加至多 6 组连线、5 孔辅助插拔与兼容筛选），并与 `?links=` URL 分享、本地 BD 方案库（`SavedPassiveBuild.skillLinks` 向后兼容持久化）及 `1200×675` PNG 构筑分享图全面打通。
+  - 在 `/skills` 主动技能详情弹窗新增「带入规划器连线」按钮直达 `/passive-tree?links=<gemId>`，同步升级 PWA 缓存版本至 `poe2-wiki-1.6.0-poe2-1.0.0-r6`。
+
 ## [1.5.1] - 2026-12-14
 ### Added
 - **技能详情数值补全与机制词条扩充**：

@@ -1,3 +1,9 @@
+import {
+  decodeSkillLinksParam,
+  encodeSkillLinksParam,
+  type SkillLinkGroup,
+} from "../skills/linker";
+
 export interface PassiveTreeShareParams {
   dataset?: "official" | "sample";
   asc?: string;
@@ -5,6 +11,7 @@ export interface PassiveTreeShareParams {
   targets?: string[];
   budget?: number;
   node?: string;
+  links?: SkillLinkGroup[];
 }
 
 const MAX_SHARED_TARGETS = 50;
@@ -51,6 +58,12 @@ export function encodeShareQueryParams(params: PassiveTreeShareParams): string {
   if (params.node && params.node.trim()) {
     search.set("node", params.node.trim());
   }
+  if (params.links && params.links.length > 0) {
+    const encodedLinks = encodeSkillLinksParam(params.links);
+    if (encodedLinks) {
+      search.set("links", encodedLinks);
+    }
+  }
 
   const qs = search.toString();
   return qs ? `?${qs}` : "";
@@ -89,6 +102,8 @@ export function decodeShareQueryParams(
     }
   }
 
+  const links = decodeSkillLinksParam(firstParamValue(raw.links));
+
   return {
     ...(dataset ? { dataset } : {}),
     ...(ascRaw ? { asc: ascRaw } : {}),
@@ -96,5 +111,6 @@ export function decodeShareQueryParams(
     ...(targets && targets.length > 0 ? { targets } : {}),
     ...(budget !== undefined ? { budget } : {}),
     ...(nodeRaw ? { node: nodeRaw } : {}),
+    ...(links && links.length > 0 ? { links } : {}),
   };
 }
