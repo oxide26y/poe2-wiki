@@ -9,6 +9,7 @@ import {
 import {
   getOfficialAscendancyCatalog,
   getOfficialClassCatalog,
+  getOfficialItemCatalog,
   getOfficialPassiveTreeGraph,
   getOfficialSkillCatalog,
   getPublishedWikiArticles,
@@ -21,15 +22,16 @@ export const GENERATED_SEARCH_INDEX_PATH = path.join(
   "search-index.json"
 );
 
-/** Build the unified MiniSearch index payload from Wiki articles, official classes, main tree & ascendancies. */
+/** Build the unified MiniSearch index payload from Wiki articles, official classes, skills, items, main tree & ascendancies. */
 export async function buildSearchIndexPayload(): Promise<SearchIndexPayload> {
-  const [articles, officialGraph, ascendancyCatalog, classCatalog, skillCatalog] =
+  const [articles, officialGraph, ascendancyCatalog, classCatalog, skillCatalog, itemCatalog] =
     await Promise.all([
       getPublishedWikiArticles(),
       getOfficialPassiveTreeGraph(),
       getOfficialAscendancyCatalog(),
       getOfficialClassCatalog(),
       getOfficialSkillCatalog(),
+      getOfficialItemCatalog(),
     ]);
 
   const docs = buildSearchDocuments(
@@ -37,7 +39,8 @@ export async function buildSearchIndexPayload(): Promise<SearchIndexPayload> {
     officialGraph,
     ascendancyCatalog,
     classCatalog,
-    skillCatalog
+    skillCatalog,
+    itemCatalog
   );
   const miniSearch = createMiniSearchIndex(docs);
   const ascendancyNodeCount = ascendancyCatalog.ascendancies.reduce(
@@ -55,6 +58,7 @@ export async function buildSearchIndexPayload(): Promise<SearchIndexPayload> {
     ascendancyCount: ascendancyCatalog.ascendancies.length,
     ascendancyNodeCount,
     skillCount: skillCatalog.gems.length,
+    itemCount: itemCatalog.items.length,
     totalCount: docs.length,
     indexJson: JSON.stringify(miniSearch),
   };
@@ -81,7 +85,8 @@ export async function getOrBuildSearchIndexPayload(): Promise<SearchIndexPayload
       parsed.schemaVersion === SEARCH_INDEX_SCHEMA_VERSION &&
       typeof parsed.indexJson === "string" &&
       typeof parsed.ascendancyNodeCount === "number" &&
-      typeof parsed.classCount === "number"
+      typeof parsed.classCount === "number" &&
+      typeof parsed.itemCount === "number"
     ) {
       return parsed;
     }

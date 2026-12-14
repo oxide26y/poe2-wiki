@@ -1,5 +1,13 @@
 # 变更记录
 
+## [1.7.0] - 2026-12-14
+### Added
+- **装备底材与暗金图鉴（v1.7.0）**：
+  - 新增纯 TS 装备领域模型与解析器 `src/domain/items/`（`ItemCatalogSchema`、`validateItemCatalog`、`parsePobItemBasesLua`、`parsePobUniquesLua`、`parsePobItemsData`、`filterItems`）、导入脚本 `pnpm import:poe2-items`（`scripts/import/import-poe2-items.ts`）与数据产物 `data/items/poe2-1.0.0.json`（提取自 `PathOfBuildingCommunity/PathOfBuilding-PoE2` commit `3d6df1a6600976d50131baa5698e606f31e51db5`，共 2,030 件装备：1,595 件底材 + 435 件暗金；覆盖武器 524、防具 1,270、饰品 170、药剂/护符 49、珠宝 17）。
+  - 更新 `data/manifest.json`（`dataRevision: 3`）并扩展 `pnpm validate:data`（`scripts/validate-data.ts`）校验 `data/items/*.json`，新增静态接口 `GET /api/items`（`src/app/api/items/route.ts`）与仓库读取方法 `getOfficialItemCatalog`。
+  - 上线 `/items` 装备底材与暗金图鉴页（Web First + Mobile First 响应布局，支持稀有度、槽位、细分类别、护甲/闪避/能量护盾/护佑/复合/无防御类型、STR/DEX/INT/无要求属性、双语词缀关键词检索、分页与无障碍详情弹窗 `?item=<id>` URL 同步）。
+  - 接入统一双语全局搜索（`item` 检索类型、`SearchIndexPayload.itemCount`、`/search?type=item` 筛选与装备词缀同义词）、主导航（7 格底栏 + 侧边栏）、首页门户统计与快捷入口、`/sitemap.xml`，并同步升级 PWA 缓存版本至 `poe2-wiki-1.7.0-poe2-1.0.0-r7`（预缓存 `/items` 与 `/api/items`）。
+
 ## [1.6.0] - 2026-12-14
 ### Added
 - **BD 技能连线器与构筑闭环（v1.6.0）**：

@@ -2,7 +2,7 @@
   "gameVersion": "1.0.0",
   "schemaVersion": "1.0.0",
   "updatedAt": "2026-12-14",
-  "dataRevision": 2,
+  "dataRevision": 3,
   "status": "verified",
   "isSample": false,
   "sources": [
@@ -11,6 +11,12 @@
       "url": "https://github.com/grindinggear/poe2-skilltree-export",
       "license": "Grinding Gear Games Official Export (Non-Commercial Reference)",
       "note": "官方 1.0.0 标签数据（commit 73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18），仅限非商业社区工具参考并附 GGG 署名；sample-graph.json 保留用于回归测试。"
+    },
+    {
+      "name": "PathOfBuildingCommunity/PathOfBuilding-PoE2 (Bases & Uniques)",
+      "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2",
+      "license": "MIT (Code) / GGG Non-Commercial Reference (Game Data)",
+      "note": "PoE2 装备底材与暗金图鉴数据（commit 3d6df1a6600976d50131baa5698e606f31e51db5），用于非商业社区百科参考并附 GGG 与 PoB2 署名。"
     }
   ]
 }

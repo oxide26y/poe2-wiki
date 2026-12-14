@@ -1,5 +1,13 @@
 import MiniSearch, { type Options as MiniSearchOptions, type SearchResult } from "minisearch";
 import type { ClassCatalog } from "../classes/schema";
+import {
+  CATEGORY_ZH_LABELS,
+  DEFENCE_TYPE_ZH_LABELS,
+  RARITY_ZH_LABELS,
+  SLOT_ZH_LABELS,
+  type ItemCatalog,
+  type ItemEntry,
+} from "../items";
 import type { AscendancyCatalog } from "../passive-tree/ascendancy";
 import type { PassiveTreeGraph } from "../passive-tree/schema";
 import { GEM_TAG_ZH_LABELS, GEM_TYPE_ZH_LABELS } from "../skills/pob-gems-parser";
@@ -8,7 +16,7 @@ import { WIKI_CATEGORY_LABELS, type WikiArticle } from "../wiki/schema";
 import { expandBilingualQuery } from "./synonyms";
 import { tokenizeBilingual } from "./tokenizer";
 
-export type SearchDocumentKind = "wiki" | "passive_node" | "ascendancy_node" | "skill_gem";
+export type SearchDocumentKind = "wiki" | "passive_node" | "ascendancy_node" | "skill_gem" | "item";
 
 export interface SearchDocument {
   id: string;
@@ -32,6 +40,7 @@ export interface SearchIndexPayload {
   ascendancyCount: number;
   ascendancyNodeCount: number;
   skillCount: number;
+  itemCount?: number;
   totalCount: number;
   indexJson: string;
 }
@@ -94,13 +103,54 @@ export const MINISEARCH_OPTIONS: MiniSearchOptions<SearchDocument> = {
   },
 };
 
-/** Build indexable search documents from published Wiki articles, official main tree, ascendancies, classes, and skills. */
+function formatItemSummary(item: ItemEntry): string {
+  const reqParts: string[] = [];
+  if (item.reqLevel > 0) reqParts.push(`Lv ${item.reqLevel}`);
+  if (item.reqStr > 0) reqParts.push(`STR ${item.reqStr}`);
+  if (item.reqDex > 0) reqParts.push(`DEX ${item.reqDex}`);
+  if (item.reqInt > 0) reqParts.push(`INT ${item.reqInt}`);
+  const reqText = reqParts.length > 0 ? `需求 ${reqParts.join(" / ")}` : "无属性/等级要求";
+
+  const statParts: string[] = [];
+  if (item.weaponStats) {
+    const w = item.weaponStats;
+    if (w.physicalMin !== undefined && w.physicalMax !== undefined) {
+      statParts.push(`物理 ${w.physicalMin}-${w.physicalMax}`);
+    }
+    if (w.critChance !== undefined) statParts.push(`暴击 ${w.critChance}%`);
+    if (w.attackRate !== undefined) statParts.push(`攻速 ${w.attackRate}`);
+  }
+  if (item.defenceStats) {
+    const d = item.defenceStats;
+    if (d.armour) statParts.push(`护甲 ${d.armour}`);
+    if (d.evasion) statParts.push(`闪避 ${d.evasion}`);
+    if (d.energyShield) statParts.push(`能量护盾 ${d.energyShield}`);
+    if (d.ward) statParts.push(`护佑 ${d.ward}`);
+    if (d.blockChance) statParts.push(`格挡 ${d.blockChance}%`);
+  }
+  if (item.flaskStats) {
+    const f = item.flaskStats;
+    if (f.life) statParts.push(`生命 ${f.life}`);
+    if (f.mana) statParts.push(`魔力 ${f.mana}`);
+    if (f.duration) statParts.push(`持续 ${f.duration}s`);
+  }
+  if (item.spirit) {
+    statParts.push(`精魂 +${item.spirit}`);
+  }
+
+  const allMods = [...item.implicitMods, ...item.explicitMods];
+  const header = [reqText, ...statParts].join(" · ");
+  return allMods.length > 0 ? `${header} — ${allMods.join("；")}` : header;
+}
+
+/** Build indexable search documents from published Wiki articles, official main tree, ascendancies, classes, skills, and items. */
 export function buildSearchDocuments(
   articles: readonly WikiArticle[],
   officialGraph: PassiveTreeGraph,
   ascendancyCatalog?: AscendancyCatalog,
   classCatalog?: ClassCatalog,
-  skillCatalog?: SkillCatalog
+  skillCatalog?: SkillCatalog,
+  itemCatalog?: ItemCatalog
 ): SearchDocument[] {
   const docs: SearchDocument[] = [];
 
@@ -230,6 +280,48 @@ export function buildSearchDocuments(
         .join(" "),
       href: `/skills?gem=${encodeURIComponent(gem.id)}`,
       gameVersion: skillCatalog?.gameVersion ?? officialGraph.metadata.gameVersion,
+    });
+  }
+
+  for (const item of itemCatalog?.items ?? []) {
+    const rarityLabel = RARITY_ZH_LABELS[item.rarity] ?? item.rarity;
+    const slotZh = SLOT_ZH_LABELS[item.slot] ?? item.slot;
+    const categoryZh = CATEGORY_ZH_LABELS[item.category] ?? item.category;
+    const title = item.zhName ? `${item.zhName} (${item.name})` : item.name;
+    const defenceZhLabels = item.defenceTypes.map((d) => DEFENCE_TYPE_ZH_LABELS[d] ?? d);
+
+    docs.push({
+      id: `item:${item.id}`,
+      kind: "item",
+      title,
+      subtitle: `${rarityLabel} · ${categoryZh} (${item.category}) · ${item.baseType}`,
+      summary: formatItemSummary(item),
+      category: categoryZh,
+      tags: [
+        item.id,
+        item.name,
+        item.zhName ?? "",
+        item.rarity,
+        rarityLabel,
+        item.rarity === "unique" ? "暗金 传奇 unique" : "底材 base",
+        item.slot,
+        slotZh,
+        item.category,
+        categoryZh,
+        item.subType ?? "",
+        item.baseType,
+        ...item.defenceTypes,
+        ...defenceZhLabels,
+        item.league ?? "",
+        item.dropSource ?? "",
+        ...item.tags,
+        "装备",
+        "item",
+      ]
+        .filter(Boolean)
+        .join(" "),
+      href: `/items?item=${encodeURIComponent(item.id)}`,
+      gameVersion: itemCatalog?.gameVersion ?? officialGraph.metadata.gameVersion,
     });
   }
 

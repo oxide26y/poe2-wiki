@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
 import { validateClassCatalog, type ClassCatalog } from "@/domain/classes";
+import { validateItemCatalog, type ItemCatalog } from "@/domain/items";
 import {
   validateAscendancyCatalog,
   validatePassiveTreeGraph,
@@ -28,6 +29,7 @@ const OFFICIAL_ASCENDANCIES_PATH = path.join(
 );
 const OFFICIAL_CLASSES_PATH = path.join(process.cwd(), "data", "classes", "poe2-1.0.0.json");
 const OFFICIAL_SKILLS_PATH = path.join(process.cwd(), "data", "skills", "poe2-1.0.0.json");
+const OFFICIAL_ITEMS_PATH = path.join(process.cwd(), "data", "items", "poe2-1.0.0.json");
 
 /** Parse and validate all Markdown mechanics articles in `content/mechanics/`. */
 export async function loadAndValidateWikiArticles(): Promise<WikiCollectionValidationResult> {
@@ -141,6 +143,20 @@ export async function getOfficialSkillCatalog(): Promise<SkillCatalog> {
     const first = validation.errors[0];
     throw new Error(
       `Official PoE2 skill catalog validation failed: [${first?.code ?? "SCHEMA_VALIDATION_ERROR"}] ${first?.message ?? "unknown"}`
+    );
+  }
+  return validation.data;
+}
+
+/** Load and validate the verified PoE2 1.0.0 equipment bases & uniques catalog on server/build. */
+export async function getOfficialItemCatalog(): Promise<ItemCatalog> {
+  const rawText = await fs.readFile(OFFICIAL_ITEMS_PATH, "utf8");
+  const parsed: unknown = JSON.parse(rawText);
+  const validation = validateItemCatalog(parsed);
+  if (!validation.ok) {
+    const first = validation.errors[0];
+    throw new Error(
+      `Official PoE2 item catalog validation failed: [${first?.code ?? "SCHEMA_VALIDATION_ERROR"}] ${first?.message ?? "unknown"}`
     );
   }
   return validation.data;

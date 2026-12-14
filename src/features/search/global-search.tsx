@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type MiniSearch from "minisearch";
-import { AlertTriangle, BookOpen, GitFork, Search, Sparkles, X } from "lucide-react";
+import { AlertTriangle, BookOpen, GitFork, Search, Sparkles, Swords, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   buildHighlightTerms,
@@ -53,6 +53,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
     nodeCount: number;
     ascendancyNodeCount: number;
     skillCount?: number;
+    itemCount?: number;
     totalCount: number;
     gameVersion: string;
   } | null>(null);
@@ -77,6 +78,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
           nodeCount: payload.nodeCount,
           ascendancyNodeCount: payload.ascendancyNodeCount,
           skillCount: payload.skillCount,
+          itemCount: payload.itemCount,
           totalCount: payload.totalCount,
           gameVersion: payload.gameVersion,
         });
@@ -145,6 +147,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
               {typeof indexMeta.skillCount === "number"
                 ? ` + 技能宝石 ${indexMeta.skillCount} 颗`
                 : ""}
+              {typeof indexMeta.itemCount === "number" ? ` + 装备 ${indexMeta.itemCount} 件` : ""}
               （PoE2 {indexMeta.gameVersion}）
             </span>
           ) : null}
@@ -233,6 +236,16 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
             >
               技能宝石
             </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={kindFilter === "item" ? "default" : "outline"}
+              data-testid="search-kind-item"
+              onClick={() => handleKindChange("item")}
+              className="shrink-0 min-h-[40px] sm:min-h-[36px]"
+            >
+              装备图鉴
+            </Button>
           </div>
 
           {/* Example quick queries */}
@@ -319,6 +332,7 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
               const isWiki = item.kind === "wiki";
               const isAscendancy = item.kind === "ascendancy_node";
               const isSkill = item.kind === "skill_gem";
+              const isItem = item.kind === "item";
               return (
                 <li key={item.id}>
                   <Link
@@ -335,13 +349,17 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
                               ? "border-violet-500/40 bg-violet-500/15 text-violet-300"
                               : isSkill
                                 ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                                : "border-sky-500/40 bg-sky-500/15 text-sky-300"
+                                : isItem
+                                  ? "border-orange-500/40 bg-orange-500/15 text-orange-300"
+                                  : "border-sky-500/40 bg-sky-500/15 text-sky-300"
                         }`}
                       >
                         {isWiki ? (
                           <BookOpen className="h-3 w-3 shrink-0" aria-hidden />
                         ) : isSkill ? (
                           <Sparkles className="h-3 w-3 shrink-0" aria-hidden />
+                        ) : isItem ? (
+                          <Swords className="h-3 w-3 shrink-0" aria-hidden />
                         ) : (
                           <GitFork className="h-3 w-3 shrink-0" aria-hidden />
                         )}
@@ -351,7 +369,9 @@ export function GlobalSearch({ initialQuery = "", initialKind = "all" }: GlobalS
                             ? `升华节点 · ${item.category}`
                             : isSkill
                               ? `技能图鉴 · ${item.category}`
-                              : `主树节点 · ${item.category}`}
+                              : isItem
+                                ? `装备 · ${item.category}`
+                                : `主树节点 · ${item.category}`}
                       </span>
                       <span className="shrink-0 text-zinc-400">PoE2 {item.gameVersion}</span>
                     </div>

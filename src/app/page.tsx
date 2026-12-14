@@ -1,30 +1,24 @@
 import Link from "next/link";
-import {
-  BookOpen,
-  Compass,
-  Flame,
-  GitFork,
-  Search,
-  Shield,
-  Snowflake,
-  Sparkles,
-} from "lucide-react";
+import { BookOpen, Compass, Flame, GitFork, Search, Shield, Sparkles, Swords } from "lucide-react";
 import { OrnateNoticeBox, SectionHeading } from "@/components/ui/ornament-primitives";
 import { HomeArticleTabs } from "@/features/home/home-article-tabs";
 import {
   getOfficialClassCatalog,
+  getOfficialItemCatalog,
   getOfficialPassiveTreeGraph,
   getOfficialSkillCatalog,
   getPublishedWikiArticles,
 } from "@/services/wiki-repository";
 
 export default async function HomePage() {
-  const [publishedArticles, officialGraph, classCatalog, skillCatalog] = await Promise.all([
-    getPublishedWikiArticles(),
-    getOfficialPassiveTreeGraph(),
-    getOfficialClassCatalog(),
-    getOfficialSkillCatalog(),
-  ]);
+  const [publishedArticles, officialGraph, classCatalog, skillCatalog, itemCatalog] =
+    await Promise.all([
+      getPublishedWikiArticles(),
+      getOfficialPassiveTreeGraph(),
+      getOfficialClassCatalog(),
+      getOfficialSkillCatalog(),
+      getOfficialItemCatalog(),
+    ]);
 
   const totalAscendancies = classCatalog.classes.reduce((acc, c) => acc + c.ascendancies.length, 0);
   const totalAscNodes = classCatalog.classes.reduce(
@@ -39,7 +33,7 @@ export default async function HomePage() {
     { href: "/wiki/energy-shield", label: "能量护盾 ES", icon: Sparkles },
     { href: "/wiki/armour-and-evasion", label: "护甲闪避格挡", icon: Shield },
     { href: "/wiki/ignite-bleed-poison", label: "点燃流血中毒", icon: Flame },
-    { href: "/wiki/freeze", label: "冻结阈值 Freeze", icon: Snowflake },
+    { href: "/items", label: "装备与暗金", icon: Swords },
     { href: "/search", label: "双语全局检索", icon: Search },
   ] as const;
 
@@ -142,6 +136,7 @@ export default async function HomePage() {
             <span className="rounded-full border border-white/10 bg-[#1e1e24]/80 px-3 py-1 text-zinc-300 tabular-nums">
               {officialGraph.nodes.length} 主树节点 · {classCatalog.classes.length} 职业 ·{" "}
               {totalAscendancies} 升华 ({totalAscNodes} 节点) · {skillCatalog.gems.length} 技能宝石
+              · {itemCatalog.items.length} 装备与暗金
             </span>
           </div>
 
@@ -300,6 +295,10 @@ export default async function HomePage() {
               <li>
                 <span className="text-[#d3bc8e] mr-1">◆</span>
                 技能图鉴：{skillCatalog.gems.length} 颗主动与辅助宝石
+              </li>
+              <li>
+                <span className="text-[#d3bc8e] mr-1">◆</span>
+                装备图鉴：{itemCatalog.items.length} 件底材与暗金装备
               </li>
               <li>
                 <span className="text-[#d3bc8e] mr-1">◆</span>

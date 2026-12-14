@@ -3,6 +3,7 @@ import path from "node:path";
 import { validateClassCatalog } from "../src/domain/classes";
 import { validateDataManifest } from "../src/domain/manifest/schema";
 import { validateAscendancyCatalog, validatePassiveTreeGraph } from "../src/domain/passive-tree";
+import { validateItemCatalog } from "../src/domain/items";
 import { validateSkillCatalog } from "../src/domain/skills";
 
 async function main(): Promise<void> {
@@ -196,6 +197,52 @@ async function main(): Promise<void> {
       }
     } catch {
       // data/skills is optional when not created yet
+    }
+  }
+
+  if (!hasErrors) {
+    // 6. Validate data/items/*.json
+    const itemsDir = path.join(rootDir, "data", "items");
+    try {
+      const itemEntries = await fs.readdir(itemsDir, { withFileTypes: true });
+      const itemFiles = itemEntries
+        .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+        .map((entry) => entry.name)
+        .sort();
+
+      if (itemFiles.length === 0) {
+        hasErrors = true;
+        console.error("[FAIL] No JSON files found in data/items/");
+      }
+
+      for (const fileName of itemFiles) {
+        const fullPath = path.join(itemsDir, fileName);
+        const relPath = `data/items/${fileName}`;
+        try {
+          const raw = await fs.readFile(fullPath, "utf8");
+          const json: unknown = JSON.parse(raw);
+          const itemResult = validateItemCatalog(json);
+          if (itemResult.ok) {
+            const baseCount = itemResult.data.items.filter((i) => i.rarity === "base").length;
+            const uniqueCount = itemResult.data.items.length - baseCount;
+            console.log(
+              `[PASS] ${relPath} (items=${itemResult.data.items.length}, base=${baseCount}, unique=${uniqueCount}, status=${itemResult.data.status})`
+            );
+          } else {
+            hasErrors = true;
+            console.error(`[FAIL] ${relPath}`);
+            for (const err of itemResult.errors) {
+              console.error(`  - [${err.code}] ${err.path}: ${err.message}`);
+            }
+          }
+        } catch (error) {
+          hasErrors = true;
+          console.error(`[FAIL] ${relPath}:`, error instanceof Error ? error.message : error);
+        }
+      }
+    } catch (error) {
+      hasErrors = true;
+      console.error("[FAIL] data/items:", error instanceof Error ? error.message : error);
     }
   }
 

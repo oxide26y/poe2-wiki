@@ -19,7 +19,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     resolved.type === "wiki" ||
     resolved.type === "passive_node" ||
     resolved.type === "ascendancy_node" ||
-    resolved.type === "skill_gem"
+    resolved.type === "skill_gem" ||
+    resolved.type === "item"
       ? resolved.type
       : "all";
 
@@ -33,7 +34,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         <h1 className="text-2xl font-bold text-zinc-50">全局搜索</h1>
         <p className="text-sm text-zinc-300 leading-relaxed">
           仅索引已审核发布（<code className="text-[#d3bc8e]">published</code>）的机制词条与 PoE2{" "}
-          <code className="text-[#d3bc8e]">1.0.0</code> 官方天赋节点，草稿不会进入公开检索。
+          <code className="text-[#d3bc8e]">1.0.0</code>{" "}
+          官方天赋节点、技能宝石及装备暗金图鉴，草稿不会进入公开检索。
         </p>
       </header>
 

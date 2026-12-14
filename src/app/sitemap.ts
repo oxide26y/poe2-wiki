@@ -14,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_BASE_URL}/mechanics`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_BASE_URL}/classes`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_BASE_URL}/skills`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_BASE_URL}/items`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_BASE_URL}/search`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_BASE_URL}/passive-tree`, changeFrequency: "weekly", priority: 0.9 },
   ];
