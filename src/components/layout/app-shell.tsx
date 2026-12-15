@@ -37,7 +37,10 @@ export interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
 
-  if (pathname?.startsWith("/design-system/sprint-03")) {
+  if (
+    pathname?.startsWith("/design-system/sprint-03") ||
+    pathname?.startsWith("/design-system/sprint-04")
+  ) {
     return <>{children}</>;
   }
 

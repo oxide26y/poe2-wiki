@@ -1,0 +1,25 @@
+<svg width="320" height="180" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="skillAura" cx="44%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#61D8D6" stop-opacity="0.65" />
+      <stop offset="45%" stop-color="#637CE8" stop-opacity="0.32" />
+      <stop offset="80%" stop-color="#9860D9" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#080B10" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="gemFacet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#61D8D6" />
+      <stop offset="50%" stop-color="#637CE8" />
+      <stop offset="100%" stop-color="#9860D9" />
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="#0C1016" />
+  <rect width="320" height="180" fill="url(#skillAura)" />
+  <circle cx="136" cy="90" r="62" stroke="#637CE8" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 4" />
+  <circle cx="136" cy="90" r="46" stroke="#D4B780" stroke-opacity="0.65" stroke-width="1.2" />
+  <polygon points="136,42 174,70 162,126 110,126 98,70" fill="url(#gemFacet)" fill-opacity="0.42" stroke="#F0D8A4" stroke-width="1.5" />
+  <polygon points="136,56 160,76 152,114 120,114 112,76" fill="#10151C" fill-opacity="0.72" stroke="#61D8D6" stroke-width="1.2" />
+  <path d="M52 104L92 84L110 92M164 88L198 66L242 82M148 128L182 146L228 134" stroke="#61D8D6" stroke-opacity="0.75" stroke-width="1.4" stroke-linecap="round" />
+  <circle cx="136" cy="90" r="6" fill="#F0D8A4" />
+  <circle cx="242" cy="82" r="2.2" fill="#61D8D6" />
+  <circle cx="52" cy="104" r="2.2" fill="#61D8D6" />
+</svg>

@@ -1,0 +1,32 @@
+<svg width="420" height="220" viewBox="0 0 420 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="stormField" cx="42%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#61D8D6" stop-opacity="0.45" />
+      <stop offset="40%" stop-color="#637CE8" stop-opacity="0.34" />
+      <stop offset="72%" stop-color="#9860D9" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#080B10" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="robeShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1C222B" />
+      <stop offset="100%" stop-color="#0B1016" />
+    </linearGradient>
+  </defs>
+  <rect width="420" height="220" fill="#080B10" />
+  <rect width="420" height="220" fill="url(#stormField)" />
+
+  <!-- Arcane Astrolabe Halo -->
+  <circle cx="176" cy="108" r="76" stroke="#637CE8" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 4" />
+  <circle cx="176" cy="108" r="58" stroke="#D4B780" stroke-opacity="0.65" stroke-width="1.2" />
+
+  <!-- Stormweaver Arcane Caster Silhouette -->
+  <path d="M176 58C188 58 197 68 197 80C197 92 188 102 176 102C164 102 155 92 155 80C155 68 164 58 176 58Z" fill="#151B23" stroke="#D4B780" stroke-width="1.5" />
+  <path d="M144 122C152 106 164 102 176 102C188 102 200 106 208 122L224 218H128L144 122Z" fill="url(#robeShade)" stroke="#D4B780" stroke-opacity="0.7" stroke-width="1.4" />
+  <path d="M164 104L176 138L188 104" stroke="#61D8D6" stroke-width="1.4" fill="none" />
+  <!-- Raised Arcane Staff & Lightning Arcs -->
+  <line x1="234" y1="42" x2="220" y2="218" stroke="#D4B780" stroke-width="2.2" />
+  <circle cx="234" cy="40" r="10" fill="#61D8D6" fill-opacity="0.35" stroke="#F0D8A4" stroke-width="1.5" />
+  <path d="M90 124L130 96L146 112M234 40L278 68L318 52M234 40L268 106L348 118M176 102L116 154L74 146" stroke="#61D8D6" stroke-opacity="0.78" stroke-width="1.6" stroke-linecap="round" />
+  <circle cx="234" cy="40" r="3.5" fill="#F0D8A4" />
+  <circle cx="318" cy="52" r="2.2" fill="#61D8D6" />
+  <circle cx="90" cy="124" r="2.2" fill="#9860D9" />
+</svg>

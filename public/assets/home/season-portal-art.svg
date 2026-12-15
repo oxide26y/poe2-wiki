@@ -1,0 +1,62 @@
+<svg width="960" height="320" viewBox="0 0 960 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="nebulaMain" cx="68%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#9860D9" stop-opacity="0.52" />
+      <stop offset="42%" stop-color="#637CE8" stop-opacity="0.26" />
+      <stop offset="78%" stop-color="#10151C" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#080B10" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="portalCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F0D8A4" stop-opacity="0.95" />
+      <stop offset="30%" stop-color="#61D8D6" stop-opacity="0.55" />
+      <stop offset="68%" stop-color="#9860D9" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#080B10" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="archGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0D8A4" stop-opacity="0.85" />
+      <stop offset="55%" stop-color="#D4B780" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#453727" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+  <rect width="960" height="320" fill="#080B10" />
+  <rect width="960" height="320" fill="url(#nebulaMain)" />
+
+  <!-- Celestial Orbital Rings -->
+  <g opacity="0.68">
+    <circle cx="660" cy="158" r="142" stroke="#637CE8" stroke-width="1" stroke-dasharray="4 6" stroke-opacity="0.55" />
+    <circle cx="660" cy="158" r="118" stroke="#D4B780" stroke-width="1.2" stroke-opacity="0.65" />
+    <circle cx="660" cy="158" r="94" stroke="#9860D9" stroke-width="1.5" stroke-dasharray="8 4" stroke-opacity="0.7" />
+    <circle cx="660" cy="158" r="70" fill="url(#portalCore)" />
+  </g>
+
+  <!-- Gothic Archway Pillars Flanking Astral Portal -->
+  <g stroke="url(#archGold)" stroke-width="1.4" fill="#10151C" fill-opacity="0.62">
+    <path d="M558 318V154C558 96 604 50 660 50C716 50 762 96 762 154V318" fill="none" />
+    <path d="M578 318V162C578 112 615 74 660 74C705 74 742 112 742 162V318" fill="none" stroke-opacity="0.5" />
+    <rect x="526" y="168" width="22" height="150" rx="2" />
+    <rect x="772" y="168" width="22" height="150" rx="2" />
+    <path d="M518 168L537 136L556 168H518Z" />
+    <path d="M764 168L783 136L802 168H764Z" />
+  </g>
+
+  <!-- Floating Obsidian Monoliths & Constellation Lines -->
+  <g stroke="#D4B780" stroke-opacity="0.35" stroke-width="1">
+    <line x1="418" y1="88" x2="508" y2="128" />
+    <line x1="508" y1="128" x2="588" y2="96" />
+    <line x1="742" y1="88" x2="834" y2="122" />
+    <line x1="834" y1="122" x2="892" y2="76" />
+  </g>
+  <polygon points="462,158 476,120 490,158 476,204" fill="#10151C" stroke="#D4B780" stroke-opacity="0.55" stroke-width="1" />
+  <polygon points="844,188 860,144 876,188 860,238" fill="#10151C" stroke="#61D8D6" stroke-opacity="0.55" stroke-width="1" />
+
+  <!-- Starlight Sparks -->
+  <g fill="#F0D8A4">
+    <circle cx="418" cy="88" r="2.2" />
+    <circle cx="508" cy="128" r="2.5" />
+    <circle cx="588" cy="96" r="1.8" fill="#61D8D6" />
+    <circle cx="742" cy="88" r="2.2" fill="#61D8D6" />
+    <circle cx="834" cy="122" r="2.5" />
+    <circle cx="892" cy="76" r="2" />
+    <circle cx="660" cy="158" r="4" fill="#F0D8A4" />
+  </g>
+</svg>
