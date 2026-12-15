@@ -37,6 +37,10 @@ export interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
 
+  if (pathname?.startsWith("/design-system/sprint-03")) {
+    return <>{children}</>;
+  }
+
   return (
     <div className="min-h-screen bg-[#111112] text-zinc-100 overflow-x-hidden">
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#17171c]/95 backdrop-blur">

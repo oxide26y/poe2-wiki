@@ -18,8 +18,10 @@
 ### 决策 B：Design Tokens 渐进迁移策略（`C-02` / `TOKEN-001..010`）— 已采纳推荐方案
 - **已批准方案**：Sprint 01 在 `src/design-system/tokens/*.css` 建立 Desktop V1.0 Token（`#080B10` / `#D4B780` / `#9860D9` / 衬线字体栈），通过 `.ds-theme` 作用域与 `--ds-*` 变量先在 `/design-system` 展示站独立验证；Sprint 03–04 布局切换时再统一映射 `src/app/globals.css`，避免在 Sprint 01–02 破坏现网页面。
 
-### 决策 C：导航入口与首页内嵌工作台范围（`C-03`）— 延后至 S03/S04 前细化确认
-- **阶段结论**：Sprint 01–02 不改动现网 `AppShell` 7 路由导航与首页结构；进入 Sprint 03（`LAYOUT-*`）与 Sprint 04（`HOME-*`）前，再基于现网 7 路由与参考图 6 导航差异做最终产品范围确认。
+### 决策 C：导航入口与首页内嵌工作台范围（`C-03`）— Web PC 响应式网页版对齐裁决
+- **已确认范围（2026-12-15）**：项目按 **Next.js 响应式 Web 应用**（Web PC + Mobile Web 共用代码库，不开发独立桌面客户端 / Electron）推进：
+  - **Sprint 03（`LAYOUT-001..010`）**：在 `src/design-system/layout/` 下新建 Web PC 布局壳层组件，**完整保留现有全部 7 个真实 Web 路由**（`/`、`/search`、`/mechanics`、`/classes`、`/skills`、`/items`、`/passive-tree`）与 `< 768px` 移动端底部导航；先在隔离预览路由 `/design-system/sprint-03` 完成布局、交互与多视口回归验收，暂不切换现网 `src/components/layout/app-shell.tsx` 与 `src/app/page.tsx`。
+  - **Sprint 04（`HOME-*`）**：待 Sprint 03 验收通过后，再依据参考图与 7 路由能力推进首页工作台聚合与现网路由切换评审。
 
 ### 决策 D：造价估算与示例代码边界（`C-04` / `ANALYSIS-006..008`）— 已采纳推荐方案
 - **已批准方案**：遵循 `AGENTS.md` 规则 10，禁止伪造实时交易行价格；Sprint 05 实现 `BudgetOverview` / `CurrencyValue` 时，仅展示显式标注 `示例数据 · 非实时市价` 的静态模板或支持用户本地自定义估值输入。

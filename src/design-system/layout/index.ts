@@ -1,0 +1,11 @@
+export { DesktopAppShell, type DesktopAppShellProps } from "./desktop-app-shell";
+export { DesktopSidebar, type DesktopSidebarProps } from "./desktop-sidebar";
+export { SidebarNavItem, type SidebarNavItemProps } from "./sidebar-nav-item";
+export { BrandLogo, type BrandLogoProps } from "./brand-logo";
+export { DesktopHeader, type DesktopHeaderProps } from "./desktop-header";
+export { GlobalSearch, type GlobalSearchProps } from "./global-search";
+export { DesktopMain, type DesktopMainMaxWidth, type DesktopMainProps } from "./desktop-main";
+export { WorkspaceGrid, type WorkspaceGridProps } from "./workspace-grid";
+export { ResizablePanel, type ResizablePanelProps } from "./resizable-panel";
+export { DesktopFooter, type DesktopFooterProps } from "./desktop-footer";
+export { WEB_NAV_ITEMS, type WebNavItem } from "./nav-items";

@@ -11,7 +11,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `C-01` | **P0** | 天赋树渲染技术选型（PixiJS vs Canvas 2D） | `TREE-003`、Development Plan | `ADR-005`、`passive-tree-canvas.tsx` | 已按推荐方案裁决（ADR-007） |
 | `C-02` | **P0** | 视觉 Token 体系分歧（Desktop V1.0 vs Vaal Codex v1.4+） | `TOKEN-001..010`、`DESIGN.md` | `src/app/globals.css`、`DESIGN-SPEC.md` | 已按推荐方案裁决（ADR-007） |
-| `C-03` | **P0** | 导航栏结构、路由边界与首页定位分歧 | `LAYOUT-002..005`、`HOME-001..010`、参考图 | `app-shell.tsx`（7 路由）、`page.tsx` | S03/S04 前细化确认（ADR-007） |
+| `C-03` | **P0** | 导航栏结构、路由边界与首页定位分歧 | `LAYOUT-002..005`、`HOME-001..010`、参考图 | `app-shell.tsx`（7 路由）、`page.tsx` | **Web 版对齐已裁决（ADR-007）**：保留全部 7 路由与 `< 768px` 移动端底部导航，先在 `/design-system/sprint-03` 隔离预览 |
 | `C-04` | **P0** | 构筑造价/通货预算数据的真实性红线 | `ANALYSIS-006..008`、参考图 | `AGENTS.md` 规则 10、`PRODUCT.md` | 已按推荐方案裁决（ADR-007） |
 | `C-05` | **P1** | 代码目录与文档目录组织分歧 | `INIT-009`、`Multi-Agent-Workflow` | `docs/architecture/DIRECTORY.md`、`docs/decisions/` | 已按推荐方案裁决（ADR-007） |
 | `C-06` | **P1** | 新增工程依赖与 React 19 / Next 16 / TS 6 兼容性 | `INIT-006`（Storybook）、TanStack Query、PixiJS | `package.json`、`AGENTS.md` 规则 3 | Storybook 延后至 S06 评估（ADR-007） |
