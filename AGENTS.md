@@ -54,3 +54,15 @@
 说明修改文件、实现内容、实际执行的命令及结果、未执行的检查、风险和后续事项。不得将计划描述为已完成。
 
 更多分支策略、门禁命令与人工审批边界细则，见 [AGENT-WORKFLOW.md](docs/development/AGENT-WORKFLOW.md)。
+
+## Desktop V1.0 协同与治理增补（Sprint 00）
+
+Desktop V1.0 设计系统与 PC 工作台开发在现有 V2.0 工程基线之上增量推进，所有参与 Agent 须同时遵守以下入口与边界：
+
+1. **设计系统总纲**：先阅读根目录 [DESIGN.md](DESIGN.md)、[组件映射表](docs/design/COMPONENT-MAPPING.md) 与 [设计/架构冲突报告](docs/design/CONFLICT-REPORT.md)。若设计规范与现有代码或历史 ADR 冲突，**必须先记录冲突并等待人工裁决，不得擅自修改设计方向或推翻历史 ADR**。
+2. **多 Agent 职责与文件归属**：参见 [docs/agents/README.md](docs/agents/README.md)（Agent 00–07），按顺序（`00 → 01/02 → 03/04 → 05/06 → 00 → 07 → 00`）推进，严格遵守独占文件边界。
+3. **ADR 治理索引**：历史决策保留在 [docs/decisions/README.md](docs/decisions/README.md)（不可覆盖），Desktop V1.0 新增决策与桥接索引见 [docs/adr/README.md](docs/adr/README.md)。
+4. **开发与同步工作流**：参见 [docs/development/DESKTOP-V1-WORKFLOW.md](docs/development/DESKTOP-V1-WORKFLOW.md)。
+   - Google Sheets 唯一任务写入表为 **「02 任务数据库」**，严禁写入历史快照「任务总表」或公式筛选页「03 当前版本」。
+   - Agent 自测通过最多标记为 **「待验收」**，严禁自行标记「已完成」。
+   - 不得将旧 24 项任务的验收结果直接复制到新 Desktop V1.0 任务，不得覆盖未提交的用户工作区修改。
