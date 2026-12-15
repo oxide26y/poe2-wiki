@@ -1,0 +1,74 @@
+/* TOKEN-010: Desktop V1.0 Dark Fantasy Surface & Scoped Theme Baseline */
+@import "./colors.css";
+@import "./typography.css";
+@import "./spacing.css";
+@import "./radius.css";
+@import "./borders.css";
+@import "./shadows.css";
+@import "./motion.css";
+@import "./breakpoints.css";
+@import "./game-colors.css";
+
+.ds-theme {
+  background-color: var(--ds-bg-base);
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-body);
+}
+
+.ds-panel-surface {
+  background-color: var(--ds-bg-panel);
+  border: var(--ds-border-subtle-line);
+  border-radius: var(--ds-radius-sm);
+  box-shadow: var(--ds-shadow-panel);
+}
+
+.ds-card-surface {
+  background-color: var(--ds-bg-card);
+  border: var(--ds-border-default-line);
+  border-radius: var(--ds-radius-sm);
+  box-shadow: var(--ds-shadow-card);
+}
+
+.ds-ornate-border {
+  background-color: var(--ds-bg-panel);
+  border: var(--ds-border-gold-line);
+  border-radius: var(--ds-radius-sm);
+  box-shadow: var(--ds-shadow-panel), var(--ds-shadow-ornate-inset);
+}
+
+.ds-featured-border {
+  background: linear-gradient(135deg, rgba(16, 21, 28, 0.96) 0%, rgba(28, 34, 43, 0.92) 100%);
+  border: 1px solid rgba(212, 183, 128, 0.65);
+  border-radius: var(--ds-radius-sm);
+  box-shadow: var(--ds-shadow-elevated), var(--ds-shadow-ornate-inset), var(--ds-glow-gold);
+}
+
+.ds-astral-border {
+  background: linear-gradient(
+    135deg,
+    rgba(16, 21, 28, 0.96) 0%,
+    rgba(24, 22, 42, 0.94) 55%,
+    rgba(16, 21, 28, 0.96) 100%
+  );
+  border: 1px solid rgba(152, 96, 217, 0.55);
+  border-radius: var(--ds-radius-sm);
+  box-shadow: var(--ds-shadow-elevated), var(--ds-glow-arcane-purple);
+}
+
+.ds-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ds-scrollbar::-webkit-scrollbar-track {
+  background: var(--ds-bg-base);
+}
+
+.ds-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--ds-gold-dark);
+  border-radius: var(--ds-radius-xs);
+}
+
+.ds-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--ds-gold-border);
+}

@@ -1,0 +1,9 @@
+/* TOKEN-005: Desktop V1.0 Borders & Hairlines */
+:root {
+  --ds-border-width: 1px;
+  --ds-border-subtle-line: 1px solid var(--ds-border-subtle);
+  --ds-border-default-line: 1px solid var(--ds-border-default);
+  --ds-border-gold-line: 1px solid var(--ds-gold-border);
+  --ds-border-gold-bright-line: 1px solid var(--ds-gold-primary);
+  --ds-border-arcane-line: 1px solid rgba(152, 96, 217, 0.55);
+}

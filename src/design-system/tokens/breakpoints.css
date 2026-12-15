@@ -1,0 +1,9 @@
+/* TOKEN-008: Desktop V1.0 Responsive Breakpoints Reference */
+:root {
+  --ds-bp-mobile: 768px;
+  --ds-bp-tablet: 1024px;
+  --ds-bp-laptop: 1280px;
+  --ds-bp-desktop: 1440px;
+  --ds-bp-wide: 1920px;
+  --ds-bp-ultrawide: 2560px;
+}

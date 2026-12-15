@@ -1,0 +1,92 @@
+/* TOKEN-002: Desktop V1.0 Typography Scale & Font Families */
+:root {
+  --ds-font-display:
+    var(--font-noto-serif-sc), var(--font-cinzel), "Noto Serif SC", "Songti SC", Georgia, serif;
+  --ds-font-body:
+    var(--font-noto-sans-sc), var(--font-inter), "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --ds-font-mono:
+    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --ds-text-display: 36px;
+  --ds-leading-display: 48px;
+  --ds-text-hero: 34px;
+  --ds-leading-hero: 44px;
+  --ds-text-page: 28px;
+  --ds-leading-page: 38px;
+  --ds-text-section: 22px;
+  --ds-leading-section: 30px;
+  --ds-text-card: 20px;
+  --ds-leading-card: 28px;
+  --ds-text-panel: 16px;
+  --ds-leading-panel: 24px;
+  --ds-text-body: 14px;
+  --ds-leading-body: 22px;
+  --ds-text-small: 13px;
+  --ds-leading-small: 20px;
+  --ds-text-caption: 12px;
+  --ds-leading-caption: 18px;
+}
+
+.ds-type-display {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-display);
+  line-height: var(--ds-leading-display);
+  letter-spacing: 0.02em;
+}
+
+.ds-type-hero {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-hero);
+  line-height: var(--ds-leading-hero);
+  letter-spacing: 0.02em;
+}
+
+.ds-type-page {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-page);
+  line-height: var(--ds-leading-page);
+  letter-spacing: 0.015em;
+}
+
+.ds-type-section {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-section);
+  line-height: var(--ds-leading-section);
+  letter-spacing: 0.01em;
+}
+
+.ds-type-card {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-card);
+  line-height: var(--ds-leading-card);
+}
+
+.ds-type-panel {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-panel);
+  line-height: var(--ds-leading-panel);
+}
+
+.ds-type-body {
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-text-body);
+  line-height: var(--ds-leading-body);
+}
+
+.ds-type-small {
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-text-small);
+  line-height: var(--ds-leading-small);
+}
+
+.ds-type-caption {
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-text-caption);
+  line-height: var(--ds-leading-caption);
+}
+
+.ds-type-numeric {
+  font-family: var(--ds-font-mono);
+  font-variant-numeric: tabular-nums;
+}

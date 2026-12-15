@@ -1,0 +1,28 @@
+/* TOKEN-009: Desktop V1.0 Game Semantics, Routes, Nodes & Rarity Palette */
+:root {
+  --ds-game-route-a: var(--ds-route-a);
+  --ds-game-route-b: var(--ds-route-b);
+  --ds-game-route-c: var(--ds-route-c);
+  --ds-game-route-d: var(--ds-route-d);
+
+  --ds-node-default: #4b5563;
+  --ds-node-available: #94a3b8;
+  --ds-node-allocated: #d4b780;
+  --ds-node-target: #61d8d6;
+  --ds-node-shared: #f0d8a4;
+  --ds-node-keystone: #e1ad63;
+  --ds-node-notable: #637ce8;
+  --ds-node-mastery: #9860d9;
+  --ds-node-jewel: #61d8d6;
+  --ds-node-start: #76b981;
+
+  --ds-rarity-normal: #c8c8c8;
+  --ds-rarity-magic: #8888ff;
+  --ds-rarity-rare: #ffff77;
+  --ds-rarity-unique: #af6025;
+  --ds-rarity-currency: #d4b780;
+
+  --ds-attr-str: #cf6666;
+  --ds-attr-dex: #76b981;
+  --ds-attr-int: #637ce8;
+}

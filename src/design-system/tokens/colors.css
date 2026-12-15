@@ -1,0 +1,70 @@
+/* TOKEN-001: Desktop V1.0 Color System (Dark Fantasy × Antique Gold × Astral Magic) */
+:root {
+  --ds-bg-base: #080b10;
+  --ds-bg-sidebar: #0c1016;
+  --ds-bg-panel: #10151c;
+  --ds-bg-card: #151b23;
+  --ds-bg-elevated: #1c222b;
+  --ds-bg-input: #0b1016;
+  --ds-bg-hover: #242b34;
+
+  --ds-gold-primary: #d4b780;
+  --ds-gold-bright: #f0d8a4;
+  --ds-gold-muted: #a48b61;
+  --ds-gold-border: #786044;
+  --ds-gold-dark: #453727;
+
+  --ds-text-primary: #e8e1d5;
+  --ds-text-secondary: #b4b0a8;
+  --ds-text-muted: #8b9097;
+
+  --ds-border-default: #35383d;
+  --ds-border-subtle: #242932;
+
+  --ds-arcane-purple: #9860d9;
+  --ds-arcane-blue: #637ce8;
+
+  --ds-route-a: #61d8d6;
+  --ds-route-b: #b879ed;
+  --ds-route-c: #e1ad63;
+  --ds-route-d: #76b981;
+
+  --ds-success: #a6c66b;
+  --ds-warning: #d7ac61;
+  --ds-danger: #cf6666;
+}
+
+.ds-theme {
+  --bg-base: var(--ds-bg-base);
+  --bg-sidebar: var(--ds-bg-sidebar);
+  --bg-panel: var(--ds-bg-panel);
+  --bg-card: var(--ds-bg-card);
+  --bg-elevated: var(--ds-bg-elevated);
+  --bg-input: var(--ds-bg-input);
+  --bg-hover: var(--ds-bg-hover);
+
+  --gold-primary: var(--ds-gold-primary);
+  --gold-bright: var(--ds-gold-bright);
+  --gold-muted: var(--ds-gold-muted);
+  --gold-border: var(--ds-gold-border);
+  --gold-dark: var(--ds-gold-dark);
+
+  --text-primary: var(--ds-text-primary);
+  --text-secondary: var(--ds-text-secondary);
+  --text-muted: var(--ds-text-muted);
+
+  --border-default: var(--ds-border-default);
+  --border-subtle: var(--ds-border-subtle);
+
+  --arcane-purple: var(--ds-arcane-purple);
+  --arcane-blue: var(--ds-arcane-blue);
+
+  --route-a: var(--ds-route-a);
+  --route-b: var(--ds-route-b);
+  --route-c: var(--ds-route-c);
+  --route-d: var(--ds-route-d);
+
+  --success: var(--ds-success);
+  --warning: var(--ds-warning);
+  --danger: var(--ds-danger);
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" fill="none" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="gothicMist" cx="72%" cy="22%" r="60%">
+      <stop offset="0%" stop-color="#9860D9" stop-opacity="0.22" />
+      <stop offset="45%" stop-color="#637CE8" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#080B10" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="800" height="240" fill="url(#gothicMist)" />
+  <path d="M560 240V92C560 48 594 18 625 6C656 18 690 48 690 92V240" stroke="#786044" stroke-opacity="0.25" stroke-width="1.2" />
+  <path d="M582 240V104C582 68 604 42 625 32C646 42 668 68 668 104V240" stroke="#D4B780" stroke-opacity="0.16" stroke-width="1" />
+  <path d="M680 240V116C680 78 708 50 735 38C762 50 790 78 790 116V240" stroke="#786044" stroke-opacity="0.2" stroke-width="1" />
+  <circle cx="625" cy="78" r="18" stroke="#D4B780" stroke-opacity="0.2" stroke-width="0.9" />
+  <path d="M625 56V100M603 78H647" stroke="#D4B780" stroke-opacity="0.16" stroke-width="0.8" />
+</svg>

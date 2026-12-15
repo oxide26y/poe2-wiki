@@ -1,0 +1,7 @@
+/* TOKEN-004: Desktop V1.0 Border Radius Scale (2 / 4 / 6px) */
+:root {
+  --ds-radius-xs: 2px;
+  --ds-radius-badge: 3px;
+  --ds-radius-sm: 4px;
+  --ds-radius-md: 6px;
+}

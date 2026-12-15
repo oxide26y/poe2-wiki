@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../design-system/tokens/dark-fantasy.css";
 
 :root {
   --surface-canvas: #111112;

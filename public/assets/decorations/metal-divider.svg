@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 16" fill="none">
+  <defs>
+    <linearGradient id="dividerLine" x1="0" y1="8" x2="320" y2="8" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#786044" stop-opacity="0" />
+      <stop offset="35%" stop-color="#786044" stop-opacity="0.85" />
+      <stop offset="50%" stop-color="#D4B780" stop-opacity="1" />
+      <stop offset="65%" stop-color="#786044" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#786044" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <line x1="0" y1="8" x2="148" y2="8" stroke="url(#dividerLine)" stroke-width="1" />
+  <line x1="172" y1="8" x2="320" y2="8" stroke="url(#dividerLine)" stroke-width="1" />
+  <path d="M160 2L166 8L160 14L154 8L160 2Z" stroke="#D4B780" stroke-width="1.2" fill="#453727" />
+  <circle cx="160" cy="8" r="1.5" fill="#F0D8A4" />
+</svg>
