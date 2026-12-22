@@ -39,7 +39,8 @@ export function AppShell({ children }: AppShellProps) {
 
   if (
     pathname?.startsWith("/design-system/sprint-03") ||
-    pathname?.startsWith("/design-system/sprint-04")
+    pathname?.startsWith("/design-system/sprint-04") ||
+    pathname?.startsWith("/design-system/sprint-05")
   ) {
     return <>{children}</>;
   }

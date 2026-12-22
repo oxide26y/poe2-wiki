@@ -45,6 +45,8 @@ export {
   type ExactSteinerOptions,
 } from "./pathfinding";
 
+export { findShortestPathAStar, type AStarOptions, type AStarPathResult } from "./astar";
+
 export {
   collectAttributeCatalog,
   searchPassiveNodes,
