@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { cn } from "@/lib/utils";
 import { GameTabs, type GameTabItem, type GameTabsTone } from "@/design-system/components";
 import type { FavoriteCategory } from "@/domain/favorites";
 
@@ -51,7 +52,10 @@ export function FavoritesTabs({
       }}
       tone={tone}
       ariaLabel={ariaLabel}
-      className={className}
+      className={cn(
+        "[&_[role=tablist]]:flex [&_[role=tablist]]:w-full [&_[role=tablist]]:gap-1 [&_[role=tablist]]:p-0.5 [&_[role=tab]]:h-7 [&_[role=tab]]:flex-auto [&_[role=tab]]:justify-center [&_[role=tab]]:gap-0.5 [&_[role=tab]]:px-1.5 [&_[role=tab]]:text-xs [&_[role=tab]]:whitespace-nowrap",
+        className
+      )}
     />
   );
 }

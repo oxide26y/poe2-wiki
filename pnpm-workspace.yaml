@@ -1,2 +1,9 @@
 allowBuilds:
   esbuild: true
+minimumReleaseAgeExclude:
+  - "@storybook/builder-vite@11.1.0"
+  - "@storybook/nextjs-vite@11.1.0"
+  - "@storybook/react-vite@11.1.0"
+  - "@storybook/react@11.1.0"
+  - storybook@11.1.0
+  - vite-plugin-storybook-nextjs@11.1.0

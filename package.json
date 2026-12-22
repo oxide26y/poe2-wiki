@@ -22,7 +22,9 @@
     "bench:a05": "tsx scripts/benchmark-a05.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o .next/storybook-static"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -41,6 +43,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
+    "@storybook/nextjs-vite": "^11.1.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
@@ -48,9 +51,11 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.1",
     "prettier": "^3.10.2",
+    "storybook": "^11.1.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }
 }

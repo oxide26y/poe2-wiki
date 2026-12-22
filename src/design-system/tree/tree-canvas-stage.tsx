@@ -968,23 +968,29 @@ export function TreeCanvasStage({
         ) : null}
 
         {/* Bottom-left compact telemetry & route legend */}
-        <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-2 rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-panel)]/90 px-2.5 py-1.5 shadow-[var(--ds-shadow-card)] backdrop-blur-sm">
+        <div
+          className={cn(
+            "pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-panel)]/90 px-2 py-1 shadow-[var(--ds-shadow-card)] backdrop-blur-sm",
+            showMiniMap ? "max-w-[calc(100%-172px)]" : "max-w-[calc(100%-24px)]"
+          )}
+        >
           <span
             data-testid="tree-canvas-telemetry"
-            className="ds-type-numeric ds-type-caption text-[var(--ds-text-secondary)]"
+            className="ds-type-numeric ds-type-caption whitespace-nowrap text-[11px] text-[var(--ds-text-secondary)]"
           >
             节点 {graph.nodes.length} · 边 {graph.edges.length} · {transform.zoom.toFixed(2)}x
           </span>
           {normalizedRoutes.map((route) => (
             <span
               key={route.id}
-              className="inline-flex items-center gap-1 ds-type-caption text-[var(--ds-text-secondary)]"
+              title={route.label}
+              className="inline-flex max-w-[116px] items-center gap-1 ds-type-caption text-[11px] text-[var(--ds-text-secondary)]"
             >
               <span
-                className="h-2 w-2 rounded-full"
+                className="h-2 w-2 shrink-0 rounded-full"
                 style={{ backgroundColor: `var(${ROUTE_SLOT_TOKEN_VAR[route.slot]})` }}
               />
-              {route.label}
+              <span className="truncate">{route.label}</span>
             </span>
           ))}
         </div>

@@ -33,15 +33,14 @@ export interface AppShellProps {
   children: React.ReactNode;
 }
 
+const STANDALONE_DESIGN_SYSTEM_RE =
+  /^\/design-system(?:\/(?:tokens|decorations|buttons|forms|navigation|panels|home|passive-tree|workspace|favorites|ui-kit|sprint-03|sprint-04|sprint-05)(?:\/|$)|\/?$)/;
+
 /** Mobile-first dark-theme responsive shell: sticky header, desktop sidebar, mobile bottom nav. */
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
 
-  if (
-    pathname?.startsWith("/design-system/sprint-03") ||
-    pathname?.startsWith("/design-system/sprint-04") ||
-    pathname?.startsWith("/design-system/sprint-05")
-  ) {
+  if (pathname && STANDALONE_DESIGN_SYSTEM_RE.test(pathname)) {
     return <>{children}</>;
   }
 
