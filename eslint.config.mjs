@@ -13,6 +13,7 @@ const eslintConfig = [
       "playwright-report/**",
       "test-results/**",
       "src/generated/**",
+      "crawl-output/**",
     ],
   },
 ];
