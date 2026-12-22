@@ -15,6 +15,8 @@ export interface SearchInputProps extends Omit<
   onClear?: () => void;
   actionLabel?: string;
   onSubmitAction?: () => void;
+  inputTestId?: string;
+  submitTestId?: string;
 }
 
 /** UI-004: Search input with 18px icon, clear trigger, loading indicator, and optional submit CTA. */
@@ -28,6 +30,8 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
       onClear,
       actionLabel,
       onSubmitAction,
+      inputTestId,
+      submitTestId,
       placeholder = "搜索技能、装备、天赋、机制、词缀...",
       className,
       containerClassName,
@@ -63,6 +67,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
             variant="primary"
             disabled={disabled}
             onClick={onSubmitAction}
+            data-testid={submitTestId}
           >
             {actionLabel}
           </OrnateButton>
@@ -83,6 +88,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
         rightSlot={rightControls}
         className={cn("[&::-webkit-search-cancel-button]:hidden", className)}
         containerClassName={containerClassName}
+        {...(inputTestId ? { "data-testid": inputTestId } : {})}
         {...props}
       />
     );

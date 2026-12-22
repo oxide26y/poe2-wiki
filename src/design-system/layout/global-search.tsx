@@ -15,6 +15,8 @@ export interface GlobalSearchProps {
   actionLabel?: string;
   loading?: boolean;
   hintText?: string;
+  inputTestId?: string;
+  submitTestId?: string;
   className?: string;
 }
 
@@ -29,6 +31,8 @@ export function GlobalSearch({
   actionLabel = "搜索",
   loading = false,
   hintText,
+  inputTestId,
+  submitTestId,
   className,
 }: GlobalSearchProps) {
   const router = useRouter();
@@ -69,6 +73,8 @@ export function GlobalSearch({
         loading={loading}
         placeholder={placeholder}
         actionLabel={actionLabel}
+        inputTestId={inputTestId}
+        submitTestId={submitTestId}
         onChange={(event) => setNextValue(event.target.value)}
         onClear={() => setNextValue("")}
         onSubmitAction={handleSubmitQuery}

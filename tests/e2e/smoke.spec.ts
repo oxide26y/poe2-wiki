@@ -23,7 +23,7 @@ async function assertResponsiveNav(page: Page): Promise<void> {
   expect(viewport).not.toBeNull();
 
   const mobileNav = page.locator('nav[aria-label="移动端底部导航"]');
-  const desktopAside = page.locator('aside[aria-label="桌面侧边导航"]');
+  const desktopAside = page.locator('aside[aria-label="Web PC 侧边导航"]');
 
   if ((viewport?.width ?? 0) < 768) {
     await expect(mobileNav).toBeVisible();
@@ -54,7 +54,7 @@ test.describe("POE2 Wiki v0.1.0 multi-viewport smoke suite", () => {
     const navSelector =
       (viewport?.width ?? 0) < 768
         ? 'nav[aria-label="移动端底部导航"]'
-        : 'aside[aria-label="桌面侧边导航"]';
+        : 'aside[aria-label="Web PC 侧边导航"]';
     const activeNav = page.locator(navSelector);
 
     await activeNav.getByRole("link", { name: "搜索" }).click();

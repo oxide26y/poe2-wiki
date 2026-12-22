@@ -19,6 +19,7 @@ export interface GameTabsProps {
   onValueChange: (value: string) => void;
   tone?: GameTabsTone;
   ariaLabel?: string;
+  tabTestIdPrefix?: string;
   className?: string;
   panelClassName?: string;
 }
@@ -37,6 +38,7 @@ export function GameTabs({
   onValueChange,
   tone = "cyan",
   ariaLabel = "切换视图",
+  tabTestIdPrefix,
   className,
   panelClassName,
 }: GameTabsProps) {
@@ -82,6 +84,7 @@ export function GameTabs({
                 tabRefs.current[idx] = el;
               }}
               id={`${baseId}-tab-${item.value}`}
+              data-testid={tabTestIdPrefix ? `${tabTestIdPrefix}-${item.value}` : undefined}
               type="button"
               role="tab"
               aria-selected={active}
