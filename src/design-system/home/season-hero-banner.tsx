@@ -29,7 +29,7 @@ export function SeasonHeroBanner({
   quickLinks,
   ctaLabel = "打开天赋树规划器",
   ctaHref = "/passive-tree",
-  artworkSrc = "/assets/home/season-portal-art.svg",
+  artworkSrc = "/assets/home/season-portal-art.jpg",
   artworkAlt = "PoE2 星界观测门廊艺术背景",
   className,
 }: SeasonHeroBannerProps) {

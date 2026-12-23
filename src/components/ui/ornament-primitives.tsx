@@ -15,38 +15,45 @@ export interface OrnateNoticeBoxProps extends React.HTMLAttributes<HTMLElement> 
 export function OrnateNoticeBox({ title, children, className, ...rest }: OrnateNoticeBoxProps) {
   return (
     <section
-      className={cn("relative rounded-xl codex-ornate-box p-4 sm:p-5 space-y-3", className)}
+      className={cn(
+        "relative rounded-[var(--ds-radius-md)] codex-ornate-box p-4 sm:p-5 space-y-3",
+        className
+      )}
       {...rest}
     >
       {/* 4 subtle antique-gold corner ornaments */}
       <span
         aria-hidden
-        className="pointer-events-none absolute top-1.5 left-1.5 h-2 w-2 border-t border-l border-[#d3bc8e]/70"
+        className="pointer-events-none absolute top-1.5 left-1.5 h-2 w-2 border-t border-l border-[var(--ds-gold-primary)]/75"
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute top-1.5 right-1.5 h-2 w-2 border-t border-r border-[#d3bc8e]/70"
+        className="pointer-events-none absolute top-1.5 right-1.5 h-2 w-2 border-t border-r border-[var(--ds-gold-primary)]/75"
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute bottom-1.5 left-1.5 h-2 w-2 border-b border-l border-[#d3bc8e]/70"
+        className="pointer-events-none absolute bottom-1.5 left-1.5 h-2 w-2 border-b border-l border-[var(--ds-gold-primary)]/75"
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute bottom-1.5 right-1.5 h-2 w-2 border-b border-r border-[#d3bc8e]/70"
+        className="pointer-events-none absolute bottom-1.5 right-1.5 h-2 w-2 border-b border-r border-[var(--ds-gold-primary)]/75"
       />
 
-      <header className="flex items-center justify-center gap-2 border-b border-[#684d2f]/40 pb-2 text-center">
-        <span aria-hidden className="text-[10px] text-[#d3bc8e]/80">
+      <header className="flex items-center justify-center gap-2 border-b border-[var(--ds-gold-border)]/55 pb-2 text-center">
+        <span aria-hidden className="text-[10px] text-[var(--ds-gold-primary)]/85">
           ◆
         </span>
-        <h2 className="text-sm font-semibold tracking-wide text-[#e6d2aa]">{title}</h2>
-        <span aria-hidden className="text-[10px] text-[#d3bc8e]/80">
+        <h2 className="font-[family-name:var(--ds-font-display)] text-sm font-semibold tracking-wide text-[var(--ds-gold-bright)]">
+          {title}
+        </h2>
+        <span aria-hidden className="text-[10px] text-[var(--ds-gold-primary)]/85">
           ◆
         </span>
       </header>
 
-      <div className="space-y-2 text-xs leading-relaxed text-zinc-200">{children}</div>
+      <div className="space-y-2 text-xs leading-relaxed text-[var(--ds-text-secondary)]">
+        {children}
+      </div>
     </section>
   );
 }
@@ -73,26 +80,26 @@ export function SectionHeading({
     <div className={cn("flex flex-wrap items-center justify-between gap-2", className)}>
       <div className="flex items-center gap-2.5 min-w-0">
         {Icon ? (
-          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#684d2f]/70 bg-[#2b2417] text-[#d3bc8e]">
+          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--ds-radius-sm)] border border-[var(--ds-gold-border)] bg-[var(--ds-bg-card)] text-[var(--ds-gold-primary)]">
             <Icon className="h-3.5 w-3.5" aria-hidden />
           </span>
         ) : (
-          <span aria-hidden className="text-xs text-[#d3bc8e]">
+          <span aria-hidden className="text-xs text-[var(--ds-gold-primary)]">
             ◆
           </span>
         )}
         <div className="min-w-0">
-          <h2 className="text-base sm:text-lg font-semibold tracking-tight text-zinc-100">
+          <h2 className="font-[family-name:var(--ds-font-display)] text-base sm:text-lg font-semibold tracking-wide text-[var(--ds-gold-bright)]">
             {title}
           </h2>
-          {subtitle ? <p className="text-xs text-zinc-400">{subtitle}</p> : null}
+          {subtitle ? <p className="text-xs text-[var(--ds-text-muted)]">{subtitle}</p> : null}
         </div>
       </div>
 
       {moreHref ? (
         <Link
           href={moreHref}
-          className="inline-flex min-h-[32px] shrink-0 items-center gap-0.5 rounded-full px-2 text-xs font-medium text-[#d3bc8e] transition-colors hover:bg-[#d3bc8e]/10 hover:text-[#e6d2aa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d3bc8e]"
+          className="inline-flex min-h-[32px] shrink-0 items-center gap-0.5 rounded-[var(--ds-radius-sm)] px-2 text-xs font-medium text-[var(--ds-gold-primary)] transition-colors hover:bg-[var(--ds-gold-primary)]/10 hover:text-[var(--ds-gold-bright)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-gold-primary)]"
         >
           <span>{moreLabel}</span>
           <ChevronRight className="h-3.5 w-3.5" aria-hidden />

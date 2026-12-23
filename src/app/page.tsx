@@ -1,4 +1,7 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import { WebHomepage } from "@/design-system";
+import { validatePassiveTreeGraph } from "@/domain/passive-tree";
 import {
   getOfficialClassCatalog,
   getOfficialItemCatalog,
@@ -7,14 +10,23 @@ import {
   getPublishedWikiArticles,
 } from "@/services/wiki-repository";
 
+async function loadSamplePassiveGraph() {
+  const samplePath = path.join(process.cwd(), "data", "passive-tree", "sample-graph.json");
+  const rawJson = await fs.readFile(samplePath, "utf8");
+  const parsed: unknown = JSON.parse(rawJson);
+  const validation = validatePassiveTreeGraph(parsed);
+  return validation.ok ? validation.data : undefined;
+}
+
 export default async function HomePage() {
-  const [publishedArticles, officialGraph, classCatalog, skillCatalog, itemCatalog] =
+  const [publishedArticles, officialGraph, classCatalog, skillCatalog, itemCatalog, sampleGraph] =
     await Promise.all([
       getPublishedWikiArticles(),
       getOfficialPassiveTreeGraph(),
       getOfficialClassCatalog(),
       getOfficialSkillCatalog(),
       getOfficialItemCatalog(),
+      loadSamplePassiveGraph(),
     ]);
 
   const totalAscendancies = classCatalog.classes.reduce((acc, c) => acc + c.ascendancies.length, 0);
@@ -48,6 +60,7 @@ export default async function HomePage() {
         articleCount: publishedArticles.length,
       }}
       articles={articlePreviews}
+      sampleGraph={sampleGraph}
     />
   );
 }

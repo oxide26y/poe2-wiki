@@ -30,7 +30,7 @@ export function FeaturedBuildBanner({
   ctaHref,
   secondaryLabel = "职业详情",
   secondaryHref,
-  artworkSrc = "/assets/home/featured-sorceress-art.svg",
+  artworkSrc = "/assets/home/featured-sorceress-art.jpg",
   artworkAlt = "风暴编织者星界雷电角色插画",
   className,
 }: FeaturedBuildBannerProps) {
@@ -54,7 +54,7 @@ export function FeaturedBuildBanner({
               src={artworkSrc}
               alt={artworkAlt}
               tone="route-a"
-              className="h-24 w-full sm:h-24 sm:w-44"
+              className="h-24 w-full sm:h-24 sm:w-44 [&_img]:object-cover [&_img]:object-top"
             />
           </div>
 

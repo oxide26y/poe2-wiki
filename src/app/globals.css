@@ -2,24 +2,25 @@
 @import "../design-system/tokens/dark-fantasy.css";
 
 :root {
-  --surface-canvas: #111112;
-  --surface-p1: #17171c;
-  --surface-p2: #1e1e24;
-  --surface-p3: #242630;
-  --gold-accent: #d3bc8e;
-  --gold-bright: #e6d2aa;
-  --gold-bronze: #684d2f;
-  --gold-surface: rgba(211, 188, 142, 0.1);
-  --line-subtle: rgba(255, 255, 255, 0.08);
-  --line-gold: rgba(211, 188, 142, 0.28);
+  --surface-canvas: var(--ds-bg-base, #080b10);
+  --surface-p1: var(--ds-bg-panel, #10151c);
+  --surface-p2: var(--ds-bg-card, #151b23);
+  --surface-p3: var(--ds-bg-elevated, #1c222b);
+  --surface: var(--ds-bg-panel, #10151c);
+  --gold-accent: var(--ds-gold-primary, #d4b780);
+  --gold-bright: var(--ds-gold-bright, #f0d8a4);
+  --gold-bronze: var(--ds-gold-border, #786044);
+  --gold-surface: rgba(212, 183, 128, 0.12);
+  --line-subtle: var(--ds-border-subtle, #242932);
+  --line-gold: rgba(120, 96, 68, 0.75);
 
   --background: var(--surface-canvas);
-  --foreground: #f4f4f5;
+  --foreground: var(--ds-text-primary, #e8e1d5);
   --card: var(--surface-p2);
-  --card-foreground: #f4f4f5;
-  --border: #2b2c35;
+  --card-foreground: var(--ds-text-primary, #e8e1d5);
+  --border: var(--ds-border-default, #35383d);
   --accent: var(--gold-accent);
-  --accent-foreground: #111112;
+  --accent-foreground: var(--ds-bg-base, #080b10);
 }
 
 html {
@@ -30,25 +31,29 @@ html,
 body {
   background-color: var(--background);
   color: var(--foreground);
+  font-family: var(--ds-font-body);
   overflow-x: hidden;
 }
 
 .codex-surface {
-  background-color: var(--surface-p1);
-  border-color: var(--line-subtle);
+  background-color: var(--ds-bg-panel, #10151c);
+  border-color: var(--ds-border-subtle, #242932);
+  border-radius: var(--ds-radius-sm, 4px);
+  box-shadow: var(--ds-shadow-panel);
 }
 
 .codex-card {
-  background-color: var(--surface-p2);
-  border-color: var(--line-subtle);
+  background-color: var(--ds-bg-card, #151b23);
+  border-color: var(--ds-border-default, #35383d);
+  border-radius: var(--ds-radius-sm, 4px);
+  box-shadow: var(--ds-shadow-card);
 }
 
 .codex-ornate-box {
-  background-color: var(--surface-p1);
-  border: 1px solid rgba(104, 77, 47, 0.85);
-  box-shadow:
-    inset 0 0 0 2px rgba(23, 23, 28, 0.9),
-    inset 0 0 0 3px rgba(211, 188, 142, 0.24);
+  background-color: var(--ds-bg-panel, #10151c);
+  border: 1px solid var(--ds-gold-border, #786044);
+  border-radius: var(--ds-radius-sm, 4px);
+  box-shadow: var(--ds-shadow-panel), var(--ds-shadow-ornate-inset);
 }
 
 .no-scrollbar::-webkit-scrollbar {

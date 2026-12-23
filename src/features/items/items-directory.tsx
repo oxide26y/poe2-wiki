@@ -73,8 +73,8 @@ const ATTRIBUTE_OPTIONS: Array<{ value: AttributeFilterOption; label: string }> 
 
 function getRarityBadgeStyle(rarity: ItemRarity): string {
   return rarity === "unique"
-    ? "border-[#b87333]/75 bg-[#332013]/85 text-[#f2b379]"
-    : "border-white/15 bg-[#17171c] text-zinc-200";
+    ? "border-[#b87333]/80 bg-[#332013]/85 text-[#f2b379]"
+    : "border-[var(--ds-border-default)] bg-[var(--ds-bg-panel)] text-[var(--ds-text-primary)]";
 }
 
 function getDefenceBadgeStyle(def: DefenceType): string {
@@ -321,7 +321,7 @@ export function ItemsDirectory({
   return (
     <div className="space-y-5">
       {/* Filter & Search Panel */}
-      <section className="rounded-xl border border-white/10 bg-[#17171c] p-4 sm:p-5 space-y-4">
+      <section className="rounded-[var(--ds-radius-md)] border border-[var(--ds-gold-border)]/70 bg-[var(--ds-bg-panel)] p-4 sm:p-5 space-y-4 shadow-[var(--ds-shadow-panel)]">
         {/* Rarity Toggle + Keyword / Affix Search */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div
@@ -343,7 +343,7 @@ export function ItemsDirectory({
                     setRarity(tab.value);
                     setVisibleLimit(PAGE_SIZE);
                   }}
-                  className="shrink-0 min-h-[40px] sm:min-h-[36px]"
+                  className="shrink-0 min-h-[40px] sm:min-h-[36px] rounded-[var(--ds-radius-sm)]"
                 >
                   <span>{tab.label}</span>
                   <span className="text-[11px] opacity-80 tabular-nums">({count})</span>
@@ -354,7 +354,7 @@ export function ItemsDirectory({
 
           <div className="relative flex-1 min-w-0 lg:max-w-md">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#d3bc8e]/80"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ds-gold-primary)]/80"
               aria-hidden
             />
             <input
@@ -367,7 +367,7 @@ export function ItemsDirectory({
               data-testid="items-search-input"
               aria-label="筛选装备名称、底材或词缀关键词"
               placeholder="搜索装备名、底材或词缀（如 Headhunter / 猎首 / Energy Shield / 移速）..."
-              className="min-h-[44px] w-full rounded-lg border border-white/15 bg-[#111112]/90 py-2.5 pl-9 pr-9 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#d3bc8e]"
+              className="min-h-[44px] w-full rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-default)] bg-[var(--ds-bg-input)] py-2.5 pl-9 pr-9 text-sm text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-muted)] focus:border-[var(--ds-gold-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ds-gold-primary)]"
             />
             {query ? (
               <button
@@ -377,7 +377,7 @@ export function ItemsDirectory({
                   setQuery("");
                   setVisibleLimit(PAGE_SIZE);
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded text-zinc-400 hover:text-zinc-100"
+                className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-[var(--ds-radius-xs)] text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)]"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
@@ -387,12 +387,12 @@ export function ItemsDirectory({
 
         {/* Slot Tabs (Single-row scroll on mobile) */}
         <div
-          className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar border-t border-white/10 pt-3 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+          className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar border-t border-[var(--ds-border-subtle)] pt-3 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
           role="tablist"
           aria-label="按装备部位筛选"
         >
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-zinc-400">
-            <Swords className="h-3.5 w-3.5 text-[#d3bc8e]" aria-hidden />
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-[var(--ds-text-muted)]">
+            <Swords className="h-3.5 w-3.5 text-[var(--ds-gold-primary)]" aria-hidden />
             <span>部位：</span>
           </span>
           {SLOT_TABS.map((tab) => {
@@ -410,7 +410,7 @@ export function ItemsDirectory({
                   setCategory("all");
                   setVisibleLimit(PAGE_SIZE);
                 }}
-                className="shrink-0 min-h-[36px]"
+                className="shrink-0 min-h-[36px] rounded-[var(--ds-radius-sm)]"
               >
                 <span>{tab.label}</span>
                 <span className="text-[11px] opacity-80 tabular-nums">({count})</span>
@@ -420,9 +420,9 @@ export function ItemsDirectory({
         </div>
 
         {/* Dynamic Category Chips scoped to active slot */}
-        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-white/10 pt-3 pb-1 text-xs sm:flex-wrap sm:overflow-visible sm:pb-0">
-          <span className="inline-flex shrink-0 items-center gap-1 text-zinc-400">
-            <Filter className="h-3.5 w-3.5 text-[#d3bc8e]" aria-hidden />
+        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-[var(--ds-border-subtle)] pt-3 pb-1 text-xs sm:flex-wrap sm:overflow-visible sm:pb-0">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[var(--ds-text-muted)]">
+            <Filter className="h-3.5 w-3.5 text-[var(--ds-gold-primary)]" aria-hidden />
             <span>细分类型：</span>
           </span>
           <button
@@ -433,10 +433,10 @@ export function ItemsDirectory({
               setVisibleLimit(PAGE_SIZE);
             }}
             className={cn(
-              "inline-flex min-h-[34px] shrink-0 items-center rounded-full border px-3 py-1 transition-colors",
+              "inline-flex min-h-[34px] shrink-0 items-center rounded-[var(--ds-radius-sm)] border px-3 py-1 transition-colors",
               category === "all"
-                ? "border-[#d3bc8e] bg-[#2b2417] text-[#e6d2aa]"
-                : "border-white/10 bg-[#1e1e24] text-zinc-300 hover:border-[#684d2f]"
+                ? "border-[var(--ds-gold-primary)] bg-[var(--ds-gold-dark)]/75 text-[var(--ds-gold-bright)]"
+                : "border-[var(--ds-border-default)] bg-[var(--ds-bg-card)] text-[var(--ds-text-secondary)] hover:border-[var(--ds-gold-border)] hover:text-[var(--ds-gold-bright)]"
             )}
           >
             全部类型
@@ -453,23 +453,25 @@ export function ItemsDirectory({
                   setVisibleLimit(PAGE_SIZE);
                 }}
                 className={cn(
-                  "inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full border px-3 py-1 transition-colors",
+                  "inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-[var(--ds-radius-sm)] border px-3 py-1 transition-colors",
                   active
-                    ? "border-[#d3bc8e] bg-[#2b2417] text-[#e6d2aa]"
-                    : "border-white/10 bg-[#1e1e24] text-zinc-300 hover:border-[#684d2f]"
+                    ? "border-[var(--ds-gold-primary)] bg-[var(--ds-gold-dark)]/75 text-[var(--ds-gold-bright)]"
+                    : "border-[var(--ds-border-default)] bg-[var(--ds-bg-card)] text-[var(--ds-text-secondary)] hover:border-[var(--ds-gold-border)] hover:text-[var(--ds-gold-bright)]"
                 )}
               >
                 <span>{facet.zhLabel}</span>
-                <span className="text-[10px] text-zinc-400 tabular-nums">({facet.count})</span>
+                <span className="text-[10px] text-[var(--ds-text-muted)] tabular-nums">
+                  ({facet.count})
+                </span>
               </button>
             );
           })}
         </div>
 
         {/* Defence Type Filter */}
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar border-t border-white/10 pt-3 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-zinc-400">
-            <Shield className="h-3.5 w-3.5 text-[#d3bc8e]" aria-hidden />
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar border-t border-[var(--ds-border-subtle)] pt-3 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-[var(--ds-text-muted)]">
+            <Shield className="h-3.5 w-3.5 text-[var(--ds-gold-primary)]" aria-hidden />
             <span>防御类型：</span>
           </span>
           {DEFENCE_OPTIONS.map((opt) => (
@@ -483,7 +485,7 @@ export function ItemsDirectory({
                 setDefenceType(opt.value);
                 setVisibleLimit(PAGE_SIZE);
               }}
-              className="shrink-0 min-h-[36px]"
+              className="shrink-0 min-h-[36px] rounded-[var(--ds-radius-sm)]"
             >
               {opt.label}
             </Button>
@@ -491,9 +493,9 @@ export function ItemsDirectory({
         </div>
 
         {/* Attribute Requirement Filter */}
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar border-t border-white/10 pt-3 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-zinc-400">
-            <Layers className="h-3.5 w-3.5 text-[#d3bc8e]" aria-hidden />
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar border-t border-[var(--ds-border-subtle)] pt-3 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-[var(--ds-text-muted)]">
+            <Layers className="h-3.5 w-3.5 text-[var(--ds-gold-primary)]" aria-hidden />
             <span>属性需求：</span>
           </span>
           {ATTRIBUTE_OPTIONS.map((opt) => (
@@ -507,7 +509,7 @@ export function ItemsDirectory({
                 setAttribute(opt.value);
                 setVisibleLimit(PAGE_SIZE);
               }}
-              className="shrink-0 min-h-[36px]"
+              className="shrink-0 min-h-[36px] rounded-[var(--ds-radius-sm)]"
             >
               {opt.label}
             </Button>
@@ -516,7 +518,7 @@ export function ItemsDirectory({
       </section>
 
       {/* Result Count Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ds-text-muted)]">
         <span data-testid="items-result-count" className="min-w-0 break-words tabular-nums">
           共筛选出 {filteredItems.length} / {catalog.items.length} 件装备（当前展示{" "}
           {visibleItems.length} 件）
@@ -528,8 +530,8 @@ export function ItemsDirectory({
           className={cn(
             "shrink-0 underline underline-offset-4 transition-colors",
             hasActiveFilters
-              ? "text-[#d3bc8e] hover:text-[#e6d2aa]"
-              : "text-zinc-500 hover:text-zinc-300"
+              ? "text-[var(--ds-gold-primary)] hover:text-[var(--ds-gold-bright)]"
+              : "text-[var(--ds-text-muted)] hover:text-[var(--ds-text-secondary)]"
           )}
         >
           重置全部筛选
@@ -538,11 +540,11 @@ export function ItemsDirectory({
 
       {/* Item Cards Grid */}
       {visibleItems.length === 0 ? (
-        <section className="rounded-xl border border-white/10 bg-[#17171c] p-6 text-center space-y-2">
-          <p className="text-sm text-zinc-200 break-words">
+        <section className="rounded-[var(--ds-radius-md)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-panel)] p-6 text-center space-y-2 shadow-[var(--ds-shadow-panel)]">
+          <p className="text-sm text-[var(--ds-text-primary)] break-words">
             当前筛选条件下暂无匹配的装备底材或暗金。
           </p>
-          <p className="text-xs text-zinc-400 break-words">
+          <p className="text-xs text-[var(--ds-text-muted)] break-words">
             可尝试清空关键词、切换为“全部位 / 全部防御 / 全部属性”或点击右上角重置筛选。
           </p>
         </section>
@@ -559,13 +561,13 @@ export function ItemsDirectory({
                 type="button"
                 data-testid={`item-card-${item.id}`}
                 onClick={() => openItemDetail(item)}
-                className="group flex min-w-0 flex-col justify-between rounded-xl border border-white/10 bg-[#1e1e24] p-4 text-left transition-all hover:border-[#d3bc8e]/60 hover:bg-[#242630] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d3bc8e] space-y-3"
+                className="group flex min-w-0 flex-col justify-between rounded-[var(--ds-radius-md)] border border-[var(--ds-border-default)] bg-[var(--ds-bg-card)] p-4 text-left shadow-[var(--ds-shadow-card)] transition-all hover:border-[var(--ds-gold-primary)] hover:bg-[var(--ds-bg-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-gold-primary)] space-y-3"
               >
                 <div className="min-w-0 w-full space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium",
+                        "inline-flex items-center gap-1 rounded-[var(--ds-radius-badge)] border px-2 py-0.5 font-medium",
                         getRarityBadgeStyle(item.rarity)
                       )}
                     >
@@ -575,7 +577,7 @@ export function ItemsDirectory({
                       {RARITY_ZH_LABELS[item.rarity]}
                     </span>
 
-                    <span className="rounded-full border border-white/10 bg-[#17171c] px-2 py-0.5 text-zinc-300 break-words">
+                    <span className="rounded-[var(--ds-radius-badge)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-panel)] px-2 py-0.5 text-[var(--ds-text-secondary)] break-words">
                       {getSlotLabel(item.slot)} ·{" "}
                       {CATEGORY_ZH_LABELS[item.category] ?? item.category}
                     </span>
@@ -584,14 +586,16 @@ export function ItemsDirectory({
                   <div className="min-w-0">
                     <h2
                       className={cn(
-                        "text-base font-semibold leading-snug break-words group-hover:text-[#e6d2aa]",
-                        item.rarity === "unique" ? "text-[#f2b379]" : "text-zinc-100"
+                        "font-[family-name:var(--ds-font-display)] text-base font-semibold leading-snug break-words group-hover:text-[var(--ds-gold-bright)]",
+                        item.rarity === "unique"
+                          ? "text-[#f2b379]"
+                          : "text-[var(--ds-text-primary)]"
                       )}
                     >
                       {item.zhName ? `${item.zhName} (${item.name})` : item.name}
                     </h2>
                     {item.baseType !== item.name || item.subType ? (
-                      <p className="mt-0.5 text-xs text-zinc-400 break-words">
+                      <p className="mt-0.5 text-xs text-[var(--ds-text-muted)] break-words">
                         {item.baseType !== item.name ? `底材：${item.baseType}` : ""}
                         {item.baseType !== item.name && item.subType ? " · " : ""}
                         {item.subType ?? ""}
@@ -605,7 +609,7 @@ export function ItemsDirectory({
                         <span
                           key={def}
                           className={cn(
-                            "rounded-full border px-2 py-0.5 font-medium",
+                            "rounded-[var(--ds-radius-badge)] border px-2 py-0.5 font-medium",
                             getDefenceBadgeStyle(def)
                           )}
                         >
@@ -620,7 +624,7 @@ export function ItemsDirectory({
                       {keyStats.slice(0, 4).map((stat) => (
                         <span
                           key={stat.label}
-                          className="rounded border border-[#684d2f]/60 bg-[#2b2417]/50 px-2 py-0.5 text-[#e6d2aa] tabular-nums"
+                          className="rounded-[var(--ds-radius-xs)] border border-[var(--ds-gold-border)]/70 bg-[var(--ds-gold-dark)]/45 px-2 py-0.5 text-[var(--ds-gold-bright)] tabular-nums"
                         >
                           {stat.label} {stat.value}
                         </span>
@@ -629,17 +633,17 @@ export function ItemsDirectory({
                   ) : null}
 
                   {modPreview.length > 0 ? (
-                    <ul className="space-y-1 text-xs text-zinc-300 leading-snug">
+                    <ul className="space-y-1 text-xs text-[var(--ds-text-secondary)] leading-snug">
                       {modPreview.map((mod, idx) => (
                         <li key={`${item.id}-mod-${idx}`} className="min-w-0 break-words">
-                          <span className="text-[#d3bc8e]/80 mr-1.5" aria-hidden>
+                          <span className="text-[var(--ds-gold-primary)]/85 mr-1.5" aria-hidden>
                             •
                           </span>
                           <span>{mod}</span>
                         </li>
                       ))}
                       {totalModsCount > modPreview.length ? (
-                        <li className="text-[11px] text-zinc-500">
+                        <li className="text-[11px] text-[var(--ds-text-muted)]">
                           另有 {totalModsCount - modPreview.length} 条词缀...
                         </li>
                       ) : null}
@@ -647,9 +651,9 @@ export function ItemsDirectory({
                   ) : null}
                 </div>
 
-                <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-[11px] text-zinc-400">
+                <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-[var(--ds-border-subtle)] pt-2.5 text-[11px] text-[var(--ds-text-muted)]">
                   <span className="min-w-0 break-words tabular-nums">{formatReqSummary(item)}</span>
-                  <span className="shrink-0 font-medium text-[#d3bc8e] group-hover:text-[#e6d2aa]">
+                  <span className="shrink-0 font-medium text-[var(--ds-gold-primary)] group-hover:text-[var(--ds-gold-bright)]">
                     查看详情 →
                   </span>
                 </div>
@@ -667,7 +671,7 @@ export function ItemsDirectory({
             variant="outline"
             data-testid="items-load-more"
             onClick={() => setVisibleLimit((prev) => prev + PAGE_SIZE)}
-            className="min-h-[42px] px-6"
+            className="min-h-[42px] rounded-[var(--ds-radius-sm)] px-6"
           >
             加载更多装备（剩余 {filteredItems.length - visibleItems.length} 件）
           </Button>
@@ -688,26 +692,26 @@ export function ItemsDirectory({
             }
           }}
         >
-          <div className="w-full sm:max-w-xl max-h-[88vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl codex-ornate-box p-5 space-y-4 shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+          <div className="w-full sm:max-w-xl max-h-[88vh] overflow-y-auto rounded-t-[var(--ds-radius-md)] sm:rounded-[var(--ds-radius-md)] codex-ornate-box p-5 space-y-4 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--ds-border-subtle)] pb-3">
               <div className="min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
                   <span
                     className={cn(
-                      "rounded-full border px-2.5 py-0.5 font-medium",
+                      "rounded-[var(--ds-radius-badge)] border px-2.5 py-0.5 font-medium",
                       getRarityBadgeStyle(selectedItem.rarity)
                     )}
                   >
                     {RARITY_ZH_LABELS[selectedItem.rarity]}
                   </span>
-                  <span className="rounded-full border border-[#684d2f]/80 bg-[#2b2417] px-2.5 py-0.5 text-[#e6d2aa]">
+                  <span className="rounded-[var(--ds-radius-badge)] border border-[var(--ds-gold-border)] bg-[var(--ds-gold-dark)]/60 px-2.5 py-0.5 text-[var(--ds-gold-bright)]">
                     {getSlotLabel(selectedItem.slot)} · {getCategoryLabel(selectedItem.category)}
                   </span>
                   {selectedItem.defenceTypes.map((def) => (
                     <span
                       key={def}
                       className={cn(
-                        "rounded-full border px-2 py-0.5 font-medium",
+                        "rounded-[var(--ds-radius-badge)] border px-2 py-0.5 font-medium",
                         getDefenceBadgeStyle(def)
                       )}
                     >
@@ -719,15 +723,17 @@ export function ItemsDirectory({
                 <h2
                   id="item-modal-title"
                   className={cn(
-                    "text-xl font-bold break-words",
-                    selectedItem.rarity === "unique" ? "text-[#f2b379]" : "text-zinc-50"
+                    "font-[family-name:var(--ds-font-display)] text-xl font-bold break-words",
+                    selectedItem.rarity === "unique"
+                      ? "text-[#f2b379]"
+                      : "text-[var(--ds-gold-bright)]"
                   )}
                 >
                   {selectedItem.zhName
                     ? `${selectedItem.zhName} (${selectedItem.name})`
                     : selectedItem.name}
                 </h2>
-                <p className="text-xs text-zinc-400 break-words">
+                <p className="text-xs text-[var(--ds-text-muted)] break-words">
                   底材类型：{selectedItem.baseType}
                   {selectedItem.subType ? ` · ${selectedItem.subType}` : ""}
                 </p>
@@ -738,7 +744,7 @@ export function ItemsDirectory({
                 data-testid="close-item-modal"
                 aria-label="关闭装备详情"
                 onClick={closeItemDetail}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-[#1e1e24] text-zinc-300 hover:border-[#d3bc8e] hover:text-[#e6d2aa]"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-default)] bg-[var(--ds-bg-card)] text-[var(--ds-text-secondary)] hover:border-[var(--ds-gold-primary)] hover:text-[var(--ds-gold-bright)]"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
@@ -746,26 +752,26 @@ export function ItemsDirectory({
 
             {/* Requirements Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-              <div className="rounded-lg border border-white/10 bg-[#111112] p-2.5">
-                <span className="block text-zinc-400">需求等级</span>
-                <span className="mt-1 block text-base font-bold text-[#e6d2aa] tabular-nums">
+              <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-base)] p-2.5">
+                <span className="block text-[var(--ds-text-muted)]">需求等级</span>
+                <span className="mt-1 block text-base font-bold text-[var(--ds-gold-bright)] tabular-nums">
                   Lv.{selectedItem.reqLevel}
                 </span>
               </div>
-              <div className="rounded-lg border border-white/10 bg-[#111112] p-2.5">
-                <span className="block text-zinc-400">力量 STR</span>
+              <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-base)] p-2.5">
+                <span className="block text-[var(--ds-text-muted)]">力量 STR</span>
                 <span className="mt-1 block text-base font-bold text-red-300 tabular-nums">
                   {selectedItem.reqStr}
                 </span>
               </div>
-              <div className="rounded-lg border border-white/10 bg-[#111112] p-2.5">
-                <span className="block text-zinc-400">敏捷 DEX</span>
+              <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-base)] p-2.5">
+                <span className="block text-[var(--ds-text-muted)]">敏捷 DEX</span>
                 <span className="mt-1 block text-base font-bold text-emerald-300 tabular-nums">
                   {selectedItem.reqDex}
                 </span>
               </div>
-              <div className="rounded-lg border border-white/10 bg-[#111112] p-2.5">
-                <span className="block text-zinc-400">智慧 INT</span>
+              <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-base)] p-2.5">
+                <span className="block text-[var(--ds-text-muted)]">智慧 INT</span>
                 <span className="mt-1 block text-base font-bold text-sky-300 tabular-nums">
                   {selectedItem.reqInt}
                 </span>
@@ -781,20 +787,22 @@ export function ItemsDirectory({
                 {buildItemKeyStats(selectedItem).map((stat) => (
                   <div
                     key={stat.label}
-                    className="rounded-lg border border-[#684d2f]/60 bg-[#2b2417]/40 p-2.5 min-w-0"
+                    className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-gold-border)]/70 bg-[var(--ds-gold-dark)]/40 p-2.5 min-w-0"
                   >
-                    <span className="block text-[11px] text-zinc-400 break-words">
+                    <span className="block text-[11px] text-[var(--ds-text-muted)] break-words">
                       {stat.label}
                     </span>
-                    <span className="mt-0.5 block font-semibold text-[#e6d2aa] tabular-nums break-words">
+                    <span className="mt-0.5 block font-semibold text-[var(--ds-gold-bright)] tabular-nums break-words">
                       {stat.value}
                     </span>
                   </div>
                 ))}
                 {selectedItem.quality !== undefined ? (
-                  <div className="rounded-lg border border-white/10 bg-[#1e1e24] p-2.5 min-w-0">
-                    <span className="block text-[11px] text-zinc-400">默认品质上限</span>
-                    <span className="mt-0.5 block font-semibold text-zinc-200 tabular-nums">
+                  <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-card)] p-2.5 min-w-0">
+                    <span className="block text-[11px] text-[var(--ds-text-muted)]">
+                      默认品质上限
+                    </span>
+                    <span className="mt-0.5 block font-semibold text-[var(--ds-text-primary)] tabular-nums">
                       +{selectedItem.quality}%
                     </span>
                   </div>
@@ -804,9 +812,9 @@ export function ItemsDirectory({
 
             {/* Flask Buffs (if present) */}
             {selectedItem.flaskStats?.buff && selectedItem.flaskStats.buff.length > 0 ? (
-              <div className="rounded-lg border border-white/10 bg-[#1e1e24] p-3 text-xs space-y-1">
-                <span className="text-zinc-400">增益效果 (Buff)</span>
-                <ul className="space-y-1 text-zinc-200">
+              <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-card)] p-3 text-xs space-y-1">
+                <span className="text-[var(--ds-text-muted)]">增益效果 (Buff)</span>
+                <ul className="space-y-1 text-[var(--ds-text-primary)]">
                   {selectedItem.flaskStats.buff.map((b, idx) => (
                     <li key={`buff-${idx}`} className="min-w-0 break-words">
                       • {b}
@@ -818,9 +826,11 @@ export function ItemsDirectory({
 
             {/* Implicit Mods */}
             {selectedItem.implicitMods.length > 0 ? (
-              <div className="rounded-lg border border-[#684d2f]/60 bg-[#1e1e24] p-3 text-xs space-y-1.5">
-                <span className="font-semibold text-[#d3bc8e]">基底词缀 (Implicit)</span>
-                <ul className="space-y-1 text-zinc-100 leading-relaxed">
+              <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-gold-border)]/70 bg-[var(--ds-bg-card)] p-3 text-xs space-y-1.5">
+                <span className="font-semibold text-[var(--ds-gold-primary)]">
+                  基底词缀 (Implicit)
+                </span>
+                <ul className="space-y-1 text-[var(--ds-text-primary)] leading-relaxed">
                   {selectedItem.implicitMods.map((mod, idx) => (
                     <li key={`imp-${idx}`} className="min-w-0 break-words">
                       {mod}
@@ -832,11 +842,11 @@ export function ItemsDirectory({
 
             {/* Explicit Mods */}
             {selectedItem.explicitMods.length > 0 ? (
-              <div className="rounded-lg border border-white/10 bg-[#1e1e24] p-3 text-xs space-y-1.5">
+              <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-card)] p-3 text-xs space-y-1.5">
                 <span className="font-semibold text-sky-300">
                   显性词缀 (Explicit · {selectedItem.explicitMods.length})
                 </span>
-                <ul className="space-y-1.5 text-zinc-200 leading-relaxed">
+                <ul className="space-y-1.5 text-[var(--ds-text-secondary)] leading-relaxed">
                   {selectedItem.explicitMods.map((mod, idx) => (
                     <li key={`exp-${idx}`} className="min-w-0 break-words">
                       {mod}
@@ -849,12 +859,12 @@ export function ItemsDirectory({
             {/* Variants */}
             {selectedItem.variants && selectedItem.variants.length > 0 ? (
               <div className="space-y-1.5 text-xs">
-                <span className="text-zinc-400">版本与形态分支 (Variants)</span>
+                <span className="text-[var(--ds-text-muted)]">版本与形态分支 (Variants)</span>
                 <div className="flex flex-wrap gap-1.5">
                   {selectedItem.variants.map((variant) => (
                     <span
                       key={variant}
-                      className="rounded-full border border-[#684d2f]/70 bg-[#2b2417]/70 px-2.5 py-0.5 text-[#e6d2aa] break-words"
+                      className="rounded-[var(--ds-radius-badge)] border border-[var(--ds-gold-border)]/75 bg-[var(--ds-gold-dark)]/60 px-2.5 py-0.5 text-[var(--ds-gold-bright)] break-words"
                     >
                       {variant}
                     </span>
@@ -865,22 +875,22 @@ export function ItemsDirectory({
 
             {/* League / Drop Source / Limited To */}
             {selectedItem.league || selectedItem.dropSource || selectedItem.limitedTo ? (
-              <div className="rounded-lg border border-white/10 bg-[#111112] p-3 text-xs text-zinc-300 space-y-1">
+              <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-base)] p-3 text-xs text-[var(--ds-text-secondary)] space-y-1">
                 {selectedItem.league ? (
                   <p className="min-w-0 break-words">
-                    <span className="text-zinc-500">赛季归属 (League)：</span>
-                    <span className="text-[#e6d2aa]">{selectedItem.league}</span>
+                    <span className="text-[var(--ds-text-muted)]">赛季归属 (League)：</span>
+                    <span className="text-[var(--ds-gold-bright)]">{selectedItem.league}</span>
                   </p>
                 ) : null}
                 {selectedItem.dropSource ? (
                   <p className="min-w-0 break-words">
-                    <span className="text-zinc-500">掉落来源 (Drop Source)：</span>
+                    <span className="text-[var(--ds-text-muted)]">掉落来源 (Drop Source)：</span>
                     <span>{selectedItem.dropSource}</span>
                   </p>
                 ) : null}
                 {selectedItem.limitedTo !== undefined ? (
                   <p className="min-w-0 break-words">
-                    <span className="text-zinc-500">装备数量上限 (Limited to)：</span>
+                    <span className="text-[var(--ds-text-muted)]">装备数量上限 (Limited to)：</span>
                     <span className="tabular-nums text-[#f2b379]">{selectedItem.limitedTo}</span>
                   </p>
                 ) : null}
@@ -890,12 +900,12 @@ export function ItemsDirectory({
             {/* Tags */}
             {selectedItem.tags.length > 0 ? (
               <div className="space-y-1.5 text-xs">
-                <span className="text-zinc-400">物品标签 (Tags)</span>
+                <span className="text-[var(--ds-text-muted)]">物品标签 (Tags)</span>
                 <div className="flex flex-wrap gap-1.5">
                   {selectedItem.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-white/10 bg-[#1e1e24] px-2.5 py-0.5 text-zinc-300 break-words"
+                      className="rounded-[var(--ds-radius-xs)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-card)] px-2.5 py-0.5 text-[var(--ds-text-secondary)] break-words"
                     >
                       {tag}
                     </span>
@@ -905,33 +915,33 @@ export function ItemsDirectory({
             ) : null}
 
             {/* IDs */}
-            <div className="rounded-lg border border-white/10 bg-[#111112] p-3 text-xs text-zinc-400 space-y-1 break-all">
+            <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-base)] p-3 text-xs text-[var(--ds-text-muted)] space-y-1 break-all">
               <p>
-                <span className="text-zinc-500">Catalog ID：</span>
-                <code className="text-[#d3bc8e]">{selectedItem.id}</code>
+                <span className="text-[var(--ds-text-muted)]">Catalog ID：</span>
+                <code className="text-[var(--ds-gold-primary)]">{selectedItem.id}</code>
               </p>
               {selectedItem.gameId ? (
                 <p>
-                  <span className="text-zinc-500">Metadata ID：</span>
-                  <code className="text-zinc-300">{selectedItem.gameId}</code>
+                  <span className="text-[var(--ds-text-muted)]">Metadata ID：</span>
+                  <code className="text-[var(--ds-text-secondary)]">{selectedItem.gameId}</code>
                 </p>
               ) : null}
             </div>
 
             {/* Cross-links */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ds-border-subtle)] pt-3">
               <Link
                 href={`/search?q=${encodeURIComponent(selectedItem.name)}`}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs text-zinc-200 hover:border-[#d3bc8e]/60 hover:text-[#e6d2aa]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-default)] bg-[var(--ds-bg-card)] px-3 py-2 text-xs text-[var(--ds-text-primary)] hover:border-[var(--ds-gold-primary)] hover:text-[var(--ds-gold-bright)]"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#d3bc8e]" aria-hidden />
+                <Sparkles className="h-3.5 w-3.5 text-[var(--ds-gold-primary)]" aria-hidden />
                 <span>检索相关天赋与百科</span>
               </Link>
               <Link
                 href="/mechanics"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs text-zinc-200 hover:border-[#d3bc8e]/60 hover:text-[#e6d2aa]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-default)] bg-[var(--ds-bg-card)] px-3 py-2 text-xs text-[var(--ds-text-primary)] hover:border-[var(--ds-gold-primary)] hover:text-[var(--ds-gold-bright)]"
               >
-                <BookOpen className="h-3.5 w-3.5 text-[#d3bc8e]" aria-hidden />
+                <BookOpen className="h-3.5 w-3.5 text-[var(--ds-gold-primary)]" aria-hidden />
                 <span>浏览机制百科</span>
               </Link>
             </div>

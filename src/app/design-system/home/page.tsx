@@ -78,7 +78,7 @@ export default async function DesignSystemHomeShowcasePage() {
       href: "/skills",
       countLabel: `${skillCount.toLocaleString("en-US")} 宝石`,
       badgeTone: "cyan" as const,
-      artworkSrc: "/assets/home/entry-skills-art.svg",
+      artworkSrc: "/assets/home/entry-skills-art.jpg",
       artworkAlt: "技能宝石与闪电法术能量插画",
     },
     {
@@ -87,7 +87,7 @@ export default async function DesignSystemHomeShowcasePage() {
       href: "/items",
       countLabel: `${itemCount.toLocaleString("en-US")} 物品`,
       badgeTone: "gold" as const,
-      artworkSrc: "/assets/home/entry-items-art.svg",
+      artworkSrc: "/assets/home/entry-items-art.jpg",
       artworkAlt: "流放之路 2 古典流金头盔暗金装备插画",
     },
     {
@@ -96,7 +96,7 @@ export default async function DesignSystemHomeShowcasePage() {
       href: "/mechanics",
       countLabel: `${articleCount} 词条 · ${classCount} 职业`,
       badgeTone: "arcane" as const,
-      artworkSrc: "/assets/home/entry-wiki-art.svg",
+      artworkSrc: "/assets/home/entry-wiki-art.jpg",
       artworkAlt: "古老暗金机制典籍与星象符文插画",
     },
   ];
@@ -221,7 +221,7 @@ export default async function DesignSystemHomeShowcasePage() {
                 href="/passive-tree"
                 countLabel={`${nodeCount.toLocaleString("en-US")} 节点`}
                 badgeTone="cyan"
-                artworkSrc="/assets/home/entry-wiki-art.svg"
+                artworkSrc="/assets/home/entry-wiki-art.jpg"
                 artworkAlt="流放之路 2 天赋树星盘与典籍插画"
               />
             </div>
@@ -263,19 +263,19 @@ export default async function DesignSystemHomeShowcasePage() {
             >
               <div className="grid grid-cols-3 gap-3">
                 <CharacterArtwork
-                  src="/assets/home/featured-sorceress-art.svg"
+                  src="/assets/home/featured-sorceress-art.jpg"
                   alt="魔巫奥术蓝辉光立绘"
                   tone="arcane-blue"
-                  className="h-28 w-full"
+                  className="h-28 w-full [&_img]:object-cover [&_img]:object-top"
                 />
                 <CharacterArtwork
-                  src="/assets/home/entry-skills-art.svg"
+                  src="/assets/home/entry-skills-art.jpg"
                   alt="技能宝石青色路线辉光"
                   tone="route-a"
                   className="h-28 w-full"
                 />
                 <CharacterArtwork
-                  src="/assets/home/entry-items-art.svg"
+                  src="/assets/home/entry-items-art.jpg"
                   alt="暗金装备流金辉光"
                   tone="gold"
                   className="h-28 w-full"

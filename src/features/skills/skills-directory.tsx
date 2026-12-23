@@ -46,7 +46,7 @@ function getAttrBadgeStyle(attr: SkillGemAttribute): string {
     case "INT":
       return "border-sky-500/40 bg-sky-500/15 text-sky-300";
     default:
-      return "border-[#684d2f]/80 bg-[#2b2417]/80 text-[#d3bc8e]";
+      return "border-[var(--ds-gold-border)] bg-[var(--ds-gold-dark)]/60 text-[var(--ds-gold-bright)]";
   }
 }
 
@@ -195,7 +195,7 @@ export function SkillsDirectory({
   return (
     <div className="space-y-5">
       {/* Filter & Search Bar */}
-      <section className="rounded-xl border border-white/10 bg-[#17171c] p-4 sm:p-5 space-y-4">
+      <section className="rounded-[var(--ds-radius-md)] border border-[var(--ds-gold-border)]/70 bg-[var(--ds-bg-panel)] p-4 sm:p-5 space-y-4 shadow-[var(--ds-shadow-panel)]">
         {/* Category tabs + search input */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div
@@ -217,7 +217,7 @@ export function SkillsDirectory({
                     setCategory(tab.value);
                     setVisibleLimit(PAGE_SIZE);
                   }}
-                  className="shrink-0 min-h-[40px] sm:min-h-[36px]"
+                  className="shrink-0 min-h-[40px] sm:min-h-[36px] rounded-[var(--ds-radius-sm)]"
                 >
                   <span>{tab.label}</span>
                   <span className="text-[11px] opacity-80 tabular-nums">({count})</span>
@@ -228,7 +228,7 @@ export function SkillsDirectory({
 
           <div className="relative flex-1 min-w-0 lg:max-w-sm">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#d3bc8e]/80"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ds-gold-primary)]/80"
               aria-hidden
             />
             <input
@@ -241,7 +241,7 @@ export function SkillsDirectory({
               data-testid="skills-search-input"
               aria-label="筛选技能与辅助宝石"
               placeholder="搜索宝石中英文名、标签、武器类型（如 Ice Nova / 冰霜新星 / 辅助）..."
-              className="min-h-[44px] w-full rounded-lg border border-white/15 bg-[#111112]/90 py-2.5 pl-9 pr-9 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#d3bc8e]"
+              className="min-h-[44px] w-full rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-default)] bg-[var(--ds-bg-input)] py-2.5 pl-9 pr-9 text-sm text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-muted)] focus:border-[var(--ds-gold-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ds-gold-primary)]"
             />
             {query ? (
               <button
@@ -251,7 +251,7 @@ export function SkillsDirectory({
                   setQuery("");
                   setVisibleLimit(PAGE_SIZE);
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded text-zinc-400 hover:text-zinc-100"
+                className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-[var(--ds-radius-xs)] text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)]"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
@@ -261,8 +261,8 @@ export function SkillsDirectory({
 
         {/* Attribute filter strip */}
         <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-zinc-400">
-            <Shield className="h-3.5 w-3.5 text-[#d3bc8e]" aria-hidden />
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-[var(--ds-text-muted)]">
+            <Shield className="h-3.5 w-3.5 text-[var(--ds-gold-primary)]" aria-hidden />
             <span>属性：</span>
           </span>
           {ATTRIBUTE_OPTIONS.map((opt) => (
@@ -276,7 +276,7 @@ export function SkillsDirectory({
                 setAttribute(opt.value);
                 setVisibleLimit(PAGE_SIZE);
               }}
-              className="shrink-0 min-h-[36px]"
+              className="shrink-0 min-h-[36px] rounded-[var(--ds-radius-sm)]"
             >
               {opt.label}
             </Button>
@@ -284,9 +284,9 @@ export function SkillsDirectory({
         </div>
 
         {/* Gem type chips */}
-        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-white/10 pt-3 pb-1 text-xs sm:flex-wrap sm:overflow-visible sm:pb-0">
-          <span className="inline-flex shrink-0 items-center gap-1 text-zinc-400">
-            <Filter className="h-3.5 w-3.5 text-[#d3bc8e]" aria-hidden />
+        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-[var(--ds-border-subtle)] pt-3 pb-1 text-xs sm:flex-wrap sm:overflow-visible sm:pb-0">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[var(--ds-text-muted)]">
+            <Filter className="h-3.5 w-3.5 text-[var(--ds-gold-primary)]" aria-hidden />
             <span>类型：</span>
           </span>
           <button
@@ -296,10 +296,10 @@ export function SkillsDirectory({
               setVisibleLimit(PAGE_SIZE);
             }}
             className={cn(
-              "inline-flex min-h-[34px] shrink-0 items-center rounded-full border px-3 py-1 transition-colors",
+              "inline-flex min-h-[34px] shrink-0 items-center rounded-[var(--ds-radius-sm)] border px-3 py-1 transition-colors",
               gemTypeFilter === "all"
-                ? "border-[#d3bc8e] bg-[#2b2417] text-[#e6d2aa]"
-                : "border-white/10 bg-[#1e1e24] text-zinc-300 hover:border-[#684d2f]"
+                ? "border-[var(--ds-gold-primary)] bg-[var(--ds-gold-dark)]/75 text-[var(--ds-gold-bright)]"
+                : "border-[var(--ds-border-default)] bg-[var(--ds-bg-card)] text-[var(--ds-text-secondary)] hover:border-[var(--ds-gold-border)] hover:text-[var(--ds-gold-bright)]"
             )}
           >
             全部类型
@@ -313,21 +313,23 @@ export function SkillsDirectory({
                 setVisibleLimit(PAGE_SIZE);
               }}
               className={cn(
-                "inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full border px-3 py-1 transition-colors",
+                "inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-[var(--ds-radius-sm)] border px-3 py-1 transition-colors",
                 gemTypeFilter === gt.value
-                  ? "border-[#d3bc8e] bg-[#2b2417] text-[#e6d2aa]"
-                  : "border-white/10 bg-[#1e1e24] text-zinc-300 hover:border-[#684d2f]"
+                  ? "border-[var(--ds-gold-primary)] bg-[var(--ds-gold-dark)]/75 text-[var(--ds-gold-bright)]"
+                  : "border-[var(--ds-border-default)] bg-[var(--ds-bg-card)] text-[var(--ds-text-secondary)] hover:border-[var(--ds-gold-border)] hover:text-[var(--ds-gold-bright)]"
               )}
             >
               <span>{gt.label}</span>
-              <span className="text-[10px] text-zinc-400 tabular-nums">({gt.count})</span>
+              <span className="text-[10px] text-[var(--ds-text-muted)] tabular-nums">
+                ({gt.count})
+              </span>
             </button>
           ))}
         </div>
       </section>
 
       {/* Result Count Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ds-text-muted)]">
         <span data-testid="skills-result-count" className="tabular-nums">
           共筛选出 {filteredGems.length} / {catalog.gems.length} 颗宝石（当前展示{" "}
           {visibleGems.length} 颗）
@@ -342,7 +344,7 @@ export function SkillsDirectory({
               setQuery("");
               setVisibleLimit(PAGE_SIZE);
             }}
-            className="text-[#d3bc8e] hover:text-[#e6d2aa] underline underline-offset-4"
+            className="text-[var(--ds-gold-primary)] hover:text-[var(--ds-gold-bright)] underline underline-offset-4"
           >
             重置全部筛选
           </button>
@@ -351,9 +353,13 @@ export function SkillsDirectory({
 
       {/* Gem Cards Grid */}
       {visibleGems.length === 0 ? (
-        <section className="rounded-xl border border-white/10 bg-[#17171c] p-6 text-center space-y-2">
-          <p className="text-sm text-zinc-200">当前筛选条件下暂无匹配的技能或辅助宝石。</p>
-          <p className="text-xs text-zinc-400">可尝试清空搜索词或切换为“全部宝石 / 全部属性”。</p>
+        <section className="rounded-[var(--ds-radius-md)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-panel)] p-6 text-center space-y-2 shadow-[var(--ds-shadow-panel)]">
+          <p className="text-sm text-[var(--ds-text-primary)]">
+            当前筛选条件下暂无匹配的技能或辅助宝石。
+          </p>
+          <p className="text-xs text-[var(--ds-text-muted)]">
+            可尝试清空搜索词或切换为“全部宝石 / 全部属性”。
+          </p>
         </section>
       ) : (
         <section data-testid="skills-grid" className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -367,16 +373,16 @@ export function SkillsDirectory({
                 type="button"
                 data-testid={`skill-card-${gem.id}`}
                 onClick={() => openGemDetail(gem)}
-                className="group flex min-w-0 flex-col justify-between rounded-xl border border-white/10 bg-[#1e1e24] p-4 text-left transition-all hover:border-[#d3bc8e]/60 hover:bg-[#242630] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d3bc8e] space-y-3"
+                className="group flex min-w-0 flex-col justify-between rounded-[var(--ds-radius-md)] border border-[var(--ds-border-default)] bg-[var(--ds-bg-card)] p-4 text-left shadow-[var(--ds-shadow-card)] transition-all hover:border-[var(--ds-gold-primary)] hover:bg-[var(--ds-bg-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-gold-primary)] space-y-3"
               >
                 <div className="min-w-0 space-y-2.5 w-full">
                   <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium",
+                        "inline-flex items-center gap-1 rounded-[var(--ds-radius-badge)] border px-2 py-0.5 font-medium",
                         isSupport
                           ? "border-violet-500/40 bg-violet-500/15 text-violet-300"
-                          : "border-[#684d2f]/80 bg-[#2b2417]/80 text-[#e6d2aa]"
+                          : "border-[var(--ds-gold-border)] bg-[var(--ds-gold-dark)]/60 text-[var(--ds-gold-bright)]"
                       )}
                     >
                       <span aria-hidden className="text-[8px]">
@@ -388,31 +394,31 @@ export function SkillsDirectory({
                     <div className="flex items-center gap-1.5">
                       <span
                         className={cn(
-                          "rounded-full border px-2 py-0.5 font-medium",
+                          "rounded-[var(--ds-radius-badge)] border px-2 py-0.5 font-medium",
                           getAttrBadgeStyle(gem.primaryAttribute)
                         )}
                       >
                         {getAttrLabel(gem.primaryAttribute)}
                       </span>
-                      <span className="rounded border border-white/10 bg-[#111112] px-1.5 py-0.5 text-zinc-300 tabular-nums">
+                      <span className="rounded-[var(--ds-radius-xs)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-base)] px-1.5 py-0.5 text-[var(--ds-text-secondary)] tabular-nums">
                         T{gem.tier}
                       </span>
                     </div>
                   </div>
 
                   <div className="min-w-0">
-                    <h2 className="text-base font-semibold leading-snug text-zinc-100 break-words group-hover:text-[#e6d2aa]">
+                    <h2 className="font-[family-name:var(--ds-font-display)] text-base font-semibold leading-snug text-[var(--ds-text-primary)] break-words group-hover:text-[var(--ds-gold-bright)]">
                       {gem.zhName ? `${gem.zhName} (${gem.name})` : gem.name}
                     </h2>
                     {gem.gemFamily && gem.gemFamily !== gem.name ? (
-                      <p className="mt-0.5 text-xs text-zinc-400 break-words">
+                      <p className="mt-0.5 text-xs text-[var(--ds-text-muted)] break-words">
                         宝石系列：{gem.gemFamily}
                       </p>
                     ) : null}
                   </div>
 
                   {gem.description ? (
-                    <p className="text-xs text-zinc-300 leading-relaxed line-clamp-2 break-words">
+                    <p className="text-xs text-[var(--ds-text-secondary)] leading-relaxed line-clamp-2 break-words">
                       {gem.description}
                     </p>
                   ) : null}
@@ -422,7 +428,7 @@ export function SkillsDirectory({
                       {combatStats.slice(0, 3).map((stat) => (
                         <span
                           key={stat.label}
-                          className="rounded border border-[#684d2f]/60 bg-[#2b2417]/50 px-2 py-0.5 text-[#e6d2aa] tabular-nums"
+                          className="rounded-[var(--ds-radius-xs)] border border-[var(--ds-gold-border)]/70 bg-[var(--ds-gold-dark)]/45 px-2 py-0.5 text-[var(--ds-gold-bright)] tabular-nums"
                         >
                           {stat.label} {stat.value}
                         </span>
@@ -435,7 +441,7 @@ export function SkillsDirectory({
                       {gem.tags.slice(0, 5).map((tag) => (
                         <span
                           key={tag}
-                          className="rounded border border-white/10 bg-[#17171c] px-2 py-0.5 text-[11px] text-zinc-300"
+                          className="rounded-[var(--ds-radius-xs)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-panel)] px-2 py-0.5 text-[11px] text-[var(--ds-text-secondary)]"
                         >
                           {GEM_TAG_ZH_LABELS[tag] ? `${GEM_TAG_ZH_LABELS[tag]} (${tag})` : tag}
                         </span>
@@ -444,13 +450,13 @@ export function SkillsDirectory({
                   ) : null}
                 </div>
 
-                <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-[11px] text-zinc-400">
+                <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-[var(--ds-border-subtle)] pt-2.5 text-[11px] text-[var(--ds-text-muted)]">
                   <span className="min-w-0 truncate">
                     {gem.weaponRequirements
                       ? `武器：${gem.weaponRequirements}`
                       : `最高天然等级 Lv.${gem.naturalMaxLevel}`}
                   </span>
-                  <span className="shrink-0 font-medium text-[#d3bc8e] group-hover:text-[#e6d2aa]">
+                  <span className="shrink-0 font-medium text-[var(--ds-gold-primary)] group-hover:text-[var(--ds-gold-bright)]">
                     查看详情 →
                   </span>
                 </div>
@@ -468,7 +474,7 @@ export function SkillsDirectory({
             variant="outline"
             data-testid="skills-load-more"
             onClick={() => setVisibleLimit((prev) => prev + PAGE_SIZE)}
-            className="min-h-[42px] px-6"
+            className="min-h-[42px] rounded-[var(--ds-radius-sm)] px-6"
           >
             加载更多宝石（剩余 {filteredGems.length - visibleGems.length} 颗）
           </Button>
@@ -489,24 +495,27 @@ export function SkillsDirectory({
             }
           }}
         >
-          <div className="w-full sm:max-w-lg max-h-[88vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl codex-ornate-box p-5 space-y-4 shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+          <div className="w-full sm:max-w-lg max-h-[88vh] overflow-y-auto rounded-t-[var(--ds-radius-md)] sm:rounded-[var(--ds-radius-md)] codex-ornate-box p-5 space-y-4 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--ds-border-subtle)] pb-3">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="rounded-full border border-[#684d2f]/80 bg-[#2b2417] px-2.5 py-0.5 text-[#e6d2aa]">
+                  <span className="rounded-[var(--ds-radius-badge)] border border-[var(--ds-gold-border)] bg-[var(--ds-gold-dark)]/60 px-2.5 py-0.5 text-[var(--ds-gold-bright)]">
                     {selectedGem.category === "support" ? "辅助宝石" : "主动技能"} ·{" "}
                     {GEM_TYPE_ZH_LABELS[selectedGem.gemType] ?? selectedGem.gemType}
                   </span>
                   <span
                     className={cn(
-                      "rounded-full border px-2.5 py-0.5 font-medium",
+                      "rounded-[var(--ds-radius-badge)] border px-2.5 py-0.5 font-medium",
                       getAttrBadgeStyle(selectedGem.primaryAttribute)
                     )}
                   >
                     {getAttrLabel(selectedGem.primaryAttribute)}
                   </span>
                 </div>
-                <h2 id="skill-modal-title" className="text-xl font-bold text-zinc-50 break-words">
+                <h2
+                  id="skill-modal-title"
+                  className="font-[family-name:var(--ds-font-display)] text-xl font-bold text-[var(--ds-gold-bright)] break-words"
+                >
                   {selectedGem.zhName
                     ? `${selectedGem.zhName} (${selectedGem.name})`
                     : selectedGem.name}
@@ -518,35 +527,35 @@ export function SkillsDirectory({
                 data-testid="close-skill-modal"
                 aria-label="关闭宝石详情"
                 onClick={closeGemDetail}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-[#1e1e24] text-zinc-300 hover:border-[#d3bc8e] hover:text-[#e6d2aa]"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-default)] bg-[var(--ds-bg-card)] text-[var(--ds-text-secondary)] hover:border-[var(--ds-gold-primary)] hover:text-[var(--ds-gold-bright)]"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
-              <div className="rounded-lg border border-white/10 bg-[#111112] p-2.5">
-                <span className="block text-zinc-400">等阶 Tier</span>
-                <span className="mt-1 block text-base font-bold text-[#e6d2aa] tabular-nums">
+              <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-base)] p-2.5">
+                <span className="block text-[var(--ds-text-muted)]">等阶 Tier</span>
+                <span className="mt-1 block text-base font-bold text-[var(--ds-gold-bright)] tabular-nums">
                   {selectedGem.tier}
                 </span>
               </div>
-              <div className="rounded-lg border border-white/10 bg-[#111112] p-2.5">
-                <span className="block text-zinc-400">最高等级</span>
-                <span className="mt-1 block text-base font-bold text-zinc-100 tabular-nums">
+              <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-base)] p-2.5">
+                <span className="block text-[var(--ds-text-muted)]">最高等级</span>
+                <span className="mt-1 block text-base font-bold text-[var(--ds-text-primary)] tabular-nums">
                   Lv.{selectedGem.naturalMaxLevel}
                 </span>
               </div>
-              <div className="rounded-lg border border-white/10 bg-[#111112] p-2.5">
-                <span className="block text-zinc-400">需求占比</span>
-                <span className="mt-1 block text-xs font-semibold text-zinc-200 tabular-nums">
+              <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-base)] p-2.5">
+                <span className="block text-[var(--ds-text-muted)]">需求占比</span>
+                <span className="mt-1 block text-xs font-semibold text-[var(--ds-text-secondary)] tabular-nums">
                   {selectedGem.reqStr}/{selectedGem.reqDex}/{selectedGem.reqInt}
                 </span>
               </div>
             </div>
 
             {selectedGem.description ? (
-              <blockquote className="rounded-lg border-l-2 border-[#d3bc8e]/70 bg-[#1e1e24] p-3 text-xs leading-relaxed text-zinc-200 break-words">
+              <blockquote className="rounded-[var(--ds-radius-sm)] border-l-2 border-[var(--ds-gold-primary)] bg-[var(--ds-bg-card)] p-3 text-xs leading-relaxed text-[var(--ds-text-primary)] break-words">
                 {selectedGem.description}
               </blockquote>
             ) : null}
@@ -559,10 +568,12 @@ export function SkillsDirectory({
                 {buildGemCombatStats(selectedGem).map((stat) => (
                   <div
                     key={stat.label}
-                    className="rounded-lg border border-[#684d2f]/60 bg-[#2b2417]/40 p-2.5"
+                    className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-gold-border)]/70 bg-[var(--ds-gold-dark)]/40 p-2.5"
                   >
-                    <span className="block text-[11px] text-zinc-400">{stat.label}</span>
-                    <span className="mt-0.5 block font-semibold text-[#e6d2aa] tabular-nums">
+                    <span className="block text-[11px] text-[var(--ds-text-muted)]">
+                      {stat.label}
+                    </span>
+                    <span className="mt-0.5 block font-semibold text-[var(--ds-gold-bright)] tabular-nums">
                       {stat.value}
                     </span>
                   </div>
@@ -571,9 +582,9 @@ export function SkillsDirectory({
             ) : null}
 
             {selectedGem.weaponRequirements ? (
-              <div className="rounded-lg border border-white/10 bg-[#1e1e24] p-3 text-xs space-y-1">
-                <span className="text-zinc-400">武器限制</span>
-                <p className="font-medium text-zinc-100 break-words">
+              <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-card)] p-3 text-xs space-y-1">
+                <span className="text-[var(--ds-text-muted)]">武器限制</span>
+                <p className="font-medium text-[var(--ds-text-primary)] break-words">
                   {selectedGem.weaponRequirements}
                 </p>
               </div>
@@ -581,12 +592,12 @@ export function SkillsDirectory({
 
             {selectedGem.tags.length > 0 ? (
               <div className="space-y-1.5 text-xs">
-                <span className="text-zinc-400">技能标签</span>
+                <span className="text-[var(--ds-text-muted)]">技能标签</span>
                 <div className="flex flex-wrap gap-1.5">
                   {selectedGem.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-white/10 bg-[#1e1e24] px-2.5 py-1 text-zinc-200"
+                      className="rounded-[var(--ds-radius-xs)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-card)] px-2.5 py-1 text-[var(--ds-text-secondary)]"
                     >
                       {GEM_TAG_ZH_LABELS[tag] ? `${GEM_TAG_ZH_LABELS[tag]} (${tag})` : tag}
                     </span>
@@ -595,23 +606,23 @@ export function SkillsDirectory({
               </div>
             ) : null}
 
-            <div className="rounded-lg border border-white/10 bg-[#111112] p-3 text-xs text-zinc-400 space-y-1 break-all">
+            <div className="rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-base)] p-3 text-xs text-[var(--ds-text-muted)] space-y-1 break-all">
               <p>
-                <span className="text-zinc-500">Effect ID：</span>
-                <code className="text-[#d3bc8e]">{selectedGem.grantedEffectId}</code>
+                <span className="text-[var(--ds-text-muted)]">Effect ID：</span>
+                <code className="text-[var(--ds-gold-primary)]">{selectedGem.grantedEffectId}</code>
               </p>
               <p>
-                <span className="text-zinc-500">Game ID：</span>
-                <code className="text-zinc-300">{selectedGem.gameId}</code>
+                <span className="text-[var(--ds-text-muted)]">Game ID：</span>
+                <code className="text-[var(--ds-text-secondary)]">{selectedGem.gameId}</code>
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ds-border-subtle)] pt-3">
               {selectedGem.category === "active" ? (
                 <Link
                   href={`/passive-tree?links=${encodeURIComponent(selectedGem.id)}`}
                   data-testid="send-gem-to-planner"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#d3bc8e] px-4 py-2 text-xs font-semibold text-[#111112] hover:bg-[#e6d2aa]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--ds-radius-sm)] bg-[var(--ds-gold-primary)] px-4 py-2 text-xs font-semibold text-[var(--ds-bg-base)] hover:bg-[var(--ds-gold-bright)]"
                 >
                   <Link2 className="h-3.5 w-3.5" aria-hidden />
                   <span>带入规划器连线</span>
@@ -619,16 +630,16 @@ export function SkillsDirectory({
               ) : null}
               <Link
                 href={`/search?q=${encodeURIComponent(selectedGem.name)}`}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs text-zinc-200 hover:border-[#d3bc8e]/60 hover:text-[#e6d2aa]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-default)] bg-[var(--ds-bg-card)] px-3 py-2 text-xs text-[var(--ds-text-primary)] hover:border-[var(--ds-gold-primary)] hover:text-[var(--ds-gold-bright)]"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#d3bc8e]" aria-hidden />
+                <Sparkles className="h-3.5 w-3.5 text-[var(--ds-gold-primary)]" aria-hidden />
                 <span>检索相关天赋与百科</span>
               </Link>
               <Link
                 href="/mechanics"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs text-zinc-200 hover:border-[#d3bc8e]/60 hover:text-[#e6d2aa]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--ds-radius-sm)] border border-[var(--ds-border-default)] bg-[var(--ds-bg-card)] px-3 py-2 text-xs text-[var(--ds-text-primary)] hover:border-[var(--ds-gold-primary)] hover:text-[var(--ds-gold-bright)]"
               >
-                <BookOpen className="h-3.5 w-3.5 text-[#d3bc8e]" aria-hidden />
+                <BookOpen className="h-3.5 w-3.5 text-[var(--ds-gold-primary)]" aria-hidden />
                 <span>浏览机制百科</span>
               </Link>
             </div>
